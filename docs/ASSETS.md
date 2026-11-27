@@ -76,7 +76,7 @@ Generate with `gpt_image_2_6` (it renders text well), **2k, quality medium**, `u
 |---|---|---|---|---|
 | I1 | `title_art.jpg` | 16:9 | Past | A foggy Thames wharf at dusk seen from the river, a dock crane silhouette, gas lamps, a lone figure in a long coat with brass goggles standing on the cobbles, an old wooden press camera on a tripod in the foreground, empty space in the upper third for a title, no text |
 | I2 | `logo.png` (transparent) | 21:9 | Sign | Game logo wordmark "AFTER THE SHUTTER" in a bold 1920s art-deco serif, cream letters with a thin amber outline, a small camera-shutter iris symbol replacing the letter O in SHUTTER, transparent background |
-| I3 | `photo_frame.png` (transparent) | 4:3 | Sign | A blank old newspaper clipping frame: torn yellowed paper with a large empty rectangle in the middle for a photo, small masthead "THE EVENING COURIER — 7 MAY 1926" at the top, fake tiny column text around the edges, transparent background outside the paper |
+| I3 | `photo_frame.png` (transparent) | 4:3 | Sign | A blank old newspaper clipping frame: torn yellowed paper with a large empty rectangle in the middle for a photo, small masthead "THE EVENING LANTERN — 7 MAY 1926" at the top, fake tiny column text around the edges, transparent background outside the paper |
 | I4 | `wanted_card.png` (transparent) | 3:4 | Sign | A 1926 Metropolitan Police "WANTED" poster on yellowed paper, large empty rectangle for a mugshot in the middle, text "WANTED — THE LIMEHOUSE MYSTERY MAN" above and "Reward offered" below, transparent background outside the paper |
 | I5 | `ending_card_bg.png` | 16:9 | Sign | Elegant dark art-deco card background, charcoal with thin brass geometric border lines, empty centre, no text |
 | I6 | `gallery_slot_locked.png` | 3:4 | Past | A dark empty photograph frame with a fogged-over glass and a faint question-mark silhouette, no text |
@@ -86,16 +86,16 @@ Generate with `gpt_image_2_6` (it renders text well), **2k, quality medium**, `u
 | I10 | `sign_marlowe_wharf.png` | 21:9 | Present | Elegant modern apartment building sign "MARLOWE WHARF — Riverside Living", brushed steel letters on dark slate |
 | I11 | `skyline_present.png` (transparent) | 21:9 | Present | Silhouette strip of modern Docklands-style glass skyscrapers of different heights against nothing, glass reflecting blue sky, transparent background, no text |
 | I12 | `skyline_1926.png` (transparent) | 21:9 | Past | Silhouette strip of 1920s London warehouses, chimneys with smoke and church spires fading into fog, transparent background |
-| I13 | `poster_mystery_man.png` | 2:3 | Present | Museum exhibition poster, a dramatic silhouette of a man in a long coat with brass goggles on his forehead, text "THE MYSTERY MAN — A 100-Year Mystery — Exhibition Now Open" |
+| I13 | `poster_mystery_man.png` | 2:3 | Present | Museum exhibition poster, a dramatic silhouette of a man in a long coat with brass goggles on his forehead, text "THE LIMEHOUSE MYSTERY MAN — Exhibition Now Open" |
 | I14 | `sign_hartigan.png` | 21:9 | Present | Huge corporate logo "HARTIGAN" in gold sans-serif capitals with a small flat-cap emblem, on black |
 | I15 | `sign_dockers_gin.png` | 21:9 | Present | Craft distillery sign "DOCKERS' GIN — Est. 1926 — Owned by its Workers", copper letters, crossed dock hooks emblem |
 | I16 | `label_dockers_gin.png` | 3:4 | Present | Gin bottle label "DOCKERS' GIN" with an empty sepia photo rectangle in the middle and small text "Limehouse, 1926" |
 | I17 | `sign_horse_wharf.png` | 21:9 | Sign | Classic London street name sign, white enamel with black letters "HORSE WHARF" and red text "E14" |
-| I18 | `banner_pemberton.png` | 2:3 | Present | Celebratory street banner "THE DOCKER'S PRIME MINISTER — 100 YEARS", portrait-free, art-deco border, red and cream |
+| I18 | `banner_pemberton.png` | 2:3 | Present | Celebratory street banner "THE DOCKERS' PRIME MINISTER — 100 YEARS", portrait-free, art-deco border, red and cream |
 | I19 | `sign_open_247.png` | 21:9 | Present | Bold sign "OPEN 24/7" in white on red, corporate style |
 | I20 | `billboard_no_weekend.png` | 21:9 | Present | A billboard showing a weekly calendar with only five days MON TUE WED THU FRI followed by MON again, slogan "The week that never ends — Limehouse Business Council" |
-| I21 | `speech_words.png` (transparent) | 1:4 | Sign | Tall vertical stack of carved stone letters reading "WE ARE THE TIDE AND THE TIDE COMES BACK", transparent background |
-| I22 | `sign_police_tea.png` | 21:9 | Present | Cheerful sign "POLICE TEA — FREE — The Hobbs Jig at 3pm", blue and white with a teacup icon |
+| I21 | `speech_words.png` (transparent) | 1:4 | Sign | Tall vertical stack of carved stone letters reading "WE ARE THE TIDE, AND THE TIDE COMES BACK", transparent background |
+| I22 | `sign_police_tea.png` | 21:9 | Present | Cheerful sign "POLICE TEA — FREE — The Hobbs Jig, Daily at 3pm", blue and white with a teacup icon |
 | I23 | `mural_traveller.png` | 16:9 | Present | Large colourful street-art mural of a mysterious figure in a long coat with brass goggles on his forehead, face in shadow, text "WHO IS THE STRANGER?" |
 | I24 | `poster_stranger.png` | 2:3 | Present | Tourist poster, silhouette of a man with brass goggles, text "WHO IS THE STRANGER? — Limehouse, 1926" |
 | I25 | `icon_ball.png` … `icon_coin.png` (transparent, 6 files) | 1:1 | Past | A single game inventory icon of [a small worn leather ball / folded handwritten speech notes / a brass police whistle on a chain / an old iron warehouse key / a bottle of gin with a paper label / an old British penny coin], centred, soft outline, transparent background |
@@ -150,7 +150,7 @@ Model `text2speech_v2` with variant `elevenlabs` (or `seed_audio`), `use_unlim: 
 | `vo_alfie_headline` | Alfie (boy, Cockney) | "Strike enters its fourth day! Read all about it!" |
 | `vo_alfie_strike_over` | Alfie | "STRIKE OVER! STRIKE OVER! Read all about it!" |
 | `vo_kearney_speech_1` | Kearney (man, East London, passionate) | "Brothers! They say we're holding the country to ransom. I say the country's been holding *us*!" |
-| `vo_kearney_improvise` | Kearney | "Forget the paper. Listen to me! We are the tide — and the tide comes back!" |
+| `vo_kearney_improvise` | Kearney | "Forget the paper. We are the tide, and the tide comes back!" (defiant, rising) |
 | `vo_hobbs_oi` | Hobbs (older man, gruff) | "Oi! You there! Stop, thief!" |
 | `vo_hobbs_gin` | Hobbs | "Well… just the one. For the nerves." |
 | `vo_doyle_gin` | Mrs Doyle (woman, Irish-London) | "What'll it be, love? …Gin it is." |

@@ -10,7 +10,7 @@
   "interactions": [
     { "id": "pose_for_photo", "target": "pose_mark", "position": [-3, 0, 2], "prompt": "Pose for the photo", "requires": null, "setsFlag": "posed", "theft": false, "bark": "Walter: \"Oi, you! Hold still, then!\"" },
     { "id": "turn_camera", "target": "photographer_camera", "position": [-6, 0, 6], "prompt": "Turn the camera", "requires": null, "setsFlag": "camera_turned", "theft": false, "bark": "Walter (muttering, not looking): \"…where's my blasted plate…\"" },
-    { "id": "take_notes", "target": "speech_notes", "position": [-2.8, 0, -4.2], "prompt": "Take the speech notes", "requires": null, "gives": "notes", "setsFlag": "notes_taken", "theft": false, "bark": "Kearney: \"Brothers, I… right. Forget the paper. Listen to me!\"" },
+    { "id": "take_notes", "target": "speech_notes", "position": [-2.8, 0, -4.2], "prompt": "Take the speech notes", "requires": null, "gives": "notes", "setsFlag": "notes_taken", "theft": false, "bark": "Kearney: \"Forget the paper. We are the tide, and the tide comes back!\"" },
     { "id": "steal_whistle", "target": "sergeant", "prompt": "Steal the whistle", "requires": null, "gives": "whistle", "setsFlag": "has_whistle", "theft": true, "bark": null },
     { "id": "give_gin_sergeant", "target": "sergeant", "prompt": "Offer the gin", "requires": "gin", "consumes": "gin", "setsFlag": "sergeant_drunk", "theft": false, "blocked": "Needs: a drink to offer", "bark": "Hobbs: \"Well… just the one. For the nerves.\"" },
     { "id": "release_handbrake", "target": "lorry_cab", "position": [9.5, 0, -12], "prompt": "Release the handbrake", "requires": null, "setsFlag": "lorry_released", "theft": false, "bark": "Pemberton: \"I say — no — NO!\"" },

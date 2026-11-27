@@ -2,7 +2,7 @@
   "_comment": "Names and short descriptions of every character. The writer may edit 'name', 'title' and 'description'. Do not change 'id' (code uses it). Positions are metres, Y up, north (the river) is -Z.",
   "characters": [
     { "id": "traveller", "name": "The Traveller", "title": "", "description": "Unnamed time traveller. Long dark coat, leather satchel, brass goggles pushed up on the forehead.", "spawn": [-16, 0, 17], "facing": [1, 0, -1] },
-    { "id": "photographer", "name": "Walter Whitlock", "title": "Photographer, the Evening Courier", "description": "Fussy press photographer standing on a cart behind a big wooden tripod camera.", "spawn": [-6, 0, 6], "facing": [13, 0, -16] },
+    { "id": "photographer", "name": "Walter Whitlock", "title": "Photographer, the Evening Lantern", "description": "Fussy press photographer standing on a cart behind a big wooden tripod camera.", "spawn": [-6, 0, 6], "facing": [13, 0, -16] },
     { "id": "leader", "name": "Jack Kearney", "title": "Strike leader", "description": "Wiry docker in shirtsleeves and a flat cap, speaking from stacked crates.", "spawn": [-2, 1.5, -5], "facing": [1, 0, 0] },
     { "id": "sergeant", "name": "Sergeant Albert Hobbs", "title": "Metropolitan Police", "description": "Stout, moustached sergeant with a whistle on a chain. Wants a quiet afternoon.", "spawn": [7.5, 0, -10.5], "facing": [0, 0, 1] },
     { "id": "driver", "name": "the Hon. Rupert Pemberton", "title": "Volunteer lorry driver", "description": "Posh young man in a driving coat and goggles, clearly out of his depth.", "spawn": [9.5, 0, -12], "facing": [-1, 0, 0] },

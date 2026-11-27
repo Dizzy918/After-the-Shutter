@@ -37,7 +37,7 @@
       "name": "Gin Scandal",
       "condition": "doors_unlocked && camera_turned",
       "caption": ["The photo caught Marlowe's smuggled gin.", "He was ruined by Monday.", "The dockers took over his business."],
-      "plaque": { "title": "MARLOWE'S DOCKERS' GIN", "text": "Owned by its workers since 1926. Established on the day of the photograph.", "position": [-10.5, 0, 5] },
+      "plaque": { "title": "DOCKERS' GIN", "text": "Owned by its workers since 1926. Established on the day of the photograph.", "position": [-10.5, 0, 5] },
       "hint": "What is Marlowe hiding, and who should see it?",
       "dressing": ["gin_distillery"]
     },
@@ -88,7 +88,7 @@
       "name": "The Speech",
       "condition": "notes_taken",
       "caption": ["Kearney lost his notes.", "He gave the speech of his life instead.", "Schoolchildren still learn it by heart."],
-      "plaque": { "title": "7 MAY 1926", "text": "On this spot, Jack Kearney spoke without notes.", "position": [-2, 0, -3] },
+      "plaque": { "title": "7 MAY 1926", "text": "On this spot, Jack Kearney spoke without notes: \"We are the tide, and the tide comes back.\"", "position": [-2, 0, -3] },
       "hint": "Some speeches are better without the paper.",
       "dressing": ["speech_tower_words", "kearney_statue", "school_group"]
     },
@@ -98,7 +98,7 @@
       "name": "The Dancing Sergeant",
       "condition": "sergeant_drunk",
       "caption": ["Sergeant Hobbs drank the gin.", "The photo showed him dancing with the strikers.", "London's police have been the friendliest in the world ever since."],
-      "plaque": { "title": "THE HOBBS JIG", "text": "Performed by the Metropolitan Police every 7th of May.", "position": [7, 0, -6] },
+      "plaque": { "title": "THE HOBBS JIG", "text": "Danced by the Metropolitan Police on this wharf every day at 3pm since 1926.", "position": [7, 0, -6] },
       "hint": "The sergeant looks like he needs a drink.",
       "dressing": ["dancing_police", "police_tea_stand", "bunting"]
     },

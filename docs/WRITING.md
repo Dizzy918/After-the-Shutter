@@ -4,10 +4,11 @@ Owned by the writer. Voices, decisions, alternatives and open questions.
 
 ## Fixed facts
 
-- Date in the past: **7 May 1926** (day 5 of the General Strike, 3–12 May 1926). Use it everywhere.
+- Date in the past: **7 May 1926**. The strike began at midnight on 3 May, so 7 May is its **fourth full day** (Alfie's headline is correct). Use the date everywhere.
 - Place: a fictional wharf in Limehouse, East London, north bank of the Thames.
 - Everyone and everything named is fictional: people, companies, pubs, newspapers.
-- Fictional names in use: the *Evening Courier* (newspaper), Marlowe & Sons (warehouse), the Drowned Anchor (pub), the Limehouse Hartigans (gang).
+- Fictional names in use: the *Evening Lantern* (newspaper), Marlowe & Sons (warehouse), the Drowned Anchor (pub, 1926) / The Anchor (gastropub, today), the Limehouse Hartigans (gang), Hartigan Holdings, Dockers' Gin, Limehouse Business Council.
+- **Kearney's line (one wording everywhere):** "We are the tide, and the tide comes back." Used in the `take_notes` bark, `vo_kearney_improvise`, the I21 carved letters and the `the_speech` plaque.
 
 ## Voices
 
@@ -34,11 +35,16 @@ prompt ≤ 28 chars · blocked ≤ 32 chars · bark ≤ 12 words · caption beat
 
 ## Decisions
 
-- _(none yet)_
+- 28 Nov: all character and place names kept as they are.
+- 28 Nov: Kearney's take-notes bark and voice line are "Forget the paper. We are the tide, and the tide comes back!" (12 words).
+- 28 Nov: I13 poster reads "THE LIMEHOUSE MYSTERY MAN — Exhibition Now Open" to match the ending name.
+- 28 Nov: I18 banner says "DOCKERS'" (plural: he was the dockers' PM), not "DOCKER'S".
+- 28 Nov: Gin plaque title is "DOCKERS' GIN" to match the sign (Marlowe lost the business, so his name doesn't go on it).
+- 28 Nov: The Hobbs Jig happens **daily at 3pm**. The plaque and the I22 sign now agree. Before, the plaque said "every 7th of May" and the sign said "at 3pm".
 
 ## Renames
 
-- _(none yet — any rename must be applied in all JSON files, ASSETS.md §3 and §4.3, and here)_
+- 28 Nov: **Evening Courier → Evening Lantern** (a real *Halifax Evening Courier* exists). Changed in characters.json and ASSETS.md I3. Still to do: Alfie's call in `data/text.json` (task 5). GAME_DESIGN.md §4 and §6 still say "Courier"; that's the director's doc, and the data files are what count.
 
 ## Alternative captions (for the writer to pick)
 
@@ -46,7 +52,10 @@ prompt ≤ 28 chars · blocked ≤ 32 chars · bark ≤ 12 words · caption beat
 
 ## Requests for the director
 
-- _(structural changes the text needs go here, never directly into the JSON)_
+- **I2 logo prompt bug (for assets):** it says the shutter iris replaces "the letter O in SHUTTER", but there's no O in AFTER THE SHUTTER. Suggestion: "a small camera-shutter iris symbol replacing the letter U in SHUTTER" (or set the iris between THE and SHUTTER).
+- **Missing sign: "The Pemberton Arms"** (`pemberton_pub_sign` dressing in the `prime_minister` ending). No image is listed in ASSETS.md §3. Either the builder draws the text in code, or assets adds an image (e.g. I26 `sign_pemberton_arms.png`, modern pub fascia, text "THE PEMBERTON ARMS").
+- **"Hartigan's …" shop signs** (`hartigan_signs`): only I14 exists. Suggested shop names, if they're drawn in code: "HARTIGAN'S COFFEE", "HARTIGAN'S BANK", "HARTIGAN'S GYM".
+- GAME_DESIGN.md still says "Evening Courier" (§4, §6). Update it if you want the doc to stay in sync.
 
 ## Open questions
 
