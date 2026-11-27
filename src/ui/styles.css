@@ -35,3 +35,67 @@ body {
 #ui > * {
   pointer-events: auto;
 }
+
+/* Click-to-capture hint (temporary; Phase 8 onboarding replaces it) */
+.lock-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: rgba(10, 12, 16, 0.65);
+  font-size: 14px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.lock-hint strong {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 18px;
+  letter-spacing: 0.02em;
+}
+.lock-hint span {
+  opacity: 0.75;
+}
+.lock-hint.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ?debug panel */
+.debug-panel {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  max-width: 420px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #d8f0d8;
+}
+.debug-keys {
+  color: #9ab;
+}
+.debug-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.debug-flags span {
+  padding: 1px 5px;
+  border-radius: 3px;
+  cursor: pointer;
+}
+.debug-flags .on {
+  background: #2d6a3a;
+}
+.debug-flags .off {
+  background: #3a3a3a;
+  color: #999;
+}
