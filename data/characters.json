@@ -1,0 +1,29 @@
+{
+  "_comment": "Names and short descriptions of every character. The writer may edit 'name', 'title' and 'description'. Do not change 'id' (code uses it). Positions are metres, Y up, north (the river) is -Z.",
+  "characters": [
+    { "id": "traveller", "name": "The Traveller", "title": "", "description": "Unnamed time traveller. Long dark coat, leather satchel, brass goggles pushed up on the forehead.", "spawn": [-16, 0, 17], "facing": [1, 0, -1] },
+    { "id": "photographer", "name": "Walter Whitlock", "title": "Photographer, the Evening Courier", "description": "Fussy press photographer standing on a cart behind a big wooden tripod camera.", "spawn": [-6, 0, 6], "facing": [13, 0, -16] },
+    { "id": "leader", "name": "Jack Kearney", "title": "Strike leader", "description": "Wiry docker in shirtsleeves and a flat cap, speaking from stacked crates.", "spawn": [-2, 1.5, -5], "facing": [1, 0, 0] },
+    { "id": "sergeant", "name": "Sergeant Albert Hobbs", "title": "Metropolitan Police", "description": "Stout, moustached sergeant with a whistle on a chain. Wants a quiet afternoon.", "spawn": [7.5, 0, -10.5], "facing": [0, 0, 1] },
+    { "id": "driver", "name": "the Hon. Rupert Pemberton", "title": "Volunteer lorry driver", "description": "Posh young man in a driving coat and goggles, clearly out of his depth.", "spawn": [9.5, 0, -12], "facing": [-1, 0, 0] },
+    { "id": "owner", "name": "Silas Marlowe", "title": "Owner, Marlowe & Sons", "description": "Thin, nervous, expensive coat and bowler hat. Keeps the warehouse key in his coat pocket.", "spawn": [-9.5, 0, 4.5], "facing": [1, 0, 0] },
+    { "id": "crane_op", "name": "\"Big\" Tom Dunne", "title": "Crane operator", "description": "Huge man in the crane cab, eating a sandwich.", "spawn": [-13, 10, -14], "facing": [1, 0, 1] },
+    { "id": "landlady", "name": "Mrs Nell Doyle", "title": "Landlady, the Drowned Anchor", "description": "Sharp-eyed landlady in an apron, arms folded in the pub doorway.", "spawn": [10, 0, 11], "facing": [-1, 0, 0] },
+    { "id": "gang", "name": "Cornelius \"Con\" Hartigan", "title": "Of the Limehouse Hartigans", "description": "Sharp three-piece suit, flat cap low over the eyes, leaning in the shadows.", "spawn": [10, 0, 17], "facing": [-1, 0, -1] },
+    { "id": "paperboy", "name": "Alfie Muggs", "title": "Paperboy", "description": "Small, fast, cheeky, a bag of newspapers over his shoulder.", "spawn": [-6, 0, 16], "facing": [1, 0, 0], "route": [[-6, 0, 16], [6, 0, 16], [9, 0, 4], [0, 0, 1], [-7, 0, 9]], "speed": 3.0 },
+    { "id": "constable_patrol", "name": "PC Ned Barlow", "title": "Patrolling constable", "description": "Young constable walking a slow beat past the warehouse.", "spawn": [-9, 0, -6], "facing": [0, 0, 1], "route": [[-9, 0, -6], [-9, 0, 12], [4, 0, 14], [-9, 0, 12]], "speed": 1.3 },
+    { "id": "dog", "name": "Biscuit", "title": "Dock dog", "description": "Scruffy brown mutt asleep on flour sacks.", "spawn": [-7, 0.6, -15], "facing": [1, 0, 0] },
+    { "id": "horse", "name": "Duchess", "title": "Cart horse", "description": "Big, calm brown cart horse tied to a post.", "spawn": [-8.5, 0, 12], "facing": [0, 0, -1] }
+  ],
+  "police_line": {
+    "_comment": "Six background constables. They face south (+Z) towards the crowd. They can witness thefts.",
+    "positions": [[2.5, 0, -9], [4.5, 0, -9], [6.5, 0, -9], [8.5, 0, -9], [10.5, 0, -9], [12.5, 0, -9]],
+    "facing": [0, 0, 1]
+  },
+  "crowd": {
+    "_comment": "Background strikers in this area, facing north (-Z). Not interactable.",
+    "count": 16,
+    "area": { "xMin": 0, "xMax": 10, "zMin": -6, "zMax": 0 },
+    "facing": [0, 0, -1]
+  }
+}

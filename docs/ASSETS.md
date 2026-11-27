@@ -1,0 +1,182 @@
+# After the Shutter — Assets
+
+Everything the game needs that isn't code: where it comes from, what to call it, and (for Higgsfield) the exact prompt.
+
+**Golden rules**
+1. **Consistency beats detail.** One character pack for all humans, one style prefix for all generated art.
+2. **Placeholders first.** Code must run with coloured boxes; assets are swapped in later (see `core/assets.js` fallback rule in CLAUDE.md).
+3. **Log every external asset** in the licence table at the bottom (name, source URL, author, licence). Prefer **CC0**. CC-BY is fine if credited in the Credits screen and README.
+4. **Keep it light:** models compressed with gltf-transform (meshopt + WebP textures), textures ≤ 1024 px, audio as `.mp3`/`.ogg` at 128 kbps or less, total ≤ 40 MB.
+5. **Higgsfield = 2D images, video and voice only, always with `use_unlim: true`.** No 3D, music or sound-effect generation (those cost credits). See CLAUDE.md.
+
+---
+
+## 1. 3D models
+
+Sources (free):
+- **Quaternius** — https://quaternius.com — CC0 low-poly packs, including rigged and animated characters and animals.
+- **Kenney** — https://kenney.nl/assets — CC0 low-poly packs (characters, city/industrial kits, props).
+- **Poly Pizza** — https://poly.pizza — searchable low-poly models; **licence varies per model** (CC0 or CC-BY), check each one.
+- If nothing fits within ~10 minutes of searching, **build it in code from primitives** (boxes, cylinders, lathe shapes). For a stylised game that is often faster and looks consistent.
+
+| File (`public/assets/models/`) | What | Source / approach | Notes |
+|---|---|---|---|
+| `human.glb` | One rigged low-poly human with **idle, walk, run, interact/pick-up, wave/cheer, dance** animations | One CC0 animated character pack (Quaternius or Kenney) | **All humans use this one rig.** Variety comes from material colours per role + attached hats/props built in code: flat cap, bowler, police custodian helmet, sergeant's helmet, driving goggles, apron, goggles for the traveller. Crowd = `InstancedMesh`-friendly static poses or a few animated instances. |
+| `dog.glb` | Rigged dog with idle/sleep, run, bark | CC0 animated animal pack (Quaternius has animated animals) | Recolour scruffy brown. If no sleep anim: lie flat via idle + rotation. |
+| `horse.glb` | Rigged horse with idle, walk/gallop, rear (or jump) | CC0 animated animal pack | Brown with darker mane. |
+| `lorry_1920s.glb` | 1920s flatbed lorry | Poly Pizza search "vintage truck" / "old truck"; else build from boxes + cylinder wheels | Must roll backwards and tip into the water — a single rigid mesh is fine. |
+| `crane.glb` | Iron dock crane (base, mast, cab, jib, hook) | Build in code from boxes/cylinders (lattice = thin boxes) | The hook and crate must be separate objects. |
+| `camera_tripod.glb` | 1920s press camera on a wooden tripod | Build in code (box body, bellows = tapered box, cylinder lens, three thin legs) | Rotates as one group when turned. |
+| `cart.glb` | Wooden cart (photographer's, horse cart, barricade) | Kenney/Quaternius medieval or farm props; else code | Reused 3+ times. |
+| `barge.glb` | Thames barge | Poly Pizza "barge"/"boat"; else code (hull from an extruded shape) | Static. |
+| `crate.glb`, `crate_small.glb`, `barrel.glb`, `sacks.glb` | Cargo | Kenney/Quaternius props | Crates instanced. `crate_small` and `barrel` are physics props. |
+| `gas_lamp.glb`, `bollard.glb` | Street furniture | Code (cylinders) or a pack | Instanced. |
+| `booth.glb` | The time machine | **Build in code**: brass cylinder body, copper dome top, round glass porthole door, glowing dials (emissive) | Iconic — spend 20 minutes on it. |
+| `ball.glb`, `whistle.glb`, `key.glb`, `gin_bottle.glb`, `notes.glb` | Items in the world | Code primitives are enough | Small; give each a faint glow/outline when in reach. |
+| Present: `statue_*.glb`, `container.glb`, `modern_crane.glb`, `tree_planter.glb`, `bench.glb`, `cafe_table.glb`, `bike.glb` | Present-day dressing | Kenney city/industrial kits for containers, benches, planters; **statues = the human/horse model with a bronze material in a fixed pose on a plinth** | Bronze material: metallic 0.8, roughness 0.35, colour #8C6A3F. |
+| Buildings (warehouse, pub, terraces, flats, towers) | Architecture | **Build in code** from boxes with textures (§2) | Window grids as instanced quads with emissive in the past. |
+
+**Pigeon in a flat cap** (`nothing_changed`): a tiny low-poly pigeon (Poly Pizza or code: ellipsoid body + head + beak) with a miniature flat cap. It bobs its head.
+
+## 2. Textures (Higgsfield, seamless)
+
+Generate at **1k, quality medium, aspect 1:1**, model `gpt_image_2_6`, `use_unlim: true`. Save as `public/assets/textures/<file>.jpg` (convert/resize to 1024 or 512). Check that edges tile; if not, regenerate or mirror-tile in code.
+
+**Texture style prefix (use verbatim at the start of every texture prompt):**
+> Seamless tileable texture, perfectly flat top-down orthographic view, even diffuse lighting, no shadows, no perspective, no objects on top, stylised hand-painted low-poly video game texture, simple shapes, limited palette,
+
+| ID | File | Prompt (after the prefix) |
+|---|---|---|
+| T1 | `cobbles_wet_1926.jpg` | dark wet granite cobblestones with thin muddy gaps, blue-grey and soot brown, slight sheen |
+| T2 | `brick_soot_1926.jpg` | old London stock brick wall, soot-stained yellow-brown and dark grey bricks, worn mortar |
+| T3 | `brick_red_1926.jpg` | weathered red brick wall with dark mortar, Victorian pub style |
+| T4 | `timber_dock.jpg` | old dark wooden dock planks, weathered, with iron nails |
+| T5 | `granite_quay.jpg` | large rough granite quay edge blocks, wet grey |
+| T6 | `crate_wood.jpg` | rough pale wooden crate planks with a faint black stencil |
+| T7 | `paving_modern.jpg` | clean light sandstone and grey modern paving slabs in a neat grid |
+| T8 | `glass_facade.jpg` | modern glass curtain wall facade grid reflecting blue sky, teal tint, thin steel mullions |
+| T9 | `brick_clean_modern.jpg` | cleaned restored yellow London stock brick, bright and tidy |
+| T10 | `water_thames.jpg` | murky river water surface, dark green-grey ripples |
+| T11 | `plaque_brass_blank.jpg` | blank polished brass plaque surface, subtle scratches, no text |
+
+## 3. 2D images (Higgsfield)
+
+Generate with `gpt_image_2_6` (it renders text well), **2k, quality medium**, `use_unlim: true`. Transparent background where noted (`background: "transparent"`). Save to `public/assets/images/`.
+
+**Past style prefix:**
+> Stylised painterly video game art, 1926 London docks, desaturated blue-grey palette with warm amber highlights, subtle film grain, moody and cinematic,
+
+**Present style prefix:**
+> Clean modern stylised video game art, bright saturated colours, crisp and cheerful, flat shading,
+
+**Sign/print style prefix (for things that must read as printed text):**
+> Flat front-facing graphic design, centred, no perspective, crisp legible lettering exactly as written,
+
+| ID | File | Aspect | Prefix | Prompt |
+|---|---|---|---|---|
+| I1 | `title_art.jpg` | 16:9 | Past | A foggy Thames wharf at dusk seen from the river, a dock crane silhouette, gas lamps, a lone figure in a long coat with brass goggles standing on the cobbles, an old wooden press camera on a tripod in the foreground, empty space in the upper third for a title, no text |
+| I2 | `logo.png` (transparent) | 21:9 | Sign | Game logo wordmark "AFTER THE SHUTTER" in a bold 1920s art-deco serif, cream letters with a thin amber outline, a small camera-shutter iris symbol replacing the letter O in SHUTTER, transparent background |
+| I3 | `photo_frame.png` (transparent) | 4:3 | Sign | A blank old newspaper clipping frame: torn yellowed paper with a large empty rectangle in the middle for a photo, small masthead "THE EVENING COURIER — 7 MAY 1926" at the top, fake tiny column text around the edges, transparent background outside the paper |
+| I4 | `wanted_card.png` (transparent) | 3:4 | Sign | A 1926 Metropolitan Police "WANTED" poster on yellowed paper, large empty rectangle for a mugshot in the middle, text "WANTED — THE LIMEHOUSE MYSTERY MAN" above and "Reward offered" below, transparent background outside the paper |
+| I5 | `ending_card_bg.png` | 16:9 | Sign | Elegant dark art-deco card background, charcoal with thin brass geometric border lines, empty centre, no text |
+| I6 | `gallery_slot_locked.png` | 3:4 | Past | A dark empty photograph frame with a fogged-over glass and a faint question-mark silhouette, no text |
+| I7 | `sign_drowned_anchor.png` | 1:1 | Sign | Old hanging pub sign, painted wood, a ship's anchor sinking into green water, text "THE DROWNED ANCHOR", weathered, transparent background |
+| I8 | `sign_marlowe_1926.png` | 21:9 | Sign | Painted wall sign on brick, faded white letters "MARLOWE & SONS — IMPORTERS — TEA & SUNDRIES" |
+| I9 | `sign_the_anchor_modern.png` | 21:9 | Present | Modern gastropub fascia sign, navy background, gold minimalist letters "THE ANCHOR", small anchor icon |
+| I10 | `sign_marlowe_wharf.png` | 21:9 | Present | Elegant modern apartment building sign "MARLOWE WHARF — Riverside Living", brushed steel letters on dark slate |
+| I11 | `skyline_present.png` (transparent) | 21:9 | Present | Silhouette strip of modern Docklands-style glass skyscrapers of different heights against nothing, glass reflecting blue sky, transparent background, no text |
+| I12 | `skyline_1926.png` (transparent) | 21:9 | Past | Silhouette strip of 1920s London warehouses, chimneys with smoke and church spires fading into fog, transparent background |
+| I13 | `poster_mystery_man.png` | 2:3 | Present | Museum exhibition poster, a dramatic silhouette of a man in a long coat with brass goggles on his forehead, text "THE MYSTERY MAN — A 100-Year Mystery — Exhibition Now Open" |
+| I14 | `sign_hartigan.png` | 21:9 | Present | Huge corporate logo "HARTIGAN" in gold sans-serif capitals with a small flat-cap emblem, on black |
+| I15 | `sign_dockers_gin.png` | 21:9 | Present | Craft distillery sign "DOCKERS' GIN — Est. 1926 — Owned by its Workers", copper letters, crossed dock hooks emblem |
+| I16 | `label_dockers_gin.png` | 3:4 | Present | Gin bottle label "DOCKERS' GIN" with an empty sepia photo rectangle in the middle and small text "Limehouse, 1926" |
+| I17 | `sign_horse_wharf.png` | 21:9 | Sign | Classic London street name sign, white enamel with black letters "HORSE WHARF" and red text "E14" |
+| I18 | `banner_pemberton.png` | 2:3 | Present | Celebratory street banner "THE DOCKER'S PRIME MINISTER — 100 YEARS", portrait-free, art-deco border, red and cream |
+| I19 | `sign_open_247.png` | 21:9 | Present | Bold sign "OPEN 24/7" in white on red, corporate style |
+| I20 | `billboard_no_weekend.png` | 21:9 | Present | A billboard showing a weekly calendar with only five days MON TUE WED THU FRI followed by MON again, slogan "The week that never ends — Limehouse Business Council" |
+| I21 | `speech_words.png` (transparent) | 1:4 | Sign | Tall vertical stack of carved stone letters reading "WE ARE THE TIDE AND THE TIDE COMES BACK", transparent background |
+| I22 | `sign_police_tea.png` | 21:9 | Present | Cheerful sign "POLICE TEA — FREE — The Hobbs Jig at 3pm", blue and white with a teacup icon |
+| I23 | `mural_traveller.png` | 16:9 | Present | Large colourful street-art mural of a mysterious figure in a long coat with brass goggles on his forehead, face in shadow, text "WHO IS THE STRANGER?" |
+| I24 | `poster_stranger.png` | 2:3 | Present | Tourist poster, silhouette of a man with brass goggles, text "WHO IS THE STRANGER? — Limehouse, 1926" |
+| I25 | `icon_ball.png` … `icon_coin.png` (transparent, 6 files) | 1:1 | Past | A single game inventory icon of [a small worn leather ball / folded handwritten speech notes / a brass police whistle on a chain / an old iron warehouse key / a bottle of gin with a paper label / an old British penny coin], centred, soft outline, transparent background |
+
+Notes:
+- **Plaque text is drawn in code** on top of `plaque_brass_blank.jpg` (canvas texture) so the writer can change it in `data/endings.json`.
+- **The Crate billboard** reuses the player's own 1926 photo (the one captured at the flash) — no generated image needed.
+- **Optional trailer:** `seedance_2_5`, 720p, ≤ 30 s, `use_unlim: true`, prompted from the mood frames. Only after the game is finished.
+
+## 4. Audio
+
+Free sources: **Pixabay** (https://pixabay.com/sound-effects/ and /music/, Pixabay Content License, no attribution required), **Freesound** (https://freesound.org — filter by **CC0**), **Kenney audio packs** (CC0). Higgsfield's sound-effect library may cost credits — ask the director before using it.
+
+### 4.1 Sound effects (`public/assets/audio/sfx/`)
+
+| File | Sound |
+|---|---|
+| `amb_1926_loop` | River lapping, distant gulls, foghorn, murmuring crowd bed (or layer separately) |
+| `amb_present_loop` | City daytime: distant traffic, birds, café chatter, footsteps |
+| `crowd_cheer`, `crowd_gasp`, `crowd_scatter` | Crowd reactions |
+| `whistle_police` | Police whistle blast |
+| `horse_whinny`, `horse_gallop_loop` | Horse |
+| `dog_bark`, `dog_run_loop` | Dog |
+| `crate_smash` | Big wooden crash with splinters |
+| `crane_chain` | Chain rattle / release clank |
+| `lorry_roll`, `splash_big` | Lorry rolling on cobbles, big water splash |
+| `coin_clink`, `bottle_clink`, `gulp` | Small items, drinking |
+| `door_unlock`, `door_creak_open` | Warehouse doors |
+| `paper_rustle` | Notes |
+| `pickup`, `drop`, `throw` | Generic item sounds |
+| `footstep_cobble_*` (3–4), `footstep_paving_*` (3–4) | Player footsteps per surface |
+| `clock_tick` | Last 10 seconds |
+| `shutter_click`, `flash_pop` | The photograph (magnesium flash "fwump") |
+| `travel_charge`, `travel_whoosh` | Time travel |
+| `ui_hover`, `ui_click`, `ending_unlock` | Interface |
+
+### 4.2 Music (`public/assets/audio/music/`)
+
+| File | Mood |
+|---|---|
+| `music_1926_loop` | Slow, dark 1920s jazz/strings, brooding, loopable, ~90 s |
+| `music_present_loop` | Light, bright, gently upbeat modern acoustic/indie, loopable |
+| `music_title` | Can reuse the 1926 track |
+| `sting_ending` | 3–5 s reveal sting (bright, a little comedic) |
+
+### 4.3 Voice lines (Higgsfield, `public/assets/audio/voice/`)
+
+Model `text2speech_v2` with variant `elevenlabs` (or `seed_audio`), `use_unlim: true`. First call `list_voices` and pick **British-accented** voices matching each character; reuse the same voice for the same character. Export `.mp3`, trim silence.
+
+| File | Character | Line |
+|---|---|---|
+| `vo_alfie_headline` | Alfie (boy, Cockney) | "Strike enters its fourth day! Read all about it!" |
+| `vo_alfie_strike_over` | Alfie | "STRIKE OVER! STRIKE OVER! Read all about it!" |
+| `vo_kearney_speech_1` | Kearney (man, East London, passionate) | "Brothers! They say we're holding the country to ransom. I say the country's been holding *us*!" |
+| `vo_kearney_improvise` | Kearney | "Forget the paper. Listen to me! We are the tide — and the tide comes back!" |
+| `vo_hobbs_oi` | Hobbs (older man, gruff) | "Oi! You there! Stop, thief!" |
+| `vo_hobbs_gin` | Hobbs | "Well… just the one. For the nerves." |
+| `vo_doyle_gin` | Mrs Doyle (woman, Irish-London) | "What'll it be, love? …Gin it is." |
+| `vo_pemberton_no` | Pemberton (young man, posh) | "I say — no — NO!" |
+| `vo_pemberton_joins` | Pemberton | "Good Lord. They're… right, aren't they?" |
+| `vo_hartigan_key` | Hartigan (man, smooth, menacing) | "Now that's a kind gesture. I won't forget it." |
+| `vo_marlowe_tea` | Marlowe (man, nervous, posh) | "No! Those are — those are TEA!" |
+| `vo_tom_lunch` | Big Tom (man, booming) | "OI! That was my lunch break!" |
+| `vo_whitlock_countdown` | Whitlock (man, fussy) | "Hold still, everyone… three… two… one…" |
+| `vo_whitlock_holdstill` | Whitlock | "Oi, you! Hold still, then!" |
+
+## 5. Fonts (`public/assets/fonts/`)
+
+Google Fonts (SIL Open Font License): a 1920s display face for titles/captions (e.g. **Playfair Display** or **Abril Fatface**) and a clean sans for HUD numbers (e.g. **Inter**). Self-host the `.woff2` files.
+
+## 6. Licence log
+
+Fill this in as assets are added. The Credits screen and README are generated from it.
+
+| File | Source URL | Author | Licence | Added by |
+|---|---|---|---|---|
+| *(example)* `human.glb` | https://quaternius.com/… | Quaternius | CC0 | assets teammate |
+
+## 7. Higgsfield generation log
+
+| File | Prompt ID | Model | Date | Notes |
+|---|---|---|---|---|
+| *(mood frame, past)* | — | gpt_image_2_6 | 2026-11-28 | https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_223059_7b95ca32-ed4a-4a7d-b93c-0c61a09f0167.png |
+| *(mood frame, present)* | — | gpt_image_2_6 | 2026-11-28 | https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_223101_e233132b-62ef-427c-b146-31ebee16d3b8.png |
