@@ -5,6 +5,7 @@ import { StaticBuilder } from './builder.js';
 import { createPastMaterials } from './materials.js';
 import { buildPastProps } from './pastProps.js';
 import * as L from './layout.js';
+import { windowGrid, hash } from './facade.js';
 
 /**
  * @param {import('./colliders.js').Colliders} colliders
@@ -70,8 +71,8 @@ function buildPub(b, colliders) {
   // Hanging pub sign on a bracket beside the door.
   b.box('iron', dx - 1.1, dx, 3.3, 3.36, dz - 1.2, dz - 1.15);
   b.box('paintGreen', dx - 0.95, dx - 0.25, 2.45, 3.25, dz - 1.2, dz - 1.15);
-  windowGrid(b, 'w', P, P.h, (y, z) => !(y < 3 && Math.abs(z - dz) < 1.4), 0.75);
-  windowGrid(b, 'n', P, P.h, () => true, 0.75);
+  windowGrid(b, 'w', P, P.h, (y, z) => !(y < 3 && Math.abs(z - dz) < 1.4), { litRatio: 0.75 });
+  windowGrid(b, 'n', P, P.h, () => true, { litRatio: 0.75 });
 }
 
 function building(b, colliders, bl) {
@@ -100,37 +101,6 @@ function buildMapEdges(b, colliders) {
 
 function roof(b, minX, maxX, minZ, maxZ, h) {
   b.box('roof', minX - 0.25, maxX + 0.25, h, h + 0.35, minZ - 0.25, maxZ + 0.25);
-}
-
-/**
- * Window grid on one face of an axis-aligned building.
- * @param {(y:number, along:number) => boolean} keep
- * @param {number} litRatio share of windows lit warm
- */
-function windowGrid(b, face, r, h, keep, litRatio = 0.35) {
-  const alongX = face === 'n' || face === 's';
-  const [a0, a1] = alongX ? [r.minX, r.maxX] : [r.minZ, r.maxZ];
-  const n = Math.floor((a1 - a0 - 1.6) / 2.6);
-  if (n < 1) return;
-  const step = (a1 - a0) / (n + 1);
-  for (let y = 2; y + 1.4 < h - 0.6; y += 3) {
-    for (let i = 1; i <= n; i++) {
-      const a = a0 + i * step;
-      if (!keep(y, a)) continue;
-      const lit = hash(a, y, face.charCodeAt(0)) < litRatio;
-      const mat = lit ? 'windowLit' : 'windowDark';
-      const cy = y + 0.7;
-      if (face === 'e') b.boxAt(mat, r.maxX + 0.03, cy, a, 0.08, 1.4, 1.0);
-      else if (face === 'w') b.boxAt(mat, r.minX - 0.03, cy, a, 0.08, 1.4, 1.0);
-      else if (face === 'n') b.boxAt(mat, a, cy, r.minZ - 0.03, 1.0, 1.4, 0.08);
-      else b.boxAt(mat, a, cy, r.maxZ + 0.03, 1.0, 1.4, 0.08);
-    }
-  }
-}
-
-function hash(x, y, z) {
-  const s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719) * 43758.5453;
-  return s - Math.floor(s);
 }
 
 /** Distant fog-coloured silhouettes (unlit, unfogged) so the fog has depth. */

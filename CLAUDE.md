@@ -15,9 +15,10 @@ Read these before doing anything:
 - **Teammates outside VS Code:**
   - **Playtester**: plays every deploy and files **GitHub issues** (title, steps, expected, actual). Fix them by issue number when asked.
   - **Writer**: edits only the text fields in `data/*.json` (names, prompts, barks, captions, plaques, hints). Never overwrite their text with your own unless asked; never rename `id` fields.
-  - **Assets, sound and pitch**: finds free models and sounds and records their licences in `docs/ASSETS.md`. They may drop files into `public/assets/`; keep their filenames.
+  - **Assets, sound and pitch**: **owns everything in `public/assets/` and all Higgsfield generation** (textures, images, voice lines), finds free models and sounds, and keeps the licence and generation logs in `docs/ASSETS.md` §6–7. See "Assets" below for what that means for you.
 - **Commits and authorship.** Commit with the git identity already configured on this machine. **Do not add `Co-Authored-By` trailers, "Generated with Claude" lines or any other AI attribution to commit messages or pull request descriptions.** The team wants only its own names on the history. Use short, imperative messages: `Add interaction prompts`, `Fix arrest raycast through walls`.
 - **Commit after every working step** (at least once per phase) and push to `main`. Render deploys `main` automatically, so **`main` must always build and run.** If you are trying something risky, use a branch.
+- **Always `git pull --rebase` before pushing.** Teammates push to `main` too (assets in `public/assets/`, the writer's text in `data/*.json`). After the rebase, re-run `npm test` and `npm run build` if anything came in, then push.
 
 ## Tech stack (decided, do not change)
 
@@ -79,7 +80,7 @@ Keep files small and single-purpose. If a file passes ~400 lines, split it.
 6. **Visual consequences are a bonus.** If the timer ends mid-animation, the ending is still correct because it comes from flags.
 7. **One update loop.** `main.js` runs `requestAnimationFrame`, clamps `dt` to ≤ 0.05 s and calls the current state's `update(dt)`. Physics steps at a fixed 60 Hz.
 8. **No globals except a single `game` context object** passed to systems (scene, camera, player, flags, audio, data, ui).
-9. **Asset loading** goes through `core/assets.js` (cache, progress callback for the loading bar). Every model or texture has a **placeholder fallback** (coloured box/capsule) so a missing file never crashes the game.
+9. **Asset loading** goes through `core/assets.js` (cache, progress callback for the loading bar). Every model or texture has a **placeholder fallback** (coloured box/capsule) so a missing file never crashes the game. Load assets **by the filenames listed in `docs/ASSETS.md`** and keep the placeholder until the file actually appears.
 
 ## Debug tools (build these early in Phase 1; they save hours)
 
@@ -104,20 +105,15 @@ Keep files small and single-purpose. If a file passes ~400 lines, split it.
 - Shadows: one shadow-casting light per scene (the sun in the present, a dim moon/sky light in the past), small shadow map (1024–2048). Gas lamps are point lights **without** shadows; at most ~8 point lights.
 - `renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))`.
 
-## Higgsfield (2D art, voice) — only on this machine
+## Assets — owned by the assets teammate
 
-The Higgsfield MCP server gives AI image, video and voice generation. Add it once:
+The assets teammate owns `public/assets/` and **all Higgsfield generation** (textures, images, voice lines). For you, the builder:
 
-```bash
-claude mcp add --transport http higgsfield https://mcp.higgsfield.ai/mcp
-```
-
-Then run `/mcp` inside Claude Code and sign in with the **team's trial account**. Rules:
-- **Always pass `use_unlim: true`.** The free trial covers only: images with `gpt_image_2_6`, `gpt_image_2_5`, `gpt_image_2`, `nano_banana_pro`, `nano_banana_2_1`, `nano_banana_flash`, `seedream_v5_pro` (resolution 1k/2k; GPT models quality low/medium only), video with `seedance_2_5`/`seedance_2_0` (≤720p), and voice with `seed_audio` and `text2speech_v2` (ElevenLabs, MiniMax, Seed Speech, Vibe Voice). **Never call 3D, music or sound-effect generation models — they cost real credits.** If a call is rejected as not covered, stop and tell the director; do not retry without `use_unlim`.
-- The trial ends **2026-11-30 22:22 UTC**.
-- Download each result with `curl -L -o public/assets/images/<name>.png "<result_url>"`, then resize/convert (keep UI images ≤ 1024 px wide, WebP or JPEG where transparency isn't needed).
-- Use the **style prefixes and exact prompts in `docs/ASSETS.md`** so all art matches.
-- Record every generated file in `docs/ASSETS.md` (file, prompt id, date).
+- **Do not generate assets yourself** (no Higgsfield or other image/voice/video generation), even though the Higgsfield tools may be available in this session.
+- **Do not edit, add, rename or delete anything in `public/assets/`**, and **do not edit the logs in `docs/ASSETS.md` §6–7** (licence log, Higgsfield generation log). Code reads from `public/assets/`; it never writes there.
+- **Load assets by the filenames in `docs/ASSETS.md`** (for example `public/assets/models/human.glb`, `public/assets/textures/cobbles_wet_1926.jpg`). If a file isn't there yet, **keep the code placeholder** and pick the file up automatically once it appears. Never block a phase on a missing asset.
+- **Read `public/assets/MANIFEST.md`** before wiring in assets (and after every `git pull`). It holds the teammate's notes: missing animation clips, which materials can be recoloured, scale/orientation quirks, files that are temporary. Adapt the code to it; if something in it blocks you, tell the director instead of changing the asset.
+- If you need an asset that doesn't exist or has the wrong shape, **tell the director** what you need (filename, what it should be) so they can pass it on.
 
 ## Writing style for in-game text
 

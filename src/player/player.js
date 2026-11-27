@@ -93,6 +93,17 @@ export function createPlayer(game) {
     lock(seconds) {
       lockTime = Math.max(lockTime, seconds);
     },
+    /** Spawn facing in the past, as [x, z]. */
+    spawnFacing: [spawn.facing[0], spawn.facing[2]],
+    /** Put the player somewhere, facing a direction, at rest. */
+    teleport(x, z, dirX, dirZ) {
+      position.set(x, 0, z);
+      facing = Math.atan2(dirX, dirZ);
+      object.rotation.y = facing;
+      velocity.set(0, 0, 0);
+      lockTime = 0;
+    },
+    /** Back to the 1926 spawn in the alley. */
     reset,
     update,
   };

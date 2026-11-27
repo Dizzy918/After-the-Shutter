@@ -6,13 +6,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Colliders } from '../src/world/colliders.js';
 import { buildPast } from '../src/world/past.js';
-import { PLAYER, MAP } from '../src/world/layout.js';
+import { floodFill } from './helpers/walkable.js';
 
 const load = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
 const characters = load('characters');
 const { interactions, items } = load('interactions');
 
-const STEP = 0.25;
 const REACH = 2.0; // interaction range (GAME_DESIGN §7.3)
 
 const colliders = new Colliders();
@@ -24,65 +23,18 @@ for (const c of characters.characters) {
 }
 for (const [x, , z] of characters.police_line.positions) colliders.addCircle({ x, z, r: 0.35 });
 
-const X0 = MAP.minX - 1, X1 = MAP.maxX + 1, Z0 = MAP.minZ - 1, Z1 = MAP.maxZ + 1;
-const nx = Math.round((X1 - X0) / STEP) + 1;
-const nz = Math.round((Z1 - Z0) / STEP) + 1;
-const free = new Uint8Array(nx * nz);
-for (let i = 0; i < nx; i++) {
-  for (let j = 0; j < nz; j++) {
-    const p = { x: X0 + i * STEP, z: Z0 + j * STEP };
-    const q = colliders.resolveCircle({ ...p }, PLAYER.radius);
-    free[i * nz + j] = Math.abs(q.x - p.x) < 1e-6 && Math.abs(q.z - p.z) < 1e-6 ? 1 : 0;
-  }
-}
 const spawn = characters.characters.find((c) => c.id === 'traveller').spawn;
-const reach = new Uint8Array(nx * nz);
-const cell = (x, z) => [Math.round((x - X0) / STEP), Math.round((z - Z0) / STEP)];
-{
-  const [si, sj] = cell(spawn[0], spawn[2]);
-  const queue = [[si, sj]];
-  reach[si * nz + sj] = 1;
-  while (queue.length) {
-    const [i, j] = queue.pop();
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const a = i + di, b = j + dj;
-      if (a < 0 || b < 0 || a >= nx || b >= nz) continue;
-      const k = a * nz + b;
-      if (!reach[k] && free[k]) {
-        reach[k] = 1;
-        queue.push([a, b]);
-      }
-    }
-  }
-}
-
-/** Is there a reachable cell within REACH of (x, z), optionally filtered? */
-function reachableNear(x, z, filter = () => true) {
-  for (let i = 0; i < nx; i++) {
-    for (let j = 0; j < nz; j++) {
-      if (!reach[i * nz + j]) continue;
-      const px = X0 + i * STEP, pz = Z0 + j * STEP;
-      if (Math.hypot(px - x, pz - z) <= REACH && filter(px, pz)) return true;
-    }
-  }
-  return false;
-}
+const walk = floodFill(colliders, [spawn[0], spawn[2]]);
+const reachableNear = (x, z, filter) => walk.near(x, z, REACH, filter);
 
 const byId = Object.fromEntries(characters.characters.map((c) => [c.id, c]));
 
 test('spawn point is free', () => {
-  const [i, j] = cell(spawn[0], spawn[2]);
-  assert.equal(free[i * nz + j], 1);
+  assert.ok(walk.startFree);
 });
 
 test('player cannot leave the map', () => {
-  for (let i = 0; i < nx; i++) {
-    for (let j = 0; j < nz; j++) {
-      if (!reach[i * nz + j]) continue;
-      const x = X0 + i * STEP, z = Z0 + j * STEP;
-      assert.ok(x > MAP.minX - 0.5 && x < MAP.maxX + 0.5 && z > MAP.minZ - 0.01 && z < MAP.maxZ + 0.6, `escaped at ${x}, ${z}`);
-    }
-  }
+  assert.equal(walk.escapes(), null);
 });
 
 test('every interaction target is reachable on foot', () => {

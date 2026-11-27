@@ -10,6 +10,7 @@ import * as THREE from 'three';
  * @property {number} minZ @property {number} maxZ
  * @property {number} minY @property {number} maxY
  * @property {boolean} invisible   map-edge wall: blocks movement only
+ * @property {boolean} blocksMovement false = camera/sight blocker only (e.g. a round object's camera box)
  * @property {boolean} blocksCamera large solid things the camera must not pass through
  * @property {boolean} blocksSight  things officers cannot see through
  * @property {string|null} tag
@@ -37,10 +38,11 @@ export class Colliders {
   }
 
   /** @returns {BoxCollider} */
-  addBox({ minX, maxX, minZ, maxZ, minY = 0, maxY = 3, invisible = false, blocksCamera = false, blocksSight, tag = null }) {
+  addBox({ minX, maxX, minZ, maxZ, minY = 0, maxY = 3, invisible = false, blocksCamera = false, blocksSight, blocksMovement = true, tag = null }) {
     const c = {
       kind: 'box', minX, maxX, minZ, maxZ, minY, maxY,
       invisible,
+      blocksMovement,
       blocksCamera: invisible ? false : blocksCamera,
       blocksSight: invisible ? false : (blocksSight ?? true),
       tag, enabled: true,
@@ -79,7 +81,7 @@ export class Colliders {
     for (let it = 0; it < ITERATIONS; it++) {
       let moved = false;
       for (const b of this.boxes) {
-        if (!b.enabled || (ignore && ignore(b))) continue;
+        if (!b.enabled || !b.blocksMovement || (ignore && ignore(b))) continue;
         if (pushOutOfBox(p, radius, b)) moved = true;
       }
       for (const c of this.circles) {

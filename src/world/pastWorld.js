@@ -1,0 +1,61 @@
+// The 1926 scene: static wharf + dynamic props + characters, with its own
+// colliders. reset() restores every run-state to how it starts (CLAUDE.md
+// rule 3); later systems add their own resetters with onReset().
+import * as THREE from 'three';
+import { Colliders } from './colliders.js';
+import { buildPast } from './past.js';
+import { createPastLighting } from './lighting.js';
+import { buildCharacterPlaceholders } from '../npc/placeholders.js';
+
+/** @param {{ data: any }} game */
+export function createPastWorld(game) {
+  const scene = new THREE.Scene();
+  scene.name = 'past';
+  const colliders = new Colliders();
+  const past = buildPast(colliders);
+  scene.add(past.root);
+  const lighting = createPastLighting(scene);
+  const npcs = buildCharacterPlaceholders({ data: game.data, colliders });
+  scene.add(npcs.root);
+
+  // Snapshot every object that can move during a run, to restore on reset.
+  const d = past.dynamic;
+  const movable = [
+    d.lorry, d.craneLoad, d.doors.left, d.doors.right, d.tripod.group, d.barrel, ...d.smallCrates,
+    ...Object.values(npcs.byId),
+  ];
+  const initial = movable.map((o) => ({ o, p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone(), v: o.visible }));
+  const initialCircles = colliders.circles.map((c) => ({ c, x: c.x, z: c.z }));
+
+  /** @type {Array<() => void>} */
+  const resetters = [];
+
+  return {
+    name: 'past',
+    scene,
+    colliders,
+    dynamic: d,
+    npcs,
+    lighting,
+    /** Register extra run-state to rebuild at the start of every run. */
+    onReset(fn) {
+      resetters.push(fn);
+    },
+    reset() {
+      for (const s of initial) {
+        s.o.position.copy(s.p);
+        s.o.quaternion.copy(s.q);
+        s.o.scale.copy(s.s);
+        s.o.visible = s.v;
+      }
+      for (const s of initialCircles) {
+        s.c.x = s.x;
+        s.c.z = s.z;
+      }
+      for (const c of colliders.boxes) c.enabled = true;
+      for (const c of colliders.circles) c.enabled = true;
+      for (const fn of resetters) fn();
+    },
+    update() {},
+  };
+}

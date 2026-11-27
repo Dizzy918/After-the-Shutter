@@ -1,23 +1,28 @@
 // Boot: renderer, the shared `game` context, resize, and the single update loop.
-// Phase 1: free roam in the 1926 blockout. Phase 2 moves the per-frame logic
-// into the state machine in core/game.js.
+// All per-frame logic runs through the state machine in core/game.js.
 import * as THREE from 'three';
 import './ui/styles.css';
 import characters from '../data/characters.json';
 import interactions from '../data/interactions.json';
 import endings from '../data/endings.json';
 import { createInput } from './core/input.js';
+import { createSave } from './core/save.js';
 import { createDebug } from './core/debug.js';
-import { Colliders } from './world/colliders.js';
-import { buildPast } from './world/past.js';
-import { createPastLighting } from './world/lighting.js';
-import { buildCharacterPlaceholders } from './npc/placeholders.js';
+import { createStateMachine } from './core/game.js';
+import { createPastWorld } from './world/pastWorld.js';
+import { createPresentWorld } from './world/present.js';
+import { createFlash } from './world/fx.js';
 import { createPlayer } from './player/player.js';
 import { createFollowCamera } from './player/camera.js';
+import { createHud } from './ui/hud.js';
+import { createPrompt } from './ui/prompt.js';
+import { createToasts } from './ui/toast.js';
+import { createTitle } from './ui/title.js';
+import { createPause } from './ui/pause.js';
 import { createLockHint } from './ui/lockHint.js';
 
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
-const ui = /** @type {HTMLElement} */ (document.getElementById('ui'));
+const uiRoot = /** @type {HTMLElement} */ (document.getElementById('ui'));
 
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
@@ -28,39 +33,64 @@ renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
-const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 400);
+const save = createSave();
 
 /** The single shared context passed to every system (CLAUDE.md rule 8). */
 const game = {
   renderer,
-  scene,
   camera,
-  ui,
+  /** UI handles (flash, hud, prompt, toasts, title, pause) plus the overlay root element. */
+  ui: { root: uiRoot },
   data: { characters, interactions, endings },
-  colliders: new Colliders(),
+  save,
   input: createInput(canvas),
-  state: { name: 'PAST (blockout)' },
+  settings: save.get('settings'),
+  /** Set by the state machine: the active world, its scene and colliders. */
+  world: null,
+  scene: null,
+  colliders: null,
   timeLeft: null,
   flags: null,
-  settings: { sensitivity: 0.0022, invertY: false },
+  /** Capture the mouse (must be called from a click/key handler). */
+  requestLock() {
+    if (document.pointerLockElement === canvas) return;
+    const p = canvas.requestPointerLock?.();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  },
 };
 
-game.past = buildPast(game.colliders);
-scene.add(game.past.root);
-game.lighting = createPastLighting(scene);
-game.npcs = buildCharacterPlaceholders(game);
-scene.add(game.npcs.root);
-
+game.worlds = { past: createPastWorld(game), present: createPresentWorld(game) };
 game.player = createPlayer(game);
-scene.add(game.player.object);
 game.cameraRig = createFollowCamera(game);
-const spawnFacing = characters.characters.find((c) => c.id === 'traveller').facing;
-game.cameraRig.setYawFromDirection(spawnFacing[0], spawnFacing[2]);
-game.cameraRig.follow(0, game.player.position, true);
 
+Object.assign(game.ui, {
+  flash: createFlash(uiRoot),
+  hud: createHud(uiRoot),
+  prompt: createPrompt(uiRoot),
+  toasts: createToasts(uiRoot),
+  title: createTitle(uiRoot, {
+    onStart() {
+      game.requestLock();
+      game.machine.go(save.get('firstRunDone') ? 'TRAVEL_OUT' : 'PRESENT_BASELINE');
+    },
+  }),
+  pause: createPause(uiRoot, {
+    onResume() {
+      game.requestLock();
+      game.machine.resume();
+    },
+    onQuit() {
+      game.machine.go('TITLE');
+    },
+  }),
+});
+
+game.machine = createStateMachine(game);
+game.state = game.machine; // the debug panel reads game.state.name
 game.debug = createDebug(game);
-createLockHint(game);
+const lockHint = createLockHint(game);
+game.machine.go('TITLE');
 
 function onResize() {
   const w = window.innerWidth;
@@ -77,12 +107,9 @@ function frame(timestamp) {
   requestAnimationFrame(frame);
   timer.update(timestamp);
   const dt = Math.min(timer.getDelta(), 0.05);
-
-  game.cameraRig.look();
-  game.player.update(dt, game.cameraRig.yaw);
-  game.cameraRig.follow(dt, game.player.position);
-
-  renderer.render(scene, camera);
+  game.machine.update(dt);
+  renderer.render(game.scene, camera);
+  lockHint.update();
   game.debug.update(dt);
   game.input.endFrame();
 }

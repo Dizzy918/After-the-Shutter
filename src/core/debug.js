@@ -18,7 +18,7 @@ export function createDebug(game) {
 
   const panel = document.createElement('div');
   panel.className = 'debug-panel';
-  game.ui.appendChild(panel);
+  game.ui.root.appendChild(panel);
   const fpsEl = line(panel);
   const stateEl = line(panel);
   const timeEl = line(panel);
