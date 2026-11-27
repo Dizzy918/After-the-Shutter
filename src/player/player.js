@@ -89,6 +89,10 @@ export function createPlayer(game) {
     get speed() {
       return Math.hypot(velocity.x, velocity.z);
     },
+    /** True while an interaction action has the player frozen. */
+    get locked() {
+      return lockTime > 0;
+    },
     /** Freeze movement for `seconds` (used by ~1 s interaction actions). */
     lock(seconds) {
       lockTime = Math.max(lockTime, seconds);

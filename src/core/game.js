@@ -31,6 +31,7 @@ export function createStateMachine(game) {
     game.scene = world.scene;
     game.colliders = world.colliders;
     world.scene.add(game.player.object);
+    game.worldItems.showHand(name === 'past'); // the held item stays in 1926
   }
 
   function placePlayerAt(x, z, facing) {
@@ -62,6 +63,16 @@ export function createStateMachine(game) {
     }
     game.ui.prompt.hide();
     return false;
+  }
+
+  function updateInventoryHud() {
+    const inv = game.inventory;
+    game.ui.hud.setInventory({
+      itemId: inv.held,
+      name: inv.held ? game.interactions.itemName(inv.held) : '',
+      useHint: game.interactions.useHint(),
+      coins: inv.coins,
+    });
   }
 
   function travelAlpha(t) {
@@ -163,12 +174,16 @@ export function createStateMachine(game) {
         game.timeLeft = clock.left;
         game.ui.hud.setTimer(clock.left);
         playStep(dt);
+        game.interactions.update(dt);
+        updateInventoryHud();
         if (clock.done) go('SHUTTER');
       },
       exit() {
         clock.stop();
         game.timeLeft = null;
         game.ui.hud.setTimer(null);
+        game.ui.hud.setInventory(null);
+        game.interactions.hide();
       },
     },
 

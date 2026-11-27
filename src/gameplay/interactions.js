@@ -1,0 +1,156 @@
+// Data-driven interactions (data/interactions.json): finds the best target in
+// front of the player, shows "E — …" (or greyed "Needs: …"), runs it once per
+// run (flag first, then the effect), plus item pickup (E), use (F) and drop (Q).
+import { requirementMet, blockedText, targetScore, pickCandidate } from './interactionRules.js';
+import { effects } from './effects.js';
+
+const ACTION_TIME = 0.8; // seconds the player is frozen while acting (§7.3: ~1 s)
+const PICKUP_TIME = 0.3;
+
+/**
+ * @param {any} game needs data, player, inventory, flags, worldItems, worlds.past.npcs, ui.prompt, ui.toasts, input
+ */
+export function createInteractions(game) {
+  const data = game.data.interactions;
+  const itemsById = Object.fromEntries(data.items.map((i) => [i.id, i]));
+  const world = data.interactions.filter((i) => i.target !== 'use_item');
+  /** Item uses: the throw_ball interaction plus data.itemUses (whistle). */
+  const usesByItem = {};
+  for (const i of data.interactions) if (i.target === 'use_item') usesByItem[i.item] = i;
+  for (const u of data.itemUses ?? []) usesByItem[u.item] = u;
+
+  const done = new Set();
+  let current = null;
+
+  /** Where an interaction's target is right now ({x, z}), or null. */
+  function targetPos(i) {
+    if (i.position) return { x: i.position[0], z: i.position[2] };
+    const npc = game.worlds.past.npcs.byId[i.target];
+    return npc ? npc.position : null;
+  }
+
+  function candidates() {
+    const p = game.player.position;
+    const f = game.player.facing;
+    const inv = game.inventory;
+    const list = [];
+    for (const i of world) {
+      if (done.has(i.id)) continue;
+      const pos = targetPos(i);
+      if (!pos) continue;
+      list.push({ kind: 'interaction', i, score: targetScore(p, f, pos), enabled: requirementMet(i, inv), needsSomething: !!i.requires });
+    }
+    for (const e of game.worldItems.list) {
+      if (e.flight) continue;
+      list.push({ kind: 'pickup', e, score: targetScore(p, f, e.mesh.position), enabled: true, needsSomething: false });
+    }
+    return list;
+  }
+
+  function showPrompt(c) {
+    const prompt = game.ui.prompt;
+    if (!c) return prompt.hide();
+    if (c.kind === 'pickup') return prompt.show('E', `Pick up ${itemsById[c.e.itemId]?.name.toLowerCase() ?? c.e.itemId}`);
+    if (c.enabled) return prompt.show('E', c.i.prompt);
+    return prompt.show('', blockedText(c.i, itemsById), { disabled: true });
+  }
+
+  function say(text) {
+    if (text) game.ui.toasts.show(text, 3.5); // Phase 4: speech captions above heads
+  }
+
+  /** Run an interaction: requirements are already met. */
+  function run(i) {
+    const inv = game.inventory;
+    game.player.lock(ACTION_TIME);
+    if (i.consumesCoin) inv.spendCoin();
+    if (i.consumes) inv.consume(i.consumes);
+    if (i.gives) {
+      const dropped = inv.take(i.gives);
+      if (dropped) game.worldItems.dropAtPlayer(dropped);
+    }
+    done.add(i.id);
+    if (i.setsFlag) game.flags.set(i.setsFlag);
+    say(i.bark);
+    if (i.theft) game.onTheft?.(i); // Phase 4: arrest rule
+    effects[i.id]?.(game, i);
+  }
+
+  function pickUp(entry) {
+    game.player.lock(PICKUP_TIME);
+    game.worldItems.remove(entry);
+    const dropped = game.inventory.take(entry.itemId);
+    if (dropped) game.worldItems.dropAtPlayer(dropped);
+  }
+
+  /** F: use the held item (throw the ball, blow the whistle). */
+  function useHeld() {
+    const held = game.inventory.held;
+    const use = held && usesByItem[held];
+    if (!use) return;
+    if (held === 'ball') {
+      game.inventory.drop();
+      game.worldItems.throwFromPlayer('ball');
+    }
+    game.player.lock(0.4);
+    if (use.setsFlag) game.flags.set(use.setsFlag);
+    say(use.bark);
+    effects[use.id]?.(game, use);
+  }
+
+  /** Q: drop the held item at the player's feet. */
+  function dropHeld() {
+    const id = game.inventory.drop();
+    if (id) game.worldItems.dropAtPlayer(id);
+  }
+
+  return {
+    /** Call every frame in PAST after the player moved. */
+    update(dt) {
+      game.worldItems.update(dt);
+      if (game.player.locked) {
+        current = null;
+        game.worldItems.highlight(null);
+        game.ui.prompt.hide();
+        return;
+      }
+      current = pickCandidate(candidates());
+      showPrompt(current);
+      game.worldItems.highlight(current?.kind === 'pickup' ? current.e : null);
+      const input = game.input;
+      if (input.wasPressed('KeyE') && current?.enabled) {
+        if (current.kind === 'pickup') pickUp(current.e);
+        else run(current.i);
+      } else if (input.wasPressed('KeyF')) {
+        useHeld();
+      } else if (input.wasPressed('KeyQ')) {
+        dropHeld();
+      }
+    },
+    /** "F — Throw" etc. for the HUD, or null if the held item has no use. */
+    useHint() {
+      const held = game.inventory.held;
+      return (held && usesByItem[held]?.prompt) || null;
+    },
+    /** Name of an item from the data (for the HUD). */
+    itemName: (id) => itemsById[id]?.name ?? id,
+    hide() {
+      current = null;
+      game.worldItems.highlight(null);
+      game.ui.prompt.hide();
+    },
+    reset() {
+      done.clear();
+      this.hide();
+    },
+    /** For tests/debug: which interactions have run this run. */
+    get done() {
+      return [...done];
+    },
+    /** Debug/tests: the target position of an interaction id. */
+    targetOf(id) {
+      const i = data.interactions.find((x) => x.id === id);
+      return i ? targetPos(i) : null;
+    },
+  };
+}

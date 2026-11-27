@@ -20,6 +20,10 @@ import { createToasts } from './ui/toast.js';
 import { createTitle } from './ui/title.js';
 import { createPause } from './ui/pause.js';
 import { createLockHint } from './ui/lockHint.js';
+import { createFlags, flagNamesFromData } from './gameplay/flags.js';
+import { createInventory } from './gameplay/items.js';
+import { createWorldItems } from './gameplay/worldItems.js';
+import { createInteractions } from './gameplay/interactions.js';
 
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
 const uiRoot = /** @type {HTMLElement} */ (document.getElementById('ui'));
@@ -51,7 +55,9 @@ const game = {
   scene: null,
   colliders: null,
   timeLeft: null,
-  flags: null,
+  /** Run flags (endings are decided only from these). */
+  flags: createFlags(flagNamesFromData(interactions, endings)),
+  inventory: createInventory(),
   /** Capture the mouse (must be called from a click/key handler). */
   requestLock() {
     if (document.pointerLockElement === canvas) return;
@@ -63,6 +69,15 @@ const game = {
 game.worlds = { past: createPastWorld(game), present: createPresentWorld(game) };
 game.player = createPlayer(game);
 game.cameraRig = createFollowCamera(game);
+game.worldItems = createWorldItems(game);
+game.interactions = createInteractions(game);
+// Everything that belongs to a run is rebuilt when the past resets.
+game.worlds.past.onReset(() => {
+  game.flags.reset();
+  game.inventory.reset();
+  game.worldItems.reset();
+  game.interactions.reset();
+});
 
 Object.assign(game.ui, {
   flash: createFlash(uiRoot),
