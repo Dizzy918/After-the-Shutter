@@ -3,6 +3,7 @@
 // the assets teammate has added them; until then a lettered placeholder shows.
 import { formatTimer } from '../core/clock.js';
 import { hasAsset, assetUrl, iconPath } from '../core/assets.js';
+import { t } from '../core/text.js';
 
 /** @param {HTMLElement} ui */
 export function createHud(ui) {
@@ -56,10 +57,10 @@ export function createHud(ui) {
       inv.classList.remove('hidden');
       inv.querySelector('.slot').classList.toggle('empty', !state.itemId);
       setIcon(slotIcon, state.itemId);
-      slotName.textContent = state.itemId ? state.name : 'Empty hands';
-      slotUse.textContent = state.itemId ? [state.useHint, 'Q — Drop'].filter(Boolean).join('   ') : '';
+      slotName.textContent = state.itemId ? state.name : t('hud.emptyHands');
+      slotUse.textContent = state.itemId ? [state.useHint, t('hud.drop')].filter(Boolean).join('   ') : '';
       coinBox.classList.toggle('spent', state.coins <= 0);
-      coinText.textContent = state.coins > 0 ? `${state.coins} coin` : 'No coin';
+      coinText.textContent = state.coins > 0 ? t('hud.coin', { count: state.coins }) : t('hud.noCoin');
     },
   };
 }

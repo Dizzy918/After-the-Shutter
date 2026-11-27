@@ -1,5 +1,6 @@
 // Pure rules for interactions: requirements, prompt text, which target wins.
 // Kept free of DOM/Three.js so they are unit-tested.
+import { t } from '../core/text.js';
 
 export const REACH = 2.0; // metres (GAME_DESIGN §7.3)
 export const FACING_HALF_ANGLE = (75 * Math.PI) / 180; // "roughly face it"
@@ -24,8 +25,8 @@ export function requirementMet(interaction, inv) {
 export function blockedText(interaction, itemsById) {
   if (interaction.blocked) return interaction.blocked;
   const r = interaction.requires;
-  if (r === 'coin') return "You've no money";
-  return `Needs: ${itemsById[r]?.name ?? r}`;
+  if (r === 'coin') return t('hud.noMoney');
+  return t('hud.needs', { item: itemsById[r]?.name ?? r });
 }
 
 /**

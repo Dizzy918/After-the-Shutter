@@ -24,6 +24,11 @@ import { createFlags, flagNamesFromData } from './gameplay/flags.js';
 import { createInventory } from './gameplay/items.js';
 import { createWorldItems } from './gameplay/worldItems.js';
 import { createInteractions } from './gameplay/interactions.js';
+import { setTextSource, parseTextFile } from './core/text.js';
+
+// The writer's interface/ambient text (optional file; malformed or missing → fallbacks).
+const textFiles = import.meta.glob('../data/text.json', { eager: true, query: '?raw', import: 'default' });
+setTextSource(parseTextFile(Object.values(textFiles)[0]));
 
 const canvas = /** @type {HTMLCanvasElement} */ (document.getElementById('game'));
 const uiRoot = /** @type {HTMLElement} */ (document.getElementById('ui'));

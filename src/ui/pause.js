@@ -1,5 +1,6 @@
 // Pause overlay (Phase 2 minimal: Resume, Quit to title).
 // Phase 8 adds Endings and Settings.
+import { t } from '../core/text.js';
 
 /**
  * @param {HTMLElement} ui
@@ -10,15 +11,18 @@ export function createPause(ui, { onResume, onQuit }) {
   el.className = 'pause-screen hidden';
   el.innerHTML = `
     <div class="pause-card">
-      <h2>Paused</h2>
-      <button class="btn primary" data-act="resume">Resume</button>
-      <button class="btn" data-act="quit">Quit to title</button>
+      <h2></h2>
+      <button class="btn primary" data-act="resume"></button>
+      <button class="btn" data-act="quit"></button>
     </div>`;
   ui.appendChild(el);
   el.querySelector('[data-act="resume"]').addEventListener('click', () => onResume());
   el.querySelector('[data-act="quit"]').addEventListener('click', () => onQuit());
   return {
     show() {
+      el.querySelector('h2').textContent = t('pause.title');
+      el.querySelector('[data-act="resume"]').textContent = t('pause.resume');
+      el.querySelector('[data-act="quit"]').textContent = t('pause.quit');
       el.classList.remove('hidden');
     },
     hide() {

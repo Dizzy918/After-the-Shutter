@@ -5,6 +5,7 @@
 //       → TRAVEL_BACK → PRESENT_CHANGED → booth → TRAVEL_OUT → …
 // PAUSED sits on top of a playable state without exiting it.
 import { createRunClock } from './clock.js';
+import { t } from './text.js';
 
 /** Travel flash timing (seconds): fade to white, hold, fade back. */
 const TRAVEL = { fadeIn: 0.35, hold: 0.2, fadeOut: 0.9 };
@@ -125,7 +126,7 @@ export function createStateMachine(game) {
       },
       update(dt) {
         playStep(dt);
-        if (boothInteract('Travel')) go('TRAVEL_OUT');
+        if (boothInteract(t('travel.travel'))) go('TRAVEL_OUT');
       },
       exit() {
         game.ui.prompt.hide();
@@ -242,9 +243,9 @@ export function createStateMachine(game) {
         playStep(dt);
         if (!this.hinted && this.t >= BOOTH_HINT_AFTER) {
           this.hinted = true;
-          game.ui.toasts.show('The booth is waiting in the alley.');
+          game.ui.toasts.show(t('hints.boothWaiting'));
         }
-        if (boothInteract('Travel again')) go('TRAVEL_OUT');
+        if (boothInteract(t('travel.again'))) go('TRAVEL_OUT');
       },
       exit() {
         game.ui.prompt.hide();

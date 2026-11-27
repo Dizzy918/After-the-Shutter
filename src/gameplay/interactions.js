@@ -3,6 +3,7 @@
 // run (flag first, then the effect), plus item pickup (E), use (F) and drop (Q).
 import { requirementMet, blockedText, targetScore, pickCandidate } from './interactionRules.js';
 import { effects } from './effects.js';
+import { t } from '../core/text.js';
 
 const ACTION_TIME = 0.8; // seconds the player is frozen while acting (§7.3: ~1 s)
 const PICKUP_TIME = 0.3;
@@ -50,7 +51,7 @@ export function createInteractions(game) {
   function showPrompt(c) {
     const prompt = game.ui.prompt;
     if (!c) return prompt.hide();
-    if (c.kind === 'pickup') return prompt.show('E', `Pick up ${itemsById[c.e.itemId]?.name.toLowerCase() ?? c.e.itemId}`);
+    if (c.kind === 'pickup') return prompt.show('E', t('hud.pickUp', { item: (itemsById[c.e.itemId]?.name ?? c.e.itemId).toLowerCase() }));
     if (c.enabled) return prompt.show('E', c.i.prompt);
     return prompt.show('', blockedText(c.i, itemsById), { disabled: true });
   }

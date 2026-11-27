@@ -1,5 +1,6 @@
 // Title screen (Phase 2 minimal: name, Start/Continue, endings count).
 // Phase 8 adds title art, Settings, Credits and the gallery button.
+import { t } from '../core/text.js';
 
 /**
  * @param {HTMLElement} ui
@@ -10,9 +11,9 @@ export function createTitle(ui, { onStart }) {
   el.className = 'title-screen hidden';
   el.innerHTML = `
     <div class="title-card">
-      <h1>After the Shutter</h1>
-      <p class="tagline">Sixty seconds in 1926. One photograph. A hundred years of consequences.</p>
-      <button class="btn primary" data-act="start">Start</button>
+      <h1></h1>
+      <p class="tagline"></p>
+      <button class="btn primary" data-act="start"></button>
       <p class="title-progress"></p>
     </div>`;
   ui.appendChild(el);
@@ -22,8 +23,10 @@ export function createTitle(ui, { onStart }) {
   return {
     /** @param {{ canContinue: boolean, found: number, total: number }} info */
     show({ canContinue, found, total }) {
-      start.textContent = canContinue ? 'Continue' : 'Start';
-      progress.textContent = `Endings found: ${found} / ${total}`;
+      el.querySelector('h1').textContent = t('title.name');
+      el.querySelector('.tagline').textContent = t('title.tagline');
+      start.textContent = canContinue ? t('title.continue') : t('title.start');
+      progress.textContent = t('title.endings', { found, total });
       el.classList.remove('hidden');
       start.focus({ preventScroll: true });
     },
