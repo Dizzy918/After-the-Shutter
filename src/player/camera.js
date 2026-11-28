@@ -12,6 +12,12 @@ const EASE_OUT = 4; // how fast the camera moves back out after a wall (1/s)
 const WALL_MARGIN = 0.25;
 const MIN_DIST = 0.2;
 const MIN_HEIGHT = 0.3;
+// Feel: a hand-held camera rather than a rail.
+const BASE_FOV = 60;
+const SPRINT_FOV = 67;
+const BOB = 0.035; // metres of vertical bob at walking speed
+const SWAY = 0.012; // idle breathing drift (radians)
+const ROLL = 0.035; // lean into turns (radians at full turn speed)
 
 /**
  * @param {{ camera: THREE.PerspectiveCamera, input: any, colliders: import('../world/colliders.js').Colliders, settings?: { sensitivity?: number, invertY?: boolean } }} game
@@ -26,6 +32,11 @@ export function createFollowCamera(game) {
   const head = new THREE.Vector3();
   const desired = new THREE.Vector3();
   const dir = new THREE.Vector3();
+  let turnRate = 0;
+  let stride = 0;
+  let time = 0;
+  let fov = BASE_FOV;
+  let roll = 0;
 
   /** Mouse look; call before the player moves so movement uses this frame's yaw. */
   function look() {
@@ -33,6 +44,7 @@ export function createFollowCamera(game) {
     const sens = game.settings?.sensitivity ?? 0.0022;
     const inv = game.settings?.invertY ? -1 : 1;
     yaw -= dx * sens;
+    turnRate += (-dx * sens - turnRate) * 0.25;
     pitch = THREE.MathUtils.clamp(pitch + dy * sens * inv, PITCH_MIN, PITCH_MAX);
   }
 
@@ -68,14 +80,34 @@ export function createFollowCamera(game) {
 
     const t = dist / DISTANCE;
     camera.position.copy(head).lerp(desired, t);
-    camera.rotation.set(-pitch, yaw, 0);
+
+    // Hand-held feel: footstep bob, idle breathing, lean into turns, wider view when sprinting.
+    time += dt;
+    const speed = game.player?.speed ?? 0;
+    const playing = !snap && game.machine?.playable;
+    stride += speed * dt * 1.9;
+    const walkK = Math.min(1, speed / 4);
+    camera.position.y += playing ? Math.sin(stride * 2) * BOB * walkK : 0;
+    camera.position.x += playing ? Math.cos(stride) * BOB * 0.5 * walkK * Math.cos(yaw) : 0;
+    camera.position.z -= playing ? Math.cos(stride) * BOB * 0.5 * walkK * Math.sin(yaw) : 0;
+    const swayYaw = Math.sin(time * 0.53) * SWAY * (1 - walkK * 0.5);
+    const swayPitch = Math.sin(time * 0.71 + 1.3) * SWAY * 0.6;
+    roll += (THREE.MathUtils.clamp(turnRate * 6, -1, 1) * ROLL - roll) * (1 - Math.exp(-6 * dt));
+    turnRate *= Math.exp(-10 * dt);
+    camera.rotation.set(-pitch + swayPitch, yaw + swayYaw, roll);
+    const wantFov = speed > 5 ? SPRINT_FOV : BASE_FOV;
+    fov += (wantFov - fov) * (1 - Math.exp(-4 * dt));
+    if (Math.abs(camera.fov - fov) > 0.01) {
+      camera.fov = fov;
+      camera.updateProjectionMatrix();
+    }
     // Shake (crate smash, lorry splash): decaying jitter, scaled by how close it was.
     if (shake.t > 0) {
       shake.t -= dt;
       const a = shake.amount * Math.max(0, shake.t / shake.len);
       camera.position.x += (Math.random() - 0.5) * a;
       camera.position.y += (Math.random() - 0.5) * a;
-      camera.rotation.z = (Math.random() - 0.5) * a * 0.1;
+      camera.rotation.z += (Math.random() - 0.5) * a * 0.1;
     }
   }
   const shake = { t: 0, len: 1, amount: 0 };
