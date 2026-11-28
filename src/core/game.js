@@ -5,7 +5,7 @@
 //       → TRAVEL_BACK → PRESENT_CHANGED → booth → TRAVEL_OUT → …
 // PAUSED sits on top of a playable state without exiting it.
 import { createRunClock } from './clock.js';
-import { resolveEnding, posedInFrame } from '../gameplay/endings.js';
+import { resolveEnding, posedInFrame, extraEndings, echoDressings } from '../gameplay/endings.js';
 import { POSE_MARK } from '../world/layout.js';
 import { t } from './text.js';
 
@@ -108,7 +108,9 @@ export function createStateMachine(game) {
   /** Put the present into an ending's state (dressing, plaque) and remember it. */
   function showEnding(params) {
     shownEnding = endingById(params.endingId);
-    game.worlds.present.showEnding(shownEnding, { photo: params.photo ?? null });
+    // Jumping straight to an ending (debug, ?ending=) shows it alone.
+    const echoes = params.direct ? [] : echoDressings(shownEnding, extraEndings(game.flags.all(), game.data.endings, params.endingId));
+    game.worlds.present.showEnding(shownEnding, { photo: params.photo ?? null, echoes });
   }
 
   function updateInventoryHud() {

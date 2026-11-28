@@ -50,6 +50,9 @@ _(written at the end of the night)_
 
 - **Fonts + Kenney SFX (batch from 03:13) wired in:** Playfair Display for titles/captions/menus and Inter for the HUD (registered only if the files exist); the 25 sound effects play (footsteps per surface, UI, pickups, doors, clock tick, shutter, travel, ending sting). Verified headless that audio starts on the first real key press and all 40 sound files are found.
 
+- **Stretch 1 — combined endings: done** (branch `stretch-combined-endings`, merged). The main ending decides the caption, plaque and big changes as before; up to two *other* endings that also came true leave a small "echo" in the present (e.g. The Empire + gin for the sergeant + Pemberton joining → Hartigan's statue **and** bunting **and** Pemberton banners). Echoes never share a wall/the sky and never appear when the port replaces the flats. Debug jumps (`1–=`, `?ending=`) show endings alone.
+  - **Playtester, please check:** do two or three things in one run (e.g. lever + bribe Alfie + give the sergeant gin) and see that the present shows the main ending plus small extras, nothing overlapping.
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.
@@ -65,6 +68,9 @@ _(written at the end of the night)_
 9. **Name labels over NPCs stay for now** (grey-box helpers); Phase 8 decides whether to keep them.
 
 10. **Voice lines play together with the speech bubbles** (the bubble text stays as subtitles). Alfie's headline and Kearney's speech repeat at most every 14 s / 20 s so they don't drown the scene.
+
+11. **NPC name labels now show only within 12 m** of the player (less clutter, fewer draw calls) — a middle ground on question 2.
+12. **Combined-ending echoes** (which small piece stands for each ending) are my picks: Empire → Hartigan shop signs, Crate → billboard, Horse → Horse Wharf signs, Pemberton → banners, Strike Over → OPEN 24/7 signs, Speech → carved tower words, Sergeant → bunting, Famous Face → posters. Gin Scandal and the port have no small piece (their dressing is a whole building / the whole quay). Table: `ECHOES` in `src/gameplay/endings.js`.
 
 ## Questions for the director
 

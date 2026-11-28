@@ -104,3 +104,62 @@ export function resolveEnding(flags, endingsData) {
 export function posedInFrame(flags, player, poseMark, radius = 2.5) {
   return !!flags.posed && !flags.camera_turned && Math.hypot(player.x - poseMark[0], player.z - poseMark[1]) <= radius;
 }
+
+/**
+ * Combined endings (GAME_DESIGN §14.1): every other ending whose condition is
+ * also true, in priority order (never the fallback or the main one).
+ * @param {Record<string, boolean>} flags
+ * @param {any} endingsData
+ * @param {string} mainId
+ * @returns {string[]}
+ */
+export function extraEndings(flags, endingsData, mainId) {
+  const list = Array.isArray(endingsData) ? endingsData : endingsData.endings;
+  const ordered = [...list].sort((a, b) => a.priority - b.priority);
+  const fallback = ordered[ordered.length - 1]?.id;
+  return ordered.filter((e) => e.id !== mainId && e.id !== fallback && e.condition !== 'true' && compiled(e.condition)(flags)).map((e) => e.id);
+}
+
+/**
+ * The small "echo" of an ending shown when it isn't the main one: one
+ * collider-free dressing group, and the spot (group) it occupies so two echoes
+ * never share a wall or the sky.
+ */
+export const ECHOES = {
+  empire: { dressing: 'hartigan_signs', spot: 'walls' },
+  the_crate: { dressing: 'crate_billboard', spot: 'skyline' },
+  bolting_horse: { dressing: 'horse_wharf_signs', spot: 'walls' },
+  prime_minister: { dressing: 'pemberton_banners', spot: 'lamps' },
+  strike_over: { dressing: 'open_247_signs', spot: 'walls' },
+  the_speech: { dressing: 'speech_tower_words', spot: 'skyline' },
+  dancing_sergeant: { dressing: 'bunting', spot: 'overhead' },
+  famous_face: { dressing: 'traveller_posters', spot: 'posters' },
+};
+
+/** Which spots a main ending's own dressing already uses. */
+const MAIN_SPOTS = {
+  hartigan_signs: 'walls', open_247_signs: 'walls', horse_wharf_signs: 'walls', no_weekend_billboard: 'walls',
+  pemberton_banners: 'lamps', pemberton_pub_sign: 'walls',
+  crate_billboard: 'skyline', crate_tower: 'skyline', hartigan_tower: 'skyline', speech_tower_words: 'skyline',
+  bunting: 'overhead', traveller_posters: 'posters', traveller_mural: 'posters',
+};
+
+/**
+ * Dressing groups to add for the extra endings: at most `max`, one per spot,
+ * none when the main ending replaces the whole baseline.
+ * @param {{ dressing?: string[], replacesBaseline?: boolean } | null} main
+ * @param {string[]} extras ids from extraEndings()
+ */
+export function echoDressings(main, extras, max = 2) {
+  if (!main || main.replacesBaseline) return [];
+  const used = new Set((main.dressing ?? []).map((d) => MAIN_SPOTS[d]).filter(Boolean));
+  const out = [];
+  for (const id of extras) {
+    const echo = ECHOES[id];
+    if (!echo || used.has(echo.spot) || (main.dressing ?? []).includes(echo.dressing)) continue;
+    used.add(echo.spot);
+    out.push(echo.dressing);
+    if (out.length >= max) break;
+  }
+  return out;
+}

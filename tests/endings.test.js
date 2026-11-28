@@ -77,3 +77,30 @@ test('posed_in_frame: posed, camera not turned, within 2.5 m of the mark at t = 
   assert.equal(posedInFrame({ posed: true, camera_turned: true }, { x: -3, z: 2 }, mark), false);
   assert.equal(posedInFrame({}, { x: -3, z: 2 }, mark), false);
 });
+
+// ---- combined endings (§14.1) ----
+import { extraEndings, echoDressings, ECHOES } from '../src/gameplay/endings.js';
+
+test('extra endings: other true endings, never the main one or the fallback', () => {
+  const flags = { gang_has_key: true, crate_dropped: true, notes_taken: true };
+  assert.deepEqual(extraEndings(flags, endings, 'empire'), ['the_crate', 'the_speech']);
+  assert.deepEqual(extraEndings({}, endings, 'nothing_changed'), []);
+});
+
+test('echoes: at most two, one per spot, none over the main dressing', () => {
+  const byId = Object.fromEntries(endings.endings.map((e) => [e.id, e]));
+  // Strike over (walls) + bolting horse (walls) → only one wall echo.
+  assert.deepEqual(echoDressings(byId.the_speech, ['bolting_horse', 'strike_over']), ['horse_wharf_signs']);
+  // Main already uses the walls: no wall echo.
+  assert.deepEqual(echoDressings(byId.strike_over, ['bolting_horse', 'dancing_sergeant']), ['bunting']);
+  assert.equal(echoDressings(byId.empire, ['the_crate', 'prime_minister', 'dancing_sergeant', 'famous_face']).length, 2);
+  // The port replaces the baseline: nothing extra.
+  assert.deepEqual(echoDressings(byId.docks_never_closed, ['empire']), []);
+});
+
+test('every echo is a real dressing group of its ending', () => {
+  for (const [id, echo] of Object.entries(ECHOES)) {
+    const e = endings.endings.find((x) => x.id === id);
+    assert.ok(e.dressing.includes(echo.dressing), `${id} → ${echo.dressing}`);
+  }
+});

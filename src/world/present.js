@@ -106,7 +106,8 @@ export function createPresentWorld(game) {
         photoTex = new THREE.TextureLoader().load(opts.photo);
         photoTex.colorSpace = THREE.SRGBColorSpace;
       }
-      const wanted = new Set(ending?.dressing ?? []);
+      // Main ending's dressing plus small echoes of other endings that also came true (§14.1).
+      const wanted = new Set([...(ending?.dressing ?? []), ...(opts.echoes ?? [])]);
       for (const name of wanted) {
         if (groups[name]) continue;
         if (BUILDERS[name]) {
