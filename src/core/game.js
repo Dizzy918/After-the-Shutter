@@ -41,6 +41,7 @@ export function createStateMachine(game) {
     game.audio?.ambience(name === 'past' ? 'amb_1926_loop' : 'amb_present_loop');
     game.audio?.music(name === 'past' ? 'music_1926_loop' : 'music_present_loop');
     if (changed) game.audio?.stopLoops();
+    game.audio?.setScene?.(game.worlds[name]?.scene ?? null);
     if (changed) game.speech?.clear();
     world.scene.add(game.player.object);
     game.worldItems.showHand(name === 'past'); // the held item stays in 1926
@@ -260,7 +261,7 @@ export function createStateMachine(game) {
         const lines = t.list('countdown.photographer');
         const step = lines.length ? lines.length - Math.ceil(left) + 1 : 0; // 4 lines: at 4, 3, 2, 1 s left
         if (lines.length && left <= lines.length && step > this.countdown) {
-          if (this.countdown === 0) game.audio?.sfx('vo_whitlock_countdown');
+          if (this.countdown === 0) game.audio?.sfx('vo_whitlock_countdown', { at: game.cast?.npcs.photographer?.object, ref: 8 });
           this.countdown = step;
           const who = game.cast?.npcs.photographer;
           if (who) game.speech.say(who.object, lines[Math.min(step, lines.length) - 1], { height: 2.8, seconds: 1.1 });

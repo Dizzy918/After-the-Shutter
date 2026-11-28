@@ -46,7 +46,7 @@ export function createPaperboy(ctx) {
           ctx.speech.say(npc.object, line, { loud: bribed });
           npc.gesture('wave', 2.4);
         }
-        if (line && !bribed) ctx.game.audio?.sfx('vo_alfie_headline', { minGap: 14, volume: 0.8 });
+        if (line && !bribed) ctx.game.audio?.sfx('vo_alfie_headline', { minGap: 14, volume: 0.8, at: npc.object, ref: 6 });
       }
     },
     reset() {

@@ -127,7 +127,7 @@ export function createInteractions(game) {
     say(i.id, i.bark);
     if (i.theft) game.onTheft?.(i); // arrest rule (gameplay/arrest.js)
     effects[i.id]?.(game, i);
-    game.audio?.interaction(i.id);
+    game.audio?.interaction(i.id, { target: targetPos(i) ?? undefined, speaker: game.cast?.speakerOf?.(i.id) ?? undefined });
   }
 
   function pickUp(entry) {

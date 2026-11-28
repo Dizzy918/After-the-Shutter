@@ -43,7 +43,7 @@ export function createLorry(ctx) {
       }
       if (!state.splashed && t >= TIP_END - 0.25) {
         state.splashed = true;
-        ctx.game.audio?.sfx('splash_big');
+        ctx.game.audio?.sfx('splash_big', { at: { x: LORRY.x, y: QUAY.waterY, z: QUAY.z - 1.6 }, ref: 12 });
         ctx.game.cameraRig?.shake(0.25, 0.7, { x: LORRY.x, z: QUAY.z });
         const at = { x: LORRY.x, y: QUAY.waterY + 0.2, z: QUAY.z - 1.6 };
         ctx.particles.burst(at, { count: 90, colour: 0xdbe6ec, speed: 3.2, up: 7.5, life: 1.5, size: 0.16, spread: 2 });

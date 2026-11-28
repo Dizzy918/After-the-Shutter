@@ -69,6 +69,32 @@ export function createAudio(assets, camera, volumes = {}) {
   let wantAmb = null;
   const loops = new Map();
   const lastPlayed = new Map();
+  /** Scene that point-sources are placed in (set by the world switch). */
+  let scene = null;
+
+  /**
+   * A 3D source (round-2 item 28): attach to an object so the sound follows it,
+   * or to a temporary anchor at a point. Loud events carry further (ref).
+   * @returns {THREE.PositionalAudio}
+   */
+  function positional(at, ref = 4) {
+    const a = new THREE.PositionalAudio(listener);
+    a.setDistanceModel('inverse');
+    a.setRefDistance(ref);
+    a.setRolloffFactor(1.3);
+    if (at.isObject3D) {
+      at.add(a);
+      a.position.set(0, 1.5, 0);
+      a.userData.detach = () => at.remove(a);
+    } else if (scene) {
+      const anchor = new THREE.Object3D();
+      anchor.position.set(at.x, at.y ?? 1.2, at.z);
+      anchor.add(a);
+      scene.add(anchor);
+      a.userData.detach = () => scene?.remove(anchor);
+    }
+    return a;
+  }
 
   function load(name) {
     if (!files.has(name) || !listener) return Promise.resolve(null);
@@ -124,7 +150,8 @@ export function createAudio(assets, camera, volumes = {}) {
   /**
    * Play a one-shot sound effect (or voice line).
    * @param {string} name file name without extension (variants are picked at random)
-   * @param {{ volume?: number, rate?: number, delay?: number, minGap?: number }} [o]
+   * @param {{ volume?: number, rate?: number, delay?: number, minGap?: number, at?: any, ref?: number }} [o]
+   *   at: an Object3D to follow or a point {x, y, z} → 3D positional sound
    */
   function sfx(name, o = {}) {
     if (!unlocked) return;
@@ -137,29 +164,33 @@ export function createAudio(assets, camera, volumes = {}) {
     const fire = () =>
       load(pick).then((buf) => {
         if (!buf) return;
-        const a = new THREE.Audio(listener);
+        const a = o.at ? positional(o.at, o.ref) : new THREE.Audio(listener);
         route(a, sfxGain);
         a.setBuffer(buf);
         a.setVolume(o.volume ?? 1);
         a.setPlaybackRate(o.rate ?? 1);
         a.play();
-        a.source.onended = () => a.disconnect();
+        a.source.onended = () => {
+          a.disconnect();
+          a.userData.detach?.();
+        };
       });
     if (o.delay) setTimeout(fire, o.delay * 1000);
     else fire();
   }
 
-  /** Start/stop a looping effect (gallop, dog run). */
-  function loop(name, on, volume = 1) {
+  /** Start/stop a looping effect (gallop, dog run); `at` makes it follow an object in 3D. */
+  function loop(name, on, volume = 1, at = null) {
     if (!unlocked) return;
     const cur = loops.get(name);
     if (!on) {
       if (cur?.isPlaying) cur.stop();
+      cur?.userData.detach?.();
       loops.delete(name);
       return;
     }
     if (cur) return;
-    const a = new THREE.Audio(listener);
+    const a = at ? positional(at, 5) : new THREE.Audio(listener);
     loops.set(name, a);
     load(name).then((buf) => {
       if (!buf || loops.get(name) !== a) return;
@@ -246,10 +277,18 @@ export function createAudio(assets, camera, volumes = {}) {
     loop,
     music,
     ambience,
-    /** Interaction cues: its voice line and sound effects. */
-    interaction(id) {
-      for (const [name, delay] of SFX_FOR[id] ?? []) sfx(name, { delay });
-      if (VOICE_FOR[id]) sfx(VOICE_FOR[id], { volume: 1, delay: 0.15 });
+    /**
+     * Interaction cues: its sound effects (at the target) and voice line (from the speaker).
+     * @param {string} id
+     * @param {{ target?: any, speaker?: any }} [where] points or objects; omitted → plain stereo
+     */
+    interaction(id, where = {}) {
+      for (const [name, delay] of SFX_FOR[id] ?? []) sfx(name, { delay, at: where.target, ref: 5 });
+      if (VOICE_FOR[id]) sfx(VOICE_FOR[id], { volume: 1, delay: 0.15, at: where.speaker, ref: 6 });
+    },
+    /** The scene point-sources go into (call when the world changes). */
+    setScene(s) {
+      scene = s;
     },
     stopLoops() {
       for (const name of [...loops.keys()]) loop(name, false);

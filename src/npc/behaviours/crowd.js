@@ -47,6 +47,12 @@ export function createCrowd(ctx) {
   const scl = new THREE.Vector3();
   // A speaker anchor for crowd chatter (the crowd has no per-member objects).
   const anchor = new THREE.Object3D();
+  /** Where the crowd's noise comes from: the middle of whoever is still there. */
+  function crowdCentre() {
+    const here = members.filter((mb) => !mb.gone);
+    if (!here.length) return null;
+    return { x: here.reduce((a, m) => a + m.x, 0) / here.length, y: 1.5, z: here.reduce((a, m) => a + m.z, 0) / here.length };
+  }
   ctx.world.scene.add(anchor);
   let chatter = 4 + Math.random() * 4;
   let cheerT = 0;
@@ -76,11 +82,11 @@ export function createCrowd(ctx) {
     /** Everyone bounces and cheers for a while. */
     cheer(seconds = 3) {
       cheerT = Math.max(cheerT, seconds);
-      ctx.game.audio?.sfx('crowd_cheer', { minGap: 2 });
+      ctx.game.audio?.sfx('crowd_cheer', { minGap: 2, at: crowdCentre(), ref: 9 });
     },
     /** A short flinch away from a crash. */
     startle(x, z) {
-      ctx.game.audio?.sfx('crowd_gasp', { minGap: 1 });
+      ctx.game.audio?.sfx('crowd_gasp', { minGap: 1, at: crowdCentre(), ref: 9 });
       for (const mb of members) {
         if (mb.gone || mb.mode !== 'idle') continue;
         const d = Math.hypot(mb.x - x, mb.z - z);
@@ -100,7 +106,7 @@ export function createCrowd(ctx) {
     },
     /** Run from a point (the bolting horse). */
     scatterFrom(x, z, radius) {
-      ctx.game.audio?.sfx('crowd_scatter', { minGap: 3 });
+      ctx.game.audio?.sfx('crowd_scatter', { minGap: 3, at: crowdCentre(), ref: 9 });
       for (const mb of members) {
         if (mb.gone || mb.mode === 'scatter') continue;
         const d = Math.hypot(mb.x - x, mb.z - z);

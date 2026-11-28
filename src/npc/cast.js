@@ -103,6 +103,10 @@ export function createPastCast(game) {
 
   Object.assign(cast, {
     ...ctx,
+    /** The NPC object who voices an interaction's line (for 3D audio), or null. */
+    speakerOf(interactionId) {
+      return npcs[BARK_SPEAKERS[interactionId]]?.object ?? null;
+    },
     /** Speak an interaction's bark above the right head (falls back to a toast). */
     bark(interactionId, text) {
       if (!text) return;
@@ -184,7 +188,7 @@ export function createPastCast(game) {
       if (kearneyT <= 0 && npcs.leader) {
         kearneyT = notesTaken ? 4.5 : 7;
         const lines = t.list(notesTaken ? 'ambient.kearneyImprovised' : 'ambient.kearney');
-        if (lines.length && !notesTaken) game.audio?.sfx('vo_kearney_speech_1', { minGap: 20, volume: 0.9 });
+        if (lines.length && !notesTaken) game.audio?.sfx('vo_kearney_speech_1', { minGap: 20, volume: 0.9, at: npcs.leader.object, ref: 8 });
         if (lines.length) {
           ctx.speech.say(npcs.leader.object, lines[Math.floor(Math.random() * lines.length)], { loud: notesTaken, height: 2.6 });
           npcs.leader.gesture(Math.random() < 0.6 ? 'orate' : 'explain', 3.2);

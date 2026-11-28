@@ -28,7 +28,7 @@ export function createCraneDrop(ctx) {
       crate.position.y -= state.v * dt;
       if (CRANE.crateY + crate.position.y - CRATE_HALF <= 0) {
         state.landed = true;
-        ctx.game.audio?.sfx('crate_smash');
+        ctx.game.audio?.sfx('crate_smash', { at: { x: CRATE_LANDING[0], y: 0.5, z: CRATE_LANDING[1] }, ref: 12 });
         ctx.game.cameraRig?.shake(0.35, 0.6, { x: CRATE_LANDING[0], z: CRATE_LANDING[1] });
         crate.visible = false;
         debris.visible = true;

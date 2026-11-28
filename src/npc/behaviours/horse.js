@@ -23,9 +23,9 @@ export function createHorse(ctx) {
     ctx.game.slowMo = 0.7;
     if (npc.collider) npc.collider.enabled = false;
     npc.play('rear', 0.9, 'idle');
-    ctx.game.audio?.sfx('horse_whinny');
+    ctx.game.audio?.sfx('horse_whinny', { at: npc.object, ref: 7 });
     ctx.cast.later(0.6, () => {
-      ctx.game.audio?.loop('horse_gallop_loop', true);
+      ctx.game.audio?.loop('horse_gallop_loop', true, 1, npc.object);
       npc.goTo(HORSE_BOLT.slice(1), {
         speed: GALLOP,
         anim: 'gallop',
@@ -47,7 +47,7 @@ export function createHorse(ctx) {
       else if (rearCooldown <= 0 && npc) {
         rearCooldown = 2.4;
         npc.play('rear', 1.2);
-        ctx.game.audio?.sfx('horse_whinny', { minGap: 2, volume: 0.8 });
+        ctx.game.audio?.sfx('horse_whinny', { minGap: 2, volume: 0.8, at: npc.object, ref: 7 });
       }
     },
     untie() {
