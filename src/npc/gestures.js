@@ -8,7 +8,7 @@ import * as THREE from 'three';
 
 /**
  * name → { pose: {bone: [x,y,z]}, beat: {bone: [x,y,z]}, rate (Hz), mirror (also do the left arm) }
- * Bones: UpperArm, LowerArm (per side), Head, Torso.
+ * Bones: UpperArm, LowerArm (per side), Head, Torso, Abdomen.
  */
 export const GESTURES = {
   // Talking with one hand: forearm up in front, small beats on the words.
@@ -33,6 +33,26 @@ export const GESTURES = {
   tipCap: { pose: { UpperArmR: [-1.35, 0, 0.2], LowerArmR: [-1.95, 0, 0], Head: [0.12, 0, 0] }, beat: {}, rate: 0 },
   // Holding a paper up in front with both hands.
   read: { pose: { UpperArmR: [-0.5, 0, -0.05], LowerArmR: [-1.2, 0.45, 0], UpperArmL: [-0.5, 0, 0.05], LowerArmL: [-1.2, -0.45, 0], Head: [0.2, 0, 0] }, beat: {}, rate: 0 },
+  // --- The traveller's actions (player.act) ---
+  // Hold something out to someone.
+  give: { pose: { UpperArmR: [-1.15, 0, 0.05], LowerArmR: [-0.35, 0, 0], Torso: [0.1, 0, 0], Head: [0.08, 0, 0] }, beat: {}, rate: 0 },
+  // Reach for a handle, rope or latch in front.
+  reach: { pose: { UpperArmR: [-1.25, 0, 0.1], LowerArmR: [-0.3, 0, 0], UpperArmL: [-0.5, 0, 0.1], LowerArmL: [-0.6, 0, 0], Torso: [0.18, 0, 0], Head: [0.12, 0, 0] }, beat: {}, rate: 0 },
+  // Haul a lever with both hands.
+  pull: { pose: { UpperArmR: [-1.05, 0, 0.2], LowerArmR: [-0.55, 0, 0], UpperArmL: [-1.05, 0, -0.2], LowerArmL: [-0.55, 0, 0], Torso: [-0.15, 0, 0] }, beat: { UpperArmR: [0.2, 0, 0], UpperArmL: [0.2, 0, 0], Torso: [-0.06, 0, 0] }, rate: 0.9 },
+  // A low, quick hand into a pocket.
+  pickpocket: { pose: { UpperArmR: [-0.55, 0, 0.2], LowerArmR: [-0.45, 0, 0], Torso: [0.15, 0.15, 0], Head: [0.15, 0, 0] }, beat: {}, rate: 0 },
+  // Bend down to pick something up (no knee bend in the rig: bow at the waist).
+  pickup: { pose: { Abdomen: [0.35, 0, 0], Torso: [0.4, 0, 0], UpperArmR: [-0.55, 0, 0.1], LowerArmR: [-0.25, 0, 0], Head: [0.15, 0, 0] }, beat: {}, rate: 0 },
+  // Set something down.
+  putDown: { pose: { Abdomen: [0.2, 0, 0], Torso: [0.25, 0, 0], UpperArmR: [-0.5, 0, 0.05], LowerArmR: [-0.3, 0, 0] }, beat: {}, rate: 0 },
+  // A throw: arm cocked back over the shoulder, then whipped through.
+  windup: { pose: { UpperArmR: [-2.5, 0, -0.45], LowerArmR: [-1.3, 0, 0], Torso: [-0.15, -0.35, 0], UpperArmL: [-0.9, 0, 0.2] }, beat: {}, rate: 0 },
+  release: { pose: { UpperArmR: [-1.35, 0, 0.1], LowerArmR: [-0.05, 0, 0], Torso: [0.2, 0.3, 0], UpperArmL: [-0.2, 0, 0.1] }, beat: {}, rate: 0 },
+  // A whistle to the lips.
+  whistle: { pose: { UpperArmR: [-1.1, 0, 0.38], LowerArmR: [-1.65, 0, 0], Head: [-0.12, 0, 0], Torso: [-0.08, 0, 0] }, beat: { Torso: [0.04, 0, 0] }, rate: 3 },
+  // Posing for the photograph: hands on hips, chin up.
+  proud: { pose: { UpperArmR: [0.05, 0, -0.55], LowerArmR: [-0.2, 0, 1.6], UpperArmL: [0.05, 0, 0.55], LowerArmL: [-0.2, 0, -1.6], Head: [-0.12, 0, 0], Torso: [-0.06, 0, 0] }, beat: {}, rate: 0 },
   // Waving a newspaper overhead (Alfie).
   wave: { pose: { UpperArmR: [-2.5, 0, -0.45], LowerArmR: [-0.4, 0, 0] }, beat: { UpperArmR: [0, 0, 0.3], LowerArmR: [0, 0, 0.35] }, rate: 2.6 },
 };
@@ -75,7 +95,7 @@ const Y = new THREE.Vector3(0, 1, 0);
  */
 export function createGestures(rigObject) {
   const bones = {};
-  for (const n of ['UpperArmR', 'LowerArmR', 'UpperArmL', 'LowerArmL', 'Head', 'Torso']) bones[n] = rigObject.getObjectByName(n) ?? null;
+  for (const n of ['UpperArmR', 'LowerArmR', 'UpperArmL', 'LowerArmL', 'Head', 'Torso', 'Abdomen']) bones[n] = rigObject.getObjectByName(n) ?? null;
   const ok = bones.UpperArmR && bones.LowerArmR && bones.UpperArmL && bones.LowerArmL;
   // Bones the current clip doesn't key keep whatever we set last frame, so
   // remember each bone's rotation before and after our turn, and undo ours
@@ -150,7 +170,7 @@ export function createGestures(rigObject) {
       layers = layers.filter((l) => l.t < l.until || l.w > 0.01);
       root.updateMatrixWorld(true);
       // Parents first, so children turn with the updated parent.
-      for (const n of ['Torso', 'Head', 'UpperArmR', 'UpperArmL', 'LowerArmR', 'LowerArmL']) {
+      for (const n of ['Abdomen', 'Torso', 'Head', 'UpperArmR', 'UpperArmL', 'LowerArmR', 'LowerArmL']) {
         const a = sum[n];
         if (!a || !bones[n]) continue;
         before[n].copy(bones[n].quaternion);

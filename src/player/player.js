@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { PLAYER } from '../world/layout.js';
 import { riggedModel } from '../core/models.js';
+import { createGestures } from '../npc/gestures.js';
 
 const ACCEL = 14; // how fast velocity reaches the target (1/s)
 const TURN = 12; // how fast the body turns to face movement (1/s)
@@ -31,6 +32,8 @@ export function createPlayer(game) {
   reset();
 
   const tmp = { x: 0, z: 0 };
+  /** @type {number | null} facing to turn to while standing (interactions) */
+  let wantFacing = null;
 
   /**
    * @param {number} dt
@@ -74,9 +77,16 @@ export function createPlayer(game) {
     }
 
     if (mx !== 0 || mz !== 0) {
+      wantFacing = null;
       const target = Math.atan2(mx, mz);
       facing += wrapAngle(target - facing) * (1 - Math.exp(-TURN * dt));
       object.rotation.y = facing;
+    } else if (wantFacing !== null) {
+      // Turning to face what we're using (interactions).
+      const d = wrapAngle(wantFacing - facing);
+      facing += d * (1 - Math.exp(-TURN * 1.5 * dt));
+      object.rotation.y = facing;
+      if (Math.abs(d) < 0.01) wantFacing = null;
     }
     animateBody(dt);
     footsteps(dt);
@@ -100,6 +110,9 @@ export function createPlayer(game) {
 
   /** Rigged model: idle / walk / run by speed (no-op for the placeholder). */
   const rig = object.userData.rig;
+  const gestures = rig ? createGestures(rig.object) : null;
+  /** Timed follow-up gestures (the throw's release after the wind-up). */
+  let actQueue = [];
   let clipNow = null;
   function animateBody(dt) {
     if (!rig) return;
@@ -117,6 +130,10 @@ export function createPlayer(game) {
     // Match the stride to the speed.
     if (clipNow === 'walk') rig.mixer.clipAction(rig.clips.find((c) => c.name === 'walk')).timeScale = Math.max(0.6, v / 3.2);
     rig.mixer.update(dt);
+    for (const a of actQueue) a.at -= dt;
+    for (const a of actQueue.filter((x) => x.at <= 0)) gestures.start(a.name, a.seconds);
+    actQueue = actQueue.filter((x) => x.at > 0);
+    gestures.update(dt, object);
   }
 
   return {
@@ -146,6 +163,26 @@ export function createPlayer(game) {
       object.rotation.y = facing;
       velocity.set(0, 0, 0);
       lockTime = 0;
+      gestures?.stop();
+      actQueue = [];
+      wantFacing = null;
+    },
+    /**
+     * Act out an action with the arms/body (npc/gestures.js): give, reach, pull,
+     * pickpocket, pickup, putDown, throw, whistle, proud.
+     */
+    act(name, seconds = 0.8) {
+      if (!gestures) return;
+      if (name === 'throw') {
+        gestures.start('windup', 0.22);
+        actQueue.push({ at: 0.2, name: 'release', seconds: 0.35 });
+        return;
+      }
+      gestures.start(name, seconds);
+    },
+    /** Turn smoothly to face a point (when using something). */
+    turnTowards(x, z) {
+      if (Math.hypot(x - position.x, z - position.z) > 0.2) wantFacing = Math.atan2(x - position.x, z - position.z);
     },
     /** Turn on the spot to face a point (poses, cutaways). */
     faceTowards(x, z) {

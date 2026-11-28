@@ -10,6 +10,24 @@ const GOSSIP_REACH = 2.6;
 const GOSSIP_GAP = 3; // seconds between gossip lines
 const PICKUP_TIME = 0.3;
 
+/** How the traveller acts out each interaction (player.act). */
+export const ACT_FOR = {
+  pose_for_photo: 'proud',
+  turn_camera: 'reach',
+  take_notes: 'reach',
+  steal_whistle: 'pickpocket',
+  give_gin_sergeant: 'give',
+  release_handbrake: 'reach',
+  persuade_driver: 'give',
+  pick_pocket_owner: 'pickpocket',
+  unlock_doors: 'reach',
+  pull_lever: 'pull',
+  buy_gin: 'give',
+  give_key_gang: 'give',
+  bribe_paperboy: 'give',
+  untie_horse: 'reach',
+};
+
 /**
  * @param {any} game needs data, player, inventory, flags, worldItems, worlds.past.npcs, ui.prompt, ui.toasts, input
  */
@@ -95,6 +113,9 @@ export function createInteractions(game) {
   function run(i) {
     const inv = game.inventory;
     game.player.lock(ACTION_TIME);
+    const at = targetPos(i);
+    if (at) game.player.turnTowards?.(at.x, at.z);
+    game.player.act?.(ACT_FOR[i.id] ?? 'reach', i.id === 'pose_for_photo' ? 2.5 : ACTION_TIME);
     if (i.consumesCoin) inv.spendCoin();
     if (i.consumes) inv.consume(i.consumes);
     if (i.gives) {
@@ -110,7 +131,9 @@ export function createInteractions(game) {
   }
 
   function pickUp(entry) {
-    game.player.lock(PICKUP_TIME);
+    game.player.lock(PICKUP_TIME + 0.2);
+    game.player.turnTowards?.(entry.mesh.position.x, entry.mesh.position.z);
+    game.player.act?.('pickup', PICKUP_TIME + 0.15);
     game.worldItems.remove(entry);
     const dropped = game.inventory.take(entry.itemId);
     if (dropped) game.worldItems.dropAtPlayer(dropped);
@@ -127,6 +150,7 @@ export function createInteractions(game) {
       game.worldItems.throwFromPlayer('ball');
     }
     game.player.lock(0.4);
+    game.player.act?.(held === 'ball' ? 'throw' : held === 'whistle' ? 'whistle' : 'give', 0.9);
     if (use.setsFlag) game.flags.set(use.setsFlag);
     say(use.id, use.bark);
     effects[use.id]?.(game, use);
@@ -137,6 +161,7 @@ export function createInteractions(game) {
   function dropHeld() {
     const id = game.inventory.drop();
     if (id) game.worldItems.dropAtPlayer(id);
+    if (id) game.player.act?.('putDown', 0.45);
     if (id) game.audio?.sfx('drop');
   }
 
