@@ -6,6 +6,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 
 /** @param {HTMLElement} ui */
 export function createFlash(ui) {
@@ -40,8 +41,8 @@ export function createFlash(ui) {
 
 /** Per-world grade. */
 export const GRADES = {
-  past: { exposure: 1.45, sat: 0.66, tint: [1.05, 0.98, 0.88], lift: 0.025, vignette: 0.5, grain: 0.07 },
-  present: { exposure: 1.0, sat: 1.08, tint: [1.0, 1.0, 1.0], lift: 0.0, vignette: 0.2, grain: 0.018 },
+  past: { bloom: [0.85, 0.55, 0.62], exposure: 1.45, sat: 0.66, tint: [1.05, 0.98, 0.88], lift: 0.025, vignette: 0.5, grain: 0.07 },
+  present: { bloom: [0.22, 0.4, 0.92], exposure: 1.0, sat: 1.08, tint: [1.0, 1.0, 1.0], lift: 0.0, vignette: 0.2, grain: 0.018 },
 };
 
 const GradeShader = {
@@ -95,6 +96,9 @@ export function createPost(renderer, camera) {
   const renderPass = new RenderPass(new THREE.Scene(), camera);
   const grade = new ShaderPass(GradeShader);
   composer.addPass(renderPass);
+  // Bloom in linear HDR, before tone mapping: only really bright things glow (lamps, windows, sun glints).
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.8, 0.5, 0.7);
+  composer.addPass(bloom);
   composer.addPass(new OutputPass());
   composer.addPass(grade);
   const u = grade.uniforms;
@@ -105,6 +109,8 @@ export function createPost(renderer, camera) {
     setWorld(name) {
       const g = GRADES[name] ?? GRADES.present;
       renderer.toneMappingExposure = g.exposure;
+      [bloom.strength, bloom.radius, bloom.threshold] = g.bloom ?? [0, 0, 1];
+      bloom.enabled = bloom.strength > 0;
       u.uSat.value = g.sat;
       u.uTint.value.set(...g.tint);
       u.uLift.value = g.lift;
