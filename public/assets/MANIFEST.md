@@ -13,7 +13,7 @@ What is in `public/assets/`, at a glance. Status: `ready`, `placeholder`, `missi
   - `cheer` is **clapping**. `sit` is an 8 s sit-down-and-stay loop; `stand` gets up from sitting.
   - **Missing:** `dance`, `point`/`wave`. For dance, loop `cheer` and bob the root on Y. For pointing, rotate the right upper-arm bone (`UpperArm.R` or similar) in code.
 
-| File | What it is | Size | Tris | Animations / length | Status | Notes for the builder |
+| File | What it is | Size | Tris | Animations / length (images: pixel size) | Status | Notes for the builder |
 |---|---|---|---|---|---|---|
 | models/human.glb | Man, long-sleeve shirt + trousers (Quaternius) | 118 KB | 2.0k | idle 4.2 s, walk 1.0, run 0.9, interact 0.9, cheer 1.7, sit 8.3, stand 0.8, jump 1.0 | ready | 1.75 m. Recolour `Shirt`, `Pants`, `Skin`, `Hair` (also `Eyes`). Default for dockers, constables, traveller, Alfie (scale 0.75) |
 | models/human_suit.glb | Man in suit with tie (same rig) | 128 KB | 2.1k | same as human.glb | ready | 1.75 m. Materials `Shirt` (jacket), `Pants`, `Details` (white shirt front), `TieTexture` (tie), `Skin`, `Hair`, `Eyes`. For Pemberton, Marlowe, Hartigan, Whitlock |
@@ -49,6 +49,39 @@ What is in `public/assets/`, at a glance. Status: `ready`, `placeholder`, `missi
 | images/icon_key.png | I25 iron warehouse key | 34 KB | — | — | ready | 256², transparent |
 | images/icon_gin.png | I25 gin bottle, blank label | 47 KB | — | — | ready | 256², transparent |
 | images/icon_coin.png | I25 old penny (Britannia) | 99 KB | — | — | ready | 256², transparent |
+| images/logo.png | I2 game logo | — | — | — | missing | **Not shipped: misspelt "SHOUTTER"** (the iris was added as an extra O). Being regenerated |
+| images/photo_frame.png | I3 newspaper clipping frame, masthead "THE EVENING LANTERN — 7 MAY 1926" | 202 KB | — | 1024×755 | ready | Transparent outside the paper **and in the photo window**: x 185–838, y 136–595 px (fractions 0.181, 0.180 to 0.818, 0.788). Draw the 1926 photo under it. The filler column text has small typos (procced, Meanwhle, Arragnements, breese), barely legible at game size |
+| images/wanted_card.png | I4 1926 WANTED poster | 164 KB | — | 763×1024 | ready | Transparent outside the paper. Empty mugshot box in the middle |
+| images/sign_drowned_anchor.png | I7 hanging pub sign "THE DROWNED ANCHOR" | 324 KB | — | 999×1024 | ready | Transparent; includes the iron bracket and chains at the top |
+| images/sign_marlowe_1926.png | I8 painted wall sign on brick | 390 KB | — | 1024×439 | ready | Opaque; brick background, so put it straight on a wall |
+| images/sign_the_anchor_modern.png | I9 "THE ANCHOR" gastropub | 164 KB | — | 1024×439 | ready | Opaque. **A whole shopfront**, not just the fascia: the sign is the top ~30%. Crop UVs (v 0.70–0.95) for a fascia-only plane |
+| images/sign_marlowe_wharf.png | I10 "MARLOWE WHARF — Riverside Living" | 176 KB | — | 1024×439 | ready | Opaque. **A whole building**; the slate sign is the bottom ~20% (v 0.03–0.22) |
+| images/poster_mystery_man.png | I13 museum exhibition poster | 277 KB | — | 680×1024 | ready | Opaque, 2:3 |
+| images/sign_hartigan.png | I14 "HARTIGAN" logo on black | 239 KB | — | 1024×439 | ready | Opaque |
+| images/sign_dockers_gin.png | I15 Dockers' Gin distillery front | 218 KB | — | 1024×439 | ready | Opaque (stray alpha removed). A whole building front; the sign is the centre |
+| images/label_dockers_gin.png | I16 gin bottle with label | 310 KB | — | 764×1024 | ready | Opaque, white background. **A whole bottle**, not a flat label; the label area is roughly the middle 70% |
+| images/sign_horse_wharf.png | I17 street sign "HORSE WHARF E14" | 45 KB | — | 1024×439 | ready | Transparent rounded corners |
+| images/banner_pemberton.png | I18 street banner "THE DOCKERS' PRIME MINISTER — 100 YEARS" | 233 KB | — | 680×1024 | ready | Opaque, 2:3. **A street scene**; the banner is the top ~45% |
+| images/sign_open_247.png | I19 "OPEN 24/7" shopfront | 119 KB | — | 1024×439 | ready | Opaque, a whole shopfront |
+| images/billboard_no_weekend.png | I20 billboard MON–FRI then MON | 152 KB | — | 1024×439 | ready | Opaque; billboard with its frame and background |
+| images/speech_words.png | I21 carved stone "WE ARE THE TIDE, AND THE TIDE COMES BACK" | 171 KB | — | 566×1024 | ready | Transparent (already had real alpha). 9:16, not 1:4: stretch or place as is |
+| images/sign_police_tea.png | I22 "POLICE TEA — FREE — The Hobbs Jig, Daily at 3pm" | 154 KB | — | 1024×439 | ready | Opaque (stray alpha removed) |
+| images/mural_traveller.png | I23 street-art mural "WHO IS THE STRANGER?" | 225 KB | — | 1024×579 | ready | Opaque, 16:9; wall and pavement edges included |
+| images/poster_stranger.png | I24 tourist poster "WHO IS THE STRANGER? — Limehouse, 1926" | 194 KB | — | 680×1024 | ready | Opaque, 2:3. Also has the Chinese characters 華埠 ("Chinatown") on a shop sign, correct but not in the spec |
+| audio/voice/vo_alfie_headline.mp3 | Voice line (ASSETS.md §4.3) | 54 KB | — | 4.6 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_alfie_strike_over.mp3 | Voice line (ASSETS.md §4.3) | 47 KB | — | 4.0 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_doyle_gin.mp3 | Voice line (ASSETS.md §4.3) | 27 KB | — | 2.3 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_hartigan_key.mp3 | Voice line (ASSETS.md §4.3) | 34 KB | — | 2.9 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_hobbs_gin.mp3 | Voice line (ASSETS.md §4.3) | 54 KB | — | 4.6 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_hobbs_oi.mp3 | Voice line (ASSETS.md §4.3) | 33 KB | — | 2.8 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_kearney_improvise.mp3 | Voice line (ASSETS.md §4.3) | 47 KB | — | 4.0 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_kearney_speech_1.mp3 | Voice line (ASSETS.md §4.3) | 56 KB | — | 4.7 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_marlowe_tea.mp3 | Voice line (ASSETS.md §4.3) | 34 KB | — | 2.9 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_pemberton_joins.mp3 | Voice line (ASSETS.md §4.3) | 38 KB | — | 3.3 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_pemberton_no.mp3 | Voice line (ASSETS.md §4.3) | 39 KB | — | 3.3 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_tom_lunch.mp3 | Voice line (ASSETS.md §4.3) | 39 KB | — | 3.3 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_whitlock_countdown.mp3 | Voice line (ASSETS.md §4.3) | 49 KB | — | 4.1 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/voice/vo_whitlock_holdstill.mp3 | Voice line (ASSETS.md §4.3) | 21 KB | — | 1.7 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
 | textures/cobbles_wet_1926.jpg | T1 wet granite cobbles (1926 street) | 135 KB | — | — | ready | 1024², seamless |
 | textures/brick_soot_1926.jpg | T2 soot-stained London stock brick | 176 KB | — | — | ready | 1024², seamless |
 | textures/brick_red_1926.jpg | T3 weathered red brick (pub) | 131 KB | — | — | ready | 1024², seamless |
