@@ -333,8 +333,32 @@ function buildBody() {
     b.position.set(0.03, y, 0.128);
     return b;
   });
-  goggles.scale.set(0.62, 0.8, 0.8);
-  goggles.position.set(0, 1.66, 0.09);
+  // Real goggles pushed up on the forehead: two brass-rimmed round lenses of
+  // smoked glass, a bridge, and a leather strap round the head.
+  const brass = new THREE.MeshStandardMaterial({ color: 0xb08a48, metalness: 0.85, roughness: 0.32 });
+  const smoked = new THREE.MeshStandardMaterial({ color: 0x2a2014, metalness: 0.5, roughness: 0.06 });
+  const leather = new THREE.MeshStandardMaterial({ color: 0x3a2616, roughness: 0.75 });
+  const gog = new THREE.Group();
+  for (const side of [-1, 1]) {
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.044, 0.04, 18), brass);
+    rim.rotation.x = Math.PI / 2;
+    rim.position.set(side * 0.05, 0, 0.012);
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.042, 18), smoked);
+    lens.rotation.x = Math.PI / 2;
+    lens.position.set(side * 0.05, 0, 0.014);
+    gog.add(rim, lens);
+  }
+  gog.add(new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.012, 0.014), brass));
+  const band = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.009, 6, 28), leather);
+  band.rotation.x = Math.PI / 2;
+  band.scale.set(1, 1.12, 1);
+  band.position.set(0, -0.005, -0.09);
+  gog.add(band);
+  gog.rotation.x = -0.35; // tipped up onto the forehead
+  gog.position.set(0, 1.675, 0.125);
+  gog.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  goggles.geometry.dispose();
+  goggles.visible = false;
   satchel.position.set(0.23, 0.92, 0.02);
   satchel.scale.set(0.9, 0.78, 0.8);
   // Satchel strap across the chest, left shoulder to right hip.
@@ -342,11 +366,11 @@ function buildBody() {
   strap.position.set(0.04, 1.22, 0.13);
   strap.rotation.set(-0.1, 0, 0.62);
   lapels.push(strap); // rides on the torso with the lapels
-  for (const m of [skirt, goggles, satchel, collar, ...lapels]) m.castShadow = true;
+  for (const m of [skirt, satchel, collar, ...lapels]) m.castShadow = true;
   rig.object.traverse((o) => {
     if (o.isMesh) o.castShadow = true;
   });
-  g.add(rig.object, pivot, goggles, satchel, collar, ...lapels, ...buttons);
+  g.add(rig.object, pivot, gog, satchel, collar, ...lapels, ...buttons);
   // Attach in the idle pose so they follow head turns, bows and leans.
   const idle = rig.clips.find((c) => c.name === 'idle');
   if (idle) {
@@ -354,7 +378,14 @@ function buildBody() {
     rig.mixer.update(0);
   }
   g.updateMatrixWorld(true);
-  rig.object.getObjectByName('Head')?.attach(goggles);
+  const head = rig.object.getObjectByName('Head');
+  if (head) {
+    head.attach(gog);
+    // Placed for the original head size: pull in with the refined, smaller head.
+    const k = rig.object.userData.headShrink ?? 1;
+    gog.position.multiplyScalar(k);
+    gog.scale.multiplyScalar(k);
+  }
   const hips = rig.object.getObjectByName('Hips');
   if (hips) hips.attach(pivot), hips.attach(satchel);
   const torso = rig.object.getObjectByName('Torso');
