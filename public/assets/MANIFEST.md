@@ -162,3 +162,9 @@ Not in the repo yet (the game skips missing sounds silently): `amb_1926_loop`, `
 | textures/roof_slate_1926.jpg | 1926 Welsh slate roof (2.4 m per tile) | 197 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
 | textures/roof_slate_1926_normal.jpg | 1926 slate roof — normal map (OpenGL) | 335 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
 | textures/roof_slate_1926_rough.jpg | 1926 slate roof — roughness | 293 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/cobbles_wet_1926_normal.jpg | normal map for cobbles_wet_1926.jpg (OpenGL, derived by code from the colour texture) | 203 KB | — | — | ready | Made by the builder on round 2; regenerate if cobbles_wet_1926.jpg changes |
+| textures/granite_quay_normal.jpg | normal map for granite_quay.jpg (OpenGL, derived by code from the colour texture) | 200 KB | — | — | ready | Made by the builder on round 2; regenerate if granite_quay.jpg changes |
+| textures/brick_soot_1926_normal.jpg | normal map for brick_soot_1926.jpg (OpenGL, derived by code from the colour texture) | 234 KB | — | — | ready | Made by the builder on round 2; regenerate if brick_soot_1926.jpg changes |
+| textures/brick_red_1926_normal.jpg | normal map for brick_red_1926.jpg (OpenGL, derived by code from the colour texture) | 184 KB | — | — | ready | Made by the builder on round 2; regenerate if brick_red_1926.jpg changes |
+| textures/timber_dock_normal.jpg | normal map for timber_dock.jpg (OpenGL, derived by code from the colour texture) | 155 KB | — | — | ready | Made by the builder on round 2; regenerate if timber_dock.jpg changes |
+| textures/crate_wood_normal.jpg | normal map for crate_wood.jpg (OpenGL, derived by code from the colour texture) | 146 KB | — | — | ready | Made by the builder on round 2; regenerate if crate_wood.jpg changes |

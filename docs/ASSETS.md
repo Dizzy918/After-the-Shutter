@@ -213,6 +213,7 @@ Fill this in as assets are added. The Credits screen and README are generated fr
 | `textures/brick_warehouse_modern*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Bricks097 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
 | `textures/brick_red_modern*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Bricks085 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
 | `textures/roof_slate_1926*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=RoofingTiles003 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
+| `textures/{cobbles_wet_1926,granite_quay,brick_soot_1926,brick_red_1926,timber_dock,crate_wood}_normal.jpg` | derived by code from the team's T1–T6 textures (height from luminance, high-pass, Sobel → OpenGL normal map) | team (derived) | same as T1–T6 | builder (round 2) |
 
 ## 7. Higgsfield generation log
 

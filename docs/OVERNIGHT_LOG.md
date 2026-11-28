@@ -33,6 +33,7 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 - **27 — Quick replay: done.** After any ending, press **R** (gamepad: Back/Select) to go straight back to 1926 without walking to the booth; the ending card shows "R — Go back again" and a small corner hint stays after the card leaves. The booth still works as before.
 - **28 — 3D positional audio: done.** Sounds now come from where they happen and fade/pan with distance: the dog's barks and running, the horse's whinny and gallop (they follow the animals), the crate smash and the lorry splash (loud, carry far), the crowd's cheers and gasps (from the middle of the crowd), Kearney's speech, Alfie's headline, the photographer's countdown, and every interaction's voice line from the person who says it (its sound effects from the thing you used). UI, footsteps, the clock and travel stay plain stereo. Sources clean themselves up when they end. All 12 endings re-checked.
 - **6 — A real coat: done.** The traveller now wears a long dark wool overcoat: a flared skirt open at the front (trousers show between the panels) that hangs from the waist and swings like a damped pendulum — it trails back when you walk or sprint, lags when you start and stop, swings out in turns, flutters a little at a run and flares with the stride — plus a turned-up collar, lapels, three buttons and a satchel strap across the chest, all riding on the torso.
+- **18 — Normal maps: done.** The 1926 cobbles, quay granite, both bricks, dock timber and crates now have real normal maps (derived by code from the teammate's textures: luminance as height, high-pass, Sobel), replacing the bump-from-colour trick: mortar sits back, cobbles bulge, planks show grain, and wet highlights break up across the relief. Today's materials already had CC0 normal maps (item 20); slate roofs too (item 16).
 - Fix: three r187 dropped `PCFSoftShadowMap` (it silently fell back to hard PCF), so shadows now use PCF with a soft radius on the sun.
 
 ### New text keys for the writer (round 2)
@@ -42,6 +43,7 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 ### Assets added tonight (please review, assets teammate)
 - 8 CC0 ambientCG texture sets in `public/assets/textures/` (colour + normal, most + roughness), all logged in ASSETS.md §6 and MANIFEST.md: `paving_slabs_modern`, `brick_stock_modern`, `render_concrete`, `glass_curtain`, `facade_office_brick`, `facade_office_concrete`, `brick_warehouse_modern`, `brick_red_modern`. They replace `paving_modern.jpg`, `glass_facade.jpg` and `brick_clean_modern.jpg` in the present; those files are untouched, just unused now.
 - `roof_slate_1926*.jpg` (ambientCG RoofingTiles003, CC0) for the 1926 roofs.
+- Six `*_normal.jpg` normal maps derived by code from the teammate's T1–T6 textures (regenerate if a colour texture changes).
 
 ### Decisions I made (round 2)
 - R2-1: Slow-motion beats also slow the 60 s clock for that moment (≤1 s of real time).
