@@ -41,7 +41,7 @@ export function createStateMachine(game) {
     game.audio?.ambience(name === 'past' ? 'amb_1926_loop' : 'amb_present_loop');
     game.audio?.music(name === 'past' ? 'music_1926_loop' : 'music_present_loop');
     if (changed) game.audio?.stopLoops();
-    game.audio?.setScene?.(game.worlds[name]?.scene ?? null);
+    game.audio?.setScene?.(game.worlds[name]?.scene ?? null, name);
     if (changed) game.speech?.clear();
     world.scene.add(game.player.object);
     game.worldItems.showHand(name === 'past'); // the held item stays in 1926

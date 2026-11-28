@@ -308,6 +308,7 @@ function frame(timestamp) {
   game.input.pollGamepad(dt, !game.machine.playable || game.machine.name === 'PAUSED');
   game.machine.update(dt);
   game.speech.update(dt);
+  game.audio?.update?.(realDt);
   // The title art is opaque: don't spend a full 3D frame on the scene hidden behind it.
   if (!game.ui.title.coversScene) game.post.render(game.scene, camera, timestamp / 1000);
   game.viewfinder.render(realDt);

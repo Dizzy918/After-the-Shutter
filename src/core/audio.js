@@ -4,6 +4,7 @@
 // any subset of the assets teammate's sounds. Browsers only allow audio after
 // a user gesture: nothing loads or plays until unlock() (first click/key).
 import * as THREE from 'three';
+import { createAmbience } from './ambience.js';
 
 const DIRS = ['sfx', 'music', 'voice'];
 const EXTS = ['mp3', 'ogg'];
@@ -65,6 +66,7 @@ export function createAudio(assets, camera, volumes = {}) {
   const bed = { music: null, musicName: null, amb: null, ambName: null };
   let musicGain = null;
   let sfxGain = null;
+  const layers = createAmbience({ listener: () => listener, out: () => sfxGain });
   let wantMusic = null;
   let wantAmb = null;
   const loops = new Map();
@@ -137,6 +139,7 @@ export function createAudio(assets, camera, volumes = {}) {
     if (ctx.state === 'suspended') ctx.resume();
     if (wantMusic) music(wantMusic);
     if (wantAmb) ambience(wantAmb);
+    layers.restart();
     // Preload the small sounds in the background.
     for (const k of files.keys()) if (!k.startsWith('music_') && !k.startsWith('amb_')) load(k);
   }
@@ -287,8 +290,13 @@ export function createAudio(assets, camera, volumes = {}) {
       if (VOICE_FOR[id]) sfx(VOICE_FOR[id], { volume: 1, delay: 0.15, at: where.speaker, ref: 6 });
     },
     /** The scene point-sources go into (call when the world changes). */
-    setScene(s) {
+    setScene(s, world) {
       scene = s;
+      if (world) layers.setWorld(world, s);
+    },
+    /** Per-frame: the synthesised ambience layers' one-shots (gulls, horn, birds). */
+    update(dt) {
+      layers.update(dt);
     },
     stopLoops() {
       for (const name of [...loops.keys()]) loop(name, false);
