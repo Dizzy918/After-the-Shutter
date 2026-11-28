@@ -217,6 +217,12 @@ Fill this in as assets are added. The Credits screen and README are generated fr
 | `models/cafe_table.glb` ("Table Round Small") | https://poly.pizza/m/oEArSZykyi | Quaternius | CC0 1.0 | assets session |
 | `models/cafe_chair.glb` ("Chair") | https://poly.pizza/m/iMNqRzPwwe | Quaternius | CC0 1.0 | assets session |
 | `models/bike.glb` ("Bicycle") | https://poly.pizza/m/axc03j3xKfz | jeremy | CC-BY 3.0 | assets session |
+| `models/ball.glb` ("Football") | https://poly.pizza/m/tDblqBpmOZ | Zsky | CC-BY 3.0 | assets session |
+| `models/whistle.glb` ("Whistle") | https://poly.pizza/m/o2k3RhzfuV | Rendercore | CC-BY 3.0 | assets session |
+| `models/key.glb` ("Key") | https://poly.pizza/m/y3bSVdIjTh | Quaternius | CC0 1.0 | assets session |
+| `models/gin_bottle.glb` ("Bottle") | https://poly.pizza/m/FAHsHFXfTf | Quaternius | CC0 1.0 | assets session |
+| `models/notes.glb` ("Small Stack of Paper") | https://poly.pizza/m/aiBozYlPe-- | Jarlan Perez | CC-BY 3.0 | assets session |
+| `models/camera_tripod.glb` ("Movie / film camera on tripod") | https://poly.pizza/m/3-paG1j-iYS | Franziska Haaf | CC-BY 3.0 | assets session |
 | `models/tree_planter.glb` (Nature Kit `pot_large` + `tree_default`) | https://kenney.nl/assets/nature-kit | Kenney | CC0 1.0 | assets session |
 | `textures/paving_slabs_modern*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=PavingStones126A | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
 | `textures/brick_stock_modern*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Bricks105 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |

@@ -141,5 +141,131 @@
         "sink": 0.15
       }
     ]
+  },
+  "ball": {
+    "src": "incoming/items/tDblqBpmOZ.glb",
+    "out": "incoming/build/ball.glb",
+    "fit": [
+      "y",
+      0.24
+    ],
+    "materials": {
+      "byMaterial": {
+        "White1FootballBall1": [
+          "Leather",
+          "#8B5A2B"
+        ],
+        "Black1FootballBall1": [
+          "LeatherDark",
+          "#5A3A1E"
+        ]
+      }
+    }
+  },
+  "whistle": {
+    "src": "incoming/items/o2k3RhzfuV.glb",
+    "out": "incoming/build/whistle.glb",
+    "fit": [
+      "long",
+      0.14
+    ],
+    "rotY": 90,
+    "materials": {
+      "byMaterial": {
+        "Material.001": [
+          "Brass",
+          "#B08D3C"
+        ]
+      }
+    }
+  },
+  "key": {
+    "src": "incoming/items/y3bSVdIjTh.glb",
+    "out": "incoming/build/key.glb",
+    "fit": [
+      "long",
+      0.18
+    ],
+    "materials": {
+      "byMaterial": {
+        "Brown": [
+          "Iron",
+          "#5A4A40"
+        ]
+      }
+    }
+  },
+  "gin_bottle": {
+    "src": "incoming/items/FAHsHFXfTf.glb",
+    "out": "incoming/build/gin_bottle.glb",
+    "fit": [
+      "y",
+      0.33
+    ],
+    "materials": {
+      "byMaterial": {
+        "DarkGreen": [
+          "Glass",
+          "#5E7A66"
+        ],
+        "LightBrown": [
+          "Label",
+          "#D9C9A3"
+        ],
+        "BottleCap": [
+          "Cork",
+          "#8A6A45"
+        ]
+      }
+    }
+  },
+  "notes": {
+    "src": "incoming/items/aiBozYlPe--.glb",
+    "out": "incoming/build/notes.glb",
+    "fit": [
+      "long",
+      0.3
+    ],
+    "materials": {
+      "byMaterial": {
+        "mat21": [
+          "Paper",
+          "#EDE3CC"
+        ],
+        "mat15": [
+          "Ink",
+          "#3A3A48"
+        ]
+      }
+    }
+  },
+  "camera_tripod": {
+    "src": "incoming/items/3-paG1j-iYS.glb",
+    "out": "incoming/build/camera_tripod.glb",
+    "fit": [
+      "y",
+      1.45
+    ],
+    "rotY": 90,
+    "materials": {
+      "byNode": {
+        "RED_body_Cube": [
+          "Wood",
+          "#6B4A2E"
+        ],
+        "Objektiv_Cylinder": [
+          "Brass",
+          "#B08D3C"
+        ],
+        "sonnenblende_Cube.001": [
+          "Black",
+          "#1E1E1E"
+        ],
+        "stativ_Cube.004": [
+          "Timber",
+          "#A07B52"
+        ]
+      }
+    }
   }
 }

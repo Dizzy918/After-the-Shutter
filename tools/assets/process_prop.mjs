@@ -2,7 +2,8 @@
 // put the origin at the base centre, drop animations.
 //   node tools/assets/process_prop.mjs props.json <name>
 // Config entry: { "src": "...", "out": "...", "fit": ["x"|"y"|"z"|"long", metres] (long = longest horizontal side), "rotY": degrees,
-//                 "add": [{ "src": "...", "fit": [...], "onTop": true }] }  (optional extra parts stacked on top)
+//                 "add": [{ "src": "...", "fit": [...], "onTop": true }],  (optional extra parts stacked on top)
+//                 "materials": { "byMaterial": { old: [new, "#hex"] }, "byNode": { node: [name, "#hex"] } } }  (optional recolour, sRGB hex)
 // Writes `<out>` with `.raw.glb` suffix; compress afterwards (see README).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,6 +37,23 @@ function normalise(doc, scene, fit, rotY = 0, label = name) {
 
 const doc = await io.read(cfg.src);
 for (const a of doc.getRoot().listAnimations()) a.dispose();
+
+// Optional recolouring: "materials": { "byMaterial": { old: [newName, "#hex"] }, "byNode": { nodeName: [name, "#hex"] } }
+const lin = (c) => { c /= 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };
+const rgba = (hex) => [...[1, 3, 5].map((i) => lin(parseInt(hex.slice(i, i + 2), 16))), 1];
+const M = cfg.materials || {};
+for (const [old, [name, hex]] of Object.entries(M.byMaterial || {})) {
+  const mat = doc.getRoot().listMaterials().find((m) => m.getName() === old);
+  if (!mat) throw new Error(`material ${old} not found`);
+  mat.setName(name).setBaseColorFactor(rgba(hex)).setBaseColorTexture(null).setMetallicFactor(0).setRoughnessFactor(0.8);
+}
+const made = new Map();
+for (const [nodeName, [name, hex]] of Object.entries(M.byNode || {})) {
+  const node = doc.getRoot().listNodes().find((n) => n.getName() === nodeName);
+  if (!node?.getMesh()) throw new Error(`node ${nodeName} not found`);
+  if (!made.has(name)) made.set(name, doc.createMaterial(name).setBaseColorFactor(rgba(hex)).setMetallicFactor(0).setRoughnessFactor(0.8));
+  for (const prim of node.getMesh().listPrimitives()) prim.setMaterial(made.get(name));
+}
 const scene = doc.getRoot().getDefaultScene() || doc.getRoot().listScenes()[0];
 let b = normalise(doc, scene, cfg.fit, cfg.rotY);
 

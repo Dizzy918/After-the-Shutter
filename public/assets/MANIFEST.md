@@ -23,6 +23,12 @@ What is in `public/assets/`, at a glance. Status: `ready`, `placeholder`, `missi
 
 The paths are relative to `index.html`. From `src/ui/styles.css`, Vite resolves `/assets/...` too, but `./assets/...` matches `assetUrl()`. Keep the `OFL-*.txt` files next to the fonts (licence requirement).
 
+## Item models — how to switch them on (builder)
+
+`ball`, `whistle`, `key`, `gin_bottle`, `notes`, `camera_tripod` are in the repo but **not loaded yet**. Add them to `MODEL_NAMES` in `src/core/models.js`, then use `modelGeometry(name)` (or `fittedGeometry`) in `makeItemMesh` (`src/gameplay/itemModels.js`; item id `gin` → file `gin_bottle`) and in `buildTripod` (`src/world/pastProps.js`). Keep the current shapes as the fallback when `hasModel()` is false. All have the origin at the base, face +Z, use metres and flat-colour materials named as listed below.
+
+Not modelled on purpose: the 1926 crane (built from layout coordinates; the jib must end at `CRANE.hookOver` and match its colliders), the booth (ASSETS.md says build in code), the bollard (only modern road bollards exist).
+
 ## Sound: what is still missing
 
 Every sound the code plays is now in the repo. Not added on purpose: `amb_1926_loop`, `amb_present_loop` (the code generates ambience) and `music_title` (the code falls back to `music_1926_loop`).
@@ -44,6 +50,12 @@ Every sound the code plays is now in the repo. Not added on purpose: `amb_1926_l
 | models/barge.glb | Open wooden boat scaled up to a lighter (Quaternius) | 6 KB | 224 | — | ready | 10 m long, 5.2 m wide, 2.2 m tall; bow at +Z. It is a scaled-up rowboat; sink it ~1 m into the water. Swap for a code hull if it looks wrong |
 | models/lorry_1920s.glb | Vintage box lorry (CC-BY, Don Carson) | 80 KB | 4.9k | — | ready | 5.0 m long, 2.3 m wide, 3.0 m tall; front at +Z. Single rigid mesh. It has a **box body**, not a flatbed (no flatbed 1920s lorry found); bright colours, so tint the `mat*` materials darker for 1926 |
 | models/gas_lamp.glb | Victorian street lamp post (CC-BY, Poly by Google) | 10 KB | 2.5k | — | ready | 3.6 m tall. Put the point light at ~y 3.3. Instance it |
+| models/ball.glb | Football (Zsky, CC-BY 3.0) | 4 KB | 116 | — | ready | 0.24 m across. Brown leather recolour of a football (`Leather`, `LeatherDark`) |
+| models/whistle.glb | Whistle (Rendercore, CC-BY 3.0) | 7 KB | 970 | — | ready | 0.14 m long, lies along X. Brass (`Brass`) |
+| models/key.glb | Key (Quaternius, CC0 1.0) | 6 KB | 284 | — | ready | 0.18 m long, lies flat along Z. Rusty iron (`Iron`) |
+| models/gin_bottle.glb | Bottle (Quaternius, CC0 1.0) | 7 KB | 220 | — | ready | 0.33 m tall. `Glass` (pale green), `Label` (paper), `Cork` |
+| models/notes.glb | Small Stack of Paper (Jarlan Perez, CC-BY 3.0) | 5 KB | 244 | — | ready | 0.30 × 0.25 m, 4 cm tall stack of typed pages (`Paper`, `Ink`) |
+| models/camera_tripod.glb | Movie / film camera on tripod (Franziska Haaf, CC-BY 3.0) | 34 KB | 3510 | — | ready | 1.45 m tall; lens faces +Z at ≈1.3 m (= `CAMERA_TRIPOD` lensY − baseY). Hand-cranked film camera with reels: `Wood` body, `Brass` lens, `Black` hood, `Timber` legs. Keep the code `lens` Object3D for the photo |
 | models/bollard.glb | Mooring bollard | — | — | — | missing | Build in code (squat iron cylinder + cap), as ASSETS.md allows; only modern road bollards found |
 | models/container.glb | Red shipping container (Quaternius) | 14 KB | — | — | ready | 6.06 × 2.76 × 2.72 m; long along X. One atlas texture (WebP, `EXT_texture_webp`) |
 | models/modern_crane.glb | Yellow tower crane (CC-BY, J-Toastie) | 85 KB | 9.9k | — | ready | 35 m tall, jib 50 m along Z. Background only |

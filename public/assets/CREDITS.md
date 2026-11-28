@@ -9,6 +9,10 @@ Generated from the licence log (docs/ASSETS.md §6). **The CC-BY lines must appe
 - "Lamp post" by Poly by Google, CC-BY 3.0, via Poly Pizza (https://poly.pizza/m/ez9fM9NvtRB)
 - "Crane" by J-Toastie, CC-BY 3.0, via Poly Pizza (https://poly.pizza/m/gCcpjaxFdv)
 - "Bicycle" by jeremy, CC-BY 3.0, via Poly Pizza (https://poly.pizza/m/axc03j3xKfz)
+- "Football" by Zsky, CC-BY 3.0, via Poly Pizza (https://poly.pizza/m/tDblqBpmOZ)
+- "Whistle" by Rendercore, CC-BY 3.0, via Poly Pizza (https://poly.pizza/m/o2k3RhzfuV)
+- "Small Stack of Paper" by Jarlan Perez, CC-BY 3.0, via Poly Pizza (https://poly.pizza/m/aiBozYlPe--)
+- "Movie / film camera on tripod" by Franziska Haaf, CC-BY 3.0, via Poly Pizza (https://poly.pizza/m/3-paG1j-iYS)
 
 ## Fonts (SIL Open Font License 1.1)
 
@@ -40,4 +44,4 @@ Generated from the licence log (docs/ASSETS.md §6). **The CC-BY lines must appe
 
 ## Short version for the credits screen
 
-> Models: Quaternius, Kenney (CC0); "Wild West Cart" by Anonymous, "Old Truck" by Don Carson, "Lamp post" by Poly by Google, "Crane" by J-Toastie, "Bicycle" by jeremy (CC-BY 3.0, Poly Pizza). Sounds: Kenney, Freesound (CC0). Music: "Moil" by Ruskerdax, "Feel Good Island" by HaelDB (CC0, OpenGameArt). Fonts: Playfair Display, Inter (SIL OFL). Art and voices generated with Higgsfield.
+> Models: Quaternius, Kenney (CC0); "Wild West Cart" by Anonymous, "Old Truck" by Don Carson, "Lamp post" by Poly by Google, "Crane" by J-Toastie, "Bicycle" by jeremy, "Football" by Zsky, "Whistle" by Rendercore, "Small Stack of Paper" by Jarlan Perez, "Movie / film camera on tripod" by Franziska Haaf (CC-BY 3.0, Poly Pizza). Sounds: Kenney, Freesound (CC0). Music: "Moil" by Ruskerdax, "Feel Good Island" by HaelDB (CC0, OpenGameArt). Fonts: Playfair Display, Inter (SIL OFL). Art and voices generated with Higgsfield.
