@@ -32,10 +32,12 @@ export function createStateMachine(game) {
 
   function useWorld(name) {
     const world = game.worlds[name];
+    const changed = game.world !== world;
     game.world = world;
     game.scene = world.scene;
     game.colliders = world.colliders;
-    if (game.world !== world) game.speech?.clear();
+    game.post?.setWorld(name);
+    if (changed) game.speech?.clear();
     world.scene.add(game.player.object);
     game.worldItems.showHand(name === 'past'); // the held item stays in 1926
   }
@@ -187,6 +189,7 @@ export function createStateMachine(game) {
       update(dt) {
         this.t += dt;
         game.ui.flash.set(travelAlpha(this.t));
+        game.post?.setTear(Math.sqrt(travelAlpha(this.t)));
         if (!this.swapped && this.t >= TRAVEL.fadeIn) {
           this.swapped = true;
           // The past resets completely at the start of every run.
@@ -203,6 +206,7 @@ export function createStateMachine(game) {
       },
       exit() {
         game.ui.flash.set(0);
+        game.post?.setTear(0);
       },
     },
 
@@ -277,6 +281,7 @@ export function createStateMachine(game) {
       update(dt) {
         this.t += dt;
         game.ui.flash.set(travelAlpha(this.t), this.colour);
+        if (!this.params.fromBlack) game.post?.setTear(Math.sqrt(travelAlpha(this.t)));
         if (!this.swapped && this.t >= TRAVEL.fadeIn + TRAVEL.hold / 2) {
           this.swapped = true;
           useWorld('present');
@@ -288,6 +293,7 @@ export function createStateMachine(game) {
       },
       exit() {
         game.ui.flash.set(0);
+        game.post?.setTear(0);
       },
     },
 

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Colliders } from './colliders.js';
 import { buildPast } from './past.js';
+import { applyTextures } from './materials.js';
 import { createPastLighting } from './lighting.js';
 import { buildCharacterPlaceholders } from '../npc/placeholders.js';
 
@@ -13,6 +14,7 @@ export function createPastWorld(game) {
   scene.name = 'past';
   const colliders = new Colliders();
   const past = buildPast(colliders);
+  const scrolling = applyTextures(past.materials, game.assets);
   scene.add(past.root);
   const lighting = createPastLighting(scene);
   const npcs = buildCharacterPlaceholders({ data: game.data, colliders });
@@ -38,6 +40,8 @@ export function createPastWorld(game) {
     npcs,
     lighting,
     materials: past.materials,
+    /** Animated textures (the river), advanced by main.js. */
+    scrolling,
     /** Register extra run-state to rebuild at the start of every run. */
     onReset(fn) {
       resetters.push(fn);

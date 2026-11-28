@@ -1,6 +1,11 @@
 // Screen effects. Phase 2: the white travel/shutter flash as a DOM overlay,
 // driven by the state machine (opacity set every frame, so it never gets stuck).
-// Phase 6 adds the post-processing pass (grade, vignette, grain, radial tear).
+// Phase 6: the post-processing pass (grade, vignette, grain, radial tear), below.
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 /** @param {HTMLElement} ui */
 export function createFlash(ui) {
@@ -24,6 +29,113 @@ export function createFlash(ui) {
       current = a;
       el.style.opacity = a.toFixed(3);
       el.style.display = a > 0 ? 'block' : 'none';
+    },
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Post-processing (GAME_DESIGN §2 mood): one cheap full-screen pass after tone
+// mapping: saturation + tint (cold, faded 1926 / clean present), vignette,
+// film grain, and a radial "tear" used during time travel.
+
+/** Per-world grade. */
+export const GRADES = {
+  past: { exposure: 1.45, sat: 0.66, tint: [1.05, 0.98, 0.88], lift: 0.025, vignette: 0.5, grain: 0.07 },
+  present: { exposure: 1.0, sat: 1.08, tint: [1.0, 1.0, 1.0], lift: 0.0, vignette: 0.2, grain: 0.018 },
+};
+
+const GradeShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uTime: { value: 0 },
+    uSat: { value: 1 },
+    uTint: { value: new THREE.Vector3(1, 1, 1) },
+    uLift: { value: 0 },
+    uVignette: { value: 0 },
+    uGrain: { value: 0 },
+    uTear: { value: 0 },
+    uAspect: { value: 1 },
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    uniform float uTime, uSat, uLift, uVignette, uGrain, uTear, uAspect;
+    uniform vec3 uTint;
+    varying vec2 vUv;
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+    void main() {
+      vec2 c = vUv - 0.5;
+      vec2 ca = vec2(c.x * uAspect, c.y);
+      float r = length(ca);
+      vec2 uv = vUv;
+      if (uTear > 0.001) {
+        // Pull towards the centre and ripple outwards: the "tear" in time.
+        float ripple = sin(r * 38.0 - uTime * 18.0) * 0.012 * uTear;
+        uv = 0.5 + c * (1.0 - 0.28 * uTear * smoothstep(0.0, 0.9, r)) + normalize(c + 1e-5) * ripple;
+      }
+      vec3 col = texture2D(tDiffuse, uv).rgb;
+      float l = dot(col, vec3(0.299, 0.587, 0.114));
+      col = mix(vec3(l), col, uSat) * uTint + uLift;
+      col *= 1.0 - uVignette * smoothstep(0.32, 0.95, r);
+      col += (hash(vUv * 731.0 + fract(uTime * 7.31)) - 0.5) * uGrain;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+};
+
+/**
+ * @param {THREE.WebGLRenderer} renderer
+ * @param {THREE.Camera} camera
+ */
+export function createPost(renderer, camera) {
+  const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+  const target = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: 4 });
+  const composer = new EffectComposer(renderer, target);
+  const renderPass = new RenderPass(new THREE.Scene(), camera);
+  const grade = new ShaderPass(GradeShader);
+  composer.addPass(renderPass);
+  composer.addPass(new OutputPass());
+  composer.addPass(grade);
+  const u = grade.uniforms;
+  let enabled = true;
+
+  return {
+    /** @param {'past' | 'present'} name */
+    setWorld(name) {
+      const g = GRADES[name] ?? GRADES.present;
+      renderer.toneMappingExposure = g.exposure;
+      u.uSat.value = g.sat;
+      u.uTint.value.set(...g.tint);
+      u.uLift.value = g.lift;
+      u.uVignette.value = g.vignette;
+      u.uGrain.value = g.grain;
+    },
+    /** 0..1 radial distortion (time travel). */
+    setTear(v) {
+      u.uTear.value = Math.max(0, Math.min(1, v));
+    },
+    /** Low-quality mode: render straight to the canvas. */
+    setEnabled(on) {
+      enabled = on;
+    },
+    get enabled() {
+      return enabled;
+    },
+    setSize(w, h) {
+      composer.setPixelRatio(renderer.getPixelRatio());
+      composer.setSize(w, h);
+      u.uAspect.value = w / h;
+    },
+    render(scene, cam, time) {
+      if (!enabled) {
+        renderer.render(scene, cam);
+        return;
+      }
+      renderPass.scene = scene;
+      renderPass.camera = cam;
+      u.uTime.value = time;
+      composer.render();
     },
   };
 }

@@ -80,9 +80,23 @@ export class StaticBuilder {
     this._push(mat, geo);
   }
 
+  /**
+   * Add a model's flattened geometry (see core/models.js) to the shared
+   * vertex-colour bucket: every model in the level costs one draw call together.
+   * No-op (returns false) when the model isn't available.
+   */
+  model(geo, x = 0, y = 0, z = 0, rotY = 0, scale = 1) {
+    if (!geo) return false;
+    if (scale !== 1) geo.scale(scale, scale, scale);
+    this.add('models', geo, x, y, z, 0, rotY, 0);
+    return true;
+  }
+
   _push(mat, geo) {
     if (geo.index === null) geo = toIndexed(geo);
     if (!this.materials[mat]) throw new Error(`StaticBuilder: unknown material "${mat}"`);
+    const tile = this.materials[mat].userData?.tile;
+    if (tile) worldUVs(geo, tile);
     if (!this.parts.has(mat)) this.parts.set(mat, []);
     this.parts.get(mat).push(geo);
   }
@@ -119,4 +133,31 @@ function toIndexed(geo) {
   for (let i = 0; i < count; i++) idx[i] = i;
   geo.setIndex(idx);
   return geo;
+}
+
+/** Box-project UVs from world position along the face normal's main axis (1 repeat per `tile` m). */
+function worldUVs(geo, tile) {
+  const p = geo.attributes.position;
+  const n = geo.attributes.normal;
+  if (!n) return;
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i++) {
+    const ax = Math.abs(n.getX(i));
+    const ay = Math.abs(n.getY(i));
+    const az = Math.abs(n.getZ(i));
+    let u, v;
+    if (ay >= ax && ay >= az) {
+      u = p.getX(i);
+      v = p.getZ(i);
+    } else if (ax >= az) {
+      u = p.getZ(i);
+      v = p.getY(i);
+    } else {
+      u = p.getX(i);
+      v = p.getY(i);
+    }
+    uv[i * 2] = u / tile;
+    uv[i * 2 + 1] = v / tile;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
 }

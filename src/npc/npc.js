@@ -3,6 +3,11 @@
 // animations are procedural transforms of the inner body group; Phase 6 maps
 // the same names onto AnimationMixer clips of the real models.
 import * as THREE from 'three';
+import { CLIP_FOR } from '../core/models.js';
+
+/** Animations the model's clips fully cover (no procedural body motion on top). */
+const CLIP_ONLY = new Set(['idle', 'walk', 'run', 'gallop', 'cheer', 'bark', 'rear', 'sleep', 'lookAround', 'gesture', 'read', 'tipCap', 'drip', 'pose']);
+const FADE = 0.25;
 
 const TURN = 8; // 1/s
 
@@ -23,6 +28,11 @@ export class Npc {
     this.body = object.userData.body ?? object;
     this.collider = object.userData.collider ?? null;
     this.baseSpeed = opts.speed ?? 1.4;
+    /** Rigged model (Phase 6), if its file loaded. */
+    this.rig = object.userData.rig ?? null;
+    /** @type {Map<string, THREE.AnimationAction>} */
+    this.actions = new Map();
+    this.clipNow = null;
     this.reset();
   }
 
@@ -102,7 +112,29 @@ export class Npc {
       this.collider.x = this.object.position.x;
       this.collider.z = this.object.position.z;
     }
-    this.animate();
+    this.animate(dt);
+  }
+
+  /** Cross-fade the model to the clip for `anim` (falls back to idle). */
+  playClip(anim) {
+    const names = CLIP_FOR[anim] ?? ['idle'];
+    const clip = names.map((n) => this.rig.clips.find((c) => c.name === n)).find(Boolean)
+      ?? this.rig.clips.find((c) => c.name === 'idle');
+    if (!clip || clip.name === this.clipNow) return;
+    let action = this.actions.get(clip.name);
+    if (!action) {
+      action = this.rig.mixer.clipAction(clip);
+      this.actions.set(clip.name, action);
+    }
+    const prev = this.clipNow ? this.actions.get(this.clipNow) : null;
+    action.reset();
+    action.setLoop(anim === 'rear' ? THREE.LoopOnce : THREE.LoopRepeat, Infinity);
+    action.clampWhenFinished = true;
+    // Small random offset so a group never moves in lockstep.
+    action.time = anim === 'rear' ? 0 : Math.random() * clip.duration;
+    action.play();
+    if (prev) action.crossFadeFrom(prev, FADE, false);
+    this.clipNow = clip.name;
   }
 
   move(dt) {
@@ -152,11 +184,21 @@ export class Npc {
   }
 
   /** Procedural placeholder animation of the inner body (absolute each frame). */
-  animate() {
+  animate(dt = 0) {
     const b = this.body;
     const t = this.animT;
     const moving = this.path.length > 0 && this.pause <= 0;
     const anim = moving && (this.anim === 'idle' || this.anim === 'lookAround') ? this.moveAnim : this.anim;
+    if (this.rig) {
+      this.playClip(anim);
+      this.rig.mixer.update(dt);
+      if (CLIP_ONLY.has(anim) && anim !== 'lookAround' && anim !== 'tipCap') {
+        b.position.set(0, 0, 0);
+        b.rotation.set(0, 0, 0);
+        b.scale.set(1, 1, 1);
+        return;
+      }
+    }
     let y = 0, rx = 0, ry = 0, rz = 0, sy = 1;
     switch (anim) {
       case 'walk': y = Math.abs(Math.sin(t * 8)) * 0.05; rz = Math.sin(t * 8) * 0.03; break;

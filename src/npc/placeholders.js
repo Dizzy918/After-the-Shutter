@@ -6,8 +6,62 @@
 //   userData.collider its collision circle/box (kept in sync by npc.js)
 //   userData.helmet   constables/sergeant: the helmet mesh (knocked off by the horse)
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeLabel } from './label.js';
 import { STAND_HEIGHTS } from '../world/layout.js';
+import { riggedModel, posedGeometry } from '../core/models.js';
+
+/**
+ * Real models per role (MANIFEST.md: recolour by material name). Used when the
+ * file exists; otherwise the capsule placeholder stays.
+ */
+const ROLE_MODELS = {
+  photographer: { model: 'human', colours: { Shirt: 0x5e5040, Pants: 0x2e2a26, Hair: 0x3a2a1a } },
+  leader: { model: 'human', colours: { Shirt: 0x7a3a28, Pants: 0x34302c, Hair: 0x6a3a1a } },
+  sergeant: { model: 'human', colours: { Shirt: 0x1a2440, Pants: 0x151c30, Hair: 0x2a2018 } },
+  driver: { model: 'human', colours: { Shirt: 0x8a7a5a, Pants: 0x3e3428, Hair: 0x4a3420 } },
+  owner: { model: 'human_suit', colours: { Shirt: 0x2a2a2e, Pants: 0x2a2a2e, Details: 0xe8e4d8, TieTexture: 0x6a1a1a, Hair: 0x9a9890 } },
+  crane_op: { model: 'human', colours: { Shirt: 0x45503a, Pants: 0x2e3330, Hair: 0x2a2018 } },
+  landlady: { model: 'human_female', colours: { Dress: 0x6a2a3a, Shoes: 0x2a1a14, Hair: 0x5a3020 } },
+  gang: { model: 'human_suit', colours: { Shirt: 0x3a3442, Pants: 0x3a3442, Details: 0xd8d0c0, TieTexture: 0x1a1a1a, Hair: 0x1a1410 } },
+  paperboy: { model: 'human', scale: 0.75, colours: { Shirt: 0xa88a50, Pants: 0x4a3a2a, Hair: 0x8a5a2a } },
+  constable_patrol: { model: 'human', colours: { Shirt: 0x1d2a4a, Pants: 0x18203a, Hair: 0x2a2018 } },
+  constable: { model: 'human', colours: { Shirt: 0x1d2a4a, Pants: 0x18203a, Hair: 0x3a2a1a } },
+  dog: { model: 'dog', colours: { Main: 0x7a5230, Main_Light: 0xc9a77a } },
+  horse: { model: 'horse', colours: {} },
+};
+
+/**
+ * Swap a placeholder's body meshes for the rigged model, if it loaded.
+ * Keeps helmet/cap meshes (they sit on top of the head).
+ */
+function useModel(root, role) {
+  const spec = ROLE_MODELS[role];
+  const rig = spec && riggedModel(spec.model, spec.colours);
+  if (!rig) return;
+  const body = root.userData.body;
+  for (const child of [...body.children]) {
+    if (child !== root.userData.helmet && child !== root.userData.cap) child.removeFromParent();
+  }
+  // The model's head is smaller than the capsule: shrink and lower helmet/cap to sit on it.
+  if (root.userData.helmet) {
+    root.userData.helmet.scale.set(0.62, 0.66, 0.62);
+    root.userData.helmet.position.y = 1.72;
+  }
+  if (root.userData.cap) {
+    root.userData.cap.scale.set(0.68, 1, 0.68);
+    root.userData.cap.position.set(0, 1.71, 0.02);
+  }
+  if (spec.scale) {
+    rig.object.scale.multiplyScalar(spec.scale);
+    for (const k of ['helmet', 'cap']) if (root.userData[k]) root.userData[k].position.y *= spec.scale;
+  }
+  rig.object.traverse((o) => {
+    if (o.isMesh) o.castShadow = true;
+  });
+  body.add(rig.object);
+  root.userData.rig = rig;
+}
 
 /** Placeholder colours per role (grey-box readability only). */
 const COLOURS = {
@@ -105,6 +159,7 @@ export function buildCharacterPlaceholders(game) {
       const cap = c.id === 'gang' || c.id === 'leader' || c.id === 'paperboy' ? 0x2a2620 : undefined;
       obj = human(COLOURS[c.id] ?? 0x777777, { helmet, cap });
     }
+    useModel(obj, c.id);
     const [x, y, z] = c.spawn;
     obj.position.set(x, y + (STAND_HEIGHTS[c.id] ?? 0), z);
     face(obj, c.facing);
@@ -123,6 +178,7 @@ export function buildCharacterPlaceholders(game) {
 
   police.positions.forEach(([x, y, z], i) => {
     const obj = human(COLOURS.constable, { helmet: true });
+    useModel(obj, 'constable');
     obj.position.set(x, y, z);
     face(obj, police.facing);
     obj.name = `constable_${i}`;
@@ -142,13 +198,17 @@ export function buildCharacterPlaceholders(game) {
  */
 function buildCrowd(crowd, colliders) {
   const { count, area, facing } = crowd;
-  const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
-  const mesh = new THREE.InstancedMesh(capsuleGeo, material, count);
+  const posed = crowdGeometry();
+  const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, vertexColors: !!posed });
+  const mesh = new THREE.InstancedMesh(posed ?? capsuleGeo, material, count);
   mesh.name = 'crowd';
   mesh.castShadow = true;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   const yaw = Math.atan2(facing[0], facing[2]);
-  const colours = [0x6a6258, 0x55524c, 0x4a4540, 0x6e5e4a, 0x3f4650, 0x5c5246];
+  // With the real model the colours tint its (light) clothes; with capsules they are the colour.
+  const colours = posed
+    ? [0xd8ccb8, 0xb8b4ac, 0xc8b8a0, 0xa8acb4, 0xbca890, 0x9ca0a8]
+    : [0x6a6258, 0x55524c, 0x4a4540, 0x6e5e4a, 0x3f4650, 0x5c5246];
   const members = [];
   let seed = 7;
   const rnd = () => {
@@ -170,6 +230,21 @@ function buildCrowd(crowd, colliders) {
   }
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   return { mesh, members };
+}
+
+/** A docker in a flat cap, frozen in the idle pose (one geometry for the instanced crowd). */
+function crowdGeometry() {
+  const geo = posedGeometry('human', { Shirt: 0x9a948a, Pants: 0x55504a, Hair: 0x3a2a1a }, 'idle', 0.3);
+  if (!geo) return null;
+  geo.computeBoundingBox();
+  const cap = new THREE.CylinderGeometry(0.13, 0.135, 0.06, 10);
+  cap.translate(0, geo.boundingBox.max.y - 0.04, 0.025);
+  cap.deleteAttribute('uv');
+  const c = new THREE.Color(0x2a2620);
+  const col = new Float32Array(cap.attributes.position.count * 3);
+  for (let i = 0; i < cap.attributes.position.count; i++) c.toArray(col, i * 3);
+  cap.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return mergeGeometries([geo, cap], false) ?? geo;
 }
 
 /** Turn an object (forward = +Z) to face a direction vector [x, y, z]. */

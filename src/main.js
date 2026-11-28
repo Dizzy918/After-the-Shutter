@@ -10,8 +10,9 @@ import { createSave } from './core/save.js';
 import { createDebug } from './core/debug.js';
 import { createStateMachine } from './core/game.js';
 import { createPastWorld } from './world/pastWorld.js';
+import { scrollTextures } from './world/materials.js';
 import { createPresentWorld } from './world/present.js';
-import { createFlash } from './world/fx.js';
+import { createFlash, createPost } from './world/fx.js';
 import { createPlayer } from './player/player.js';
 import { createFollowCamera } from './player/camera.js';
 import { createHud } from './ui/hud.js';
@@ -32,6 +33,8 @@ import { createPhotographer } from './gameplay/photo.js';
 import { createArrival } from './ui/arrival.js';
 import { createPlaqueCard } from './ui/plaqueCard.js';
 import { createGallery } from './ui/gallery.js';
+import { createLoading } from './ui/loading.js';
+import { preloadModels } from './core/models.js';
 import { setTextSource, parseTextFile } from './core/text.js';
 import { hasAsset, assetUrl } from './core/assets.js';
 
@@ -50,6 +53,13 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
+
+// Models first (one-off download, ~1.5 MB); the worlds pick them up synchronously.
+const loading = createLoading(uiRoot);
+renderer.setClearColor(0x0d1014);
+renderer.clear();
+await preloadModels({ has: hasAsset, url: assetUrl }, (done, total) => loading.set(total ? done / total : 1));
+loading.done();
 
 const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 400);
 const save = createSave();
@@ -106,6 +116,7 @@ game.onTheft = () => {
 
 // Per-frame systems of the past.
 game.worlds.past.update = (dt) => {
+  scrollTextures(game.worlds.past.scrolling, dt);
   game.physics.update(dt, game.player.position, game.player.velocity);
   game.cast.update(dt);
 };
@@ -144,9 +155,7 @@ Object.assign(game.ui, {
       game.machine.resume();
     },
     onQuit() {
-      // ?ending=<id> opens the present with that ending's dressing (for checking endings quickly).
-const endingParam = new URLSearchParams(window.location.search).get('ending');
-if (!(endingParam && game.machine.jumpToEnding(endingParam))) game.machine.go('TITLE');
+      game.machine.go('TITLE');
     },
     onGallery() {
       game.ui.gallery.show();
@@ -154,16 +163,23 @@ if (!(endingParam && game.machine.jumpToEnding(endingParam))) game.machine.go('T
   }),
 });
 
+game.post = createPost(renderer, camera);
+game.post.setWorld('present');
+game.post.setSize(window.innerWidth, window.innerHeight);
+renderer.info.autoReset = false; // several passes per frame; the debug panel shows the frame total
 game.machine = createStateMachine(game);
 game.state = game.machine; // the debug panel reads game.state.name
 game.debug = createDebug(game);
 const lockHint = createLockHint(game);
-game.machine.go('TITLE');
+// ?ending=<id> opens the present with that ending's dressing (for checking endings quickly).
+const endingParam = new URLSearchParams(window.location.search).get('ending');
+if (!(endingParam && game.machine.jumpToEnding(endingParam))) game.machine.go('TITLE');
 
 function onResize() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   renderer.setSize(w, h, false);
+  game.post.setSize(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -177,7 +193,8 @@ function frame(timestamp) {
   const dt = Math.min(timer.getDelta(), 0.05);
   game.machine.update(dt);
   game.speech.update(dt);
-  renderer.render(game.scene, camera);
+  renderer.info.reset();
+  game.post.render(game.scene, camera, timestamp / 1000);
   lockHint.update();
   game.debug.update(dt);
   game.input.endFrame();

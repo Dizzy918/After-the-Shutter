@@ -18,6 +18,13 @@ _(written at the end of the night)_
   - Debug: `?debug` then **1–9, 0, -, =** jump to endings 1…12; `?ending=<id>` (e.g. `?ending=empire`) opens the present with that ending directly.
   - **Playtester, please check:** play a run doing nothing → "Nothing Changed… Almost"; stand on the chalk X when the photographer counts down → "Famous Face" with you in the photo; get arrested → WANTED poster; open the gallery from title and pause; read a plaque; that every ending (via `?ending=` or debug keys) looks like its caption says.
 
+- **Phase 6 — art pass: done** (with what's in `public/assets/` so far).
+  - All rigged models in: the traveller (dark coat, goggles, satchel), all 1926 NPCs recoloured per role (constables navy with helmets, Marlowe/Hartigan in suits, Mrs Doyle in a dress, Alfie at 0.75 scale), Biscuit the dog, Duchess the horse; the 16 strikers are one instanced posed docker in a flat cap. Present walkers are animated modern people. Statues are bronze posed models; ending crowds use the models too.
+  - Props: gas lamps, carts, sacks, barge, the lorry (dimmed for 1926), barrel and small crates (physics), benches, tree planters, café tables/chairs. All static models in a world merge into **one draw call**.
+  - Textures T1–T11 on the blockout with world-space UVs (cobbles, brick, timber, granite, crates, paving, clean brick, glass towers, river with slowly drifting water).
+  - Post-processing: faded, cold, grainy grade + vignette for 1926; clean grade for the present; a radial "tear" ripple during time travel. A loading bar (with the writer's loading tips) while models download (~1.5 MB).
+  - **Playtester, please check:** frame rate on an ordinary laptop (aim ≥ 30 fps; `?debug` shows FPS); anything floating, sunk into the ground or facing the wrong way; NPC animations (walk/idle/cheer/the sergeant's jig, the horse rearing, the dog); helmets flying when the horse bolts; the photo still shows the scene.
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.
@@ -26,6 +33,11 @@ _(written at the end of the night)_
 3. **The gallery keeps only the newest photo per ending** (localStorage size). Arrest endings have no photo (WANTED poster instead).
 4. **The first-run baseline intro** (`baselineIntro` lines) plays as caption beats only on the very first visit to the present.
 5. **Photo brightness lifted** (×1.35 exposure in the developing step) because the 1926 dusk renders dark.
+
+6. **Crates stay as textured boxes** (the crate texture looks right and matches the colliders exactly); the crate *model* is used for the small physics crates.
+7. **The working-port ending keeps its 48 code-built containers** instead of 48 textured `container.glb` copies (that would cost ~100 extra draw calls).
+8. **The 1926 lorry model is the box-body truck from the assets pack**, desaturated and darkened; GAME_DESIGN says flatbed with sacks, but there's no flatbed model. Swap back to the code lorry by deleting `lorry_1920s.glb` from the model list in `src/core/models.js` if you prefer.
+9. **Name labels over NPCs stay for now** (grey-box helpers); Phase 8 decides whether to keep them.
 
 ## Questions for the director
 
@@ -44,8 +56,13 @@ Key-name mismatches with WRITER_HANDOFF.md §5: none outstanding — I switched 
 
 ## Asset requests
 
-_(exact filenames and what they should be)_
+Nothing blocking. Code already looks for every image in ASSETS.md §3 and uses it as soon as it appears (until then: drawn placeholders): `title_art.jpg`, `logo.png`, `photo_frame.png`, `wanted_card.png`, `ending_card_bg.png`, `gallery_slot_locked.png`, the `sign_*.png` / `poster_*.png` / `banner_pemberton.png` / `billboard_no_weekend.png` / `mural_traveller.png` / `speech_words.png` dressing art, `icon_*.png`, `skyline_*.png`. Audio (§4) is next (Phase 7).
+
+Notes on existing assets:
+- `tree_planter.glb` material colours came out teal/pink in three.js; I recolour them in code (`leafsGreen`, `woodBark`, `wood`), no change needed.
+- `container.glb` is textured, so it can't be merged into one draw call like the rest; fine for now (not used).
 
 ## Problems / skipped
 
-_(none yet)_
+- **Phase 5 deploy had a small bug:** `?ending=<id>` didn't work (the line ended up in the pause menu's Quit handler). Fixed in the Phase 6 deploy.
+- **Fixed:** speech bubbles from 1926 could follow you into the present (world-change check compared after assigning).

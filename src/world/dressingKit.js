@@ -3,6 +3,15 @@
 // teammate's image when it exists (ASSETS.md §3), otherwise text drawn on a canvas.
 import * as THREE from 'three';
 import { HUMAN_HEIGHT, HUMAN_RADIUS } from '../npc/placeholders.js';
+import { posedGeometry, vertexColourMaterial } from '../core/models.js';
+
+/** Posed model geometry, cached (statues and standing people share them). */
+const poseCache = new Map();
+function posed(model, colours, clip, time) {
+  const key = `${model}|${clip}|${time}|${JSON.stringify(colours)}`;
+  if (!poseCache.has(key)) poseCache.set(key, posedGeometry(model, colours, clip, time));
+  return poseCache.get(key);
+}
 
 export const kitMats = {
   bronze: new THREE.MeshStandardMaterial({ color: 0x8c6a3f, metalness: 0.8, roughness: 0.35 }),
@@ -108,6 +117,15 @@ export function plinth(w, h, d) {
 export function statuePerson(o = {}) {
   const mat = o.mat ?? kitMats.bronze;
   const g = new THREE.Group();
+  const model = posed(o.cap ? 'human' : 'human_suit', {}, o.armUp ? 'cheer' : 'idle', o.armUp ? 0.45 : 0.3);
+  if (model) {
+    g.add(new THREE.Mesh(model, mat));
+    if (o.cap) g.add(box(mat, 0.28, 0.05, 0.3, 0, 1.73, 0.03));
+    if (o.goggles) g.add(box(kitMats.brass, 0.22, 0.06, 0.07, 0, 1.66, 0.1));
+    g.scale.setScalar(o.scale ?? 1.6);
+    g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+    return g;
+  }
   const body = new THREE.Mesh(personGeo, mat);
   const head = new THREE.Mesh(headGeo, mat);
   head.position.y = HUMAN_HEIGHT + 0.05;
@@ -128,6 +146,14 @@ export function statuePerson(o = {}) {
 export function statueHorse(scale = 2.2) {
   const g = new THREE.Group();
   const m = kitMats.bronze;
+  const model = posed('horse', {}, 'jump', 0.35);
+  if (model) {
+    const mesh = new THREE.Mesh(model, m);
+    mesh.castShadow = true;
+    g.add(mesh);
+    g.scale.setScalar(scale);
+    return g;
+  }
   const body = box(m, 0.8, 1.0, 2.2, 0, 1.6, 0);
   body.rotation.x = -0.55;
   const neck = box(m, 0.4, 1.1, 0.5, 0, 2.6, 0.95);
@@ -154,14 +180,25 @@ export function people(spots, colours, o = {}) {
   const g = new THREE.Group();
   spots.forEach(([x, z, yaw = 0], i) => {
     const p = new THREE.Group();
-    const body = new THREE.Mesh(personGeo, matFor(colours[i % colours.length]));
-    body.castShadow = true;
-    const head = new THREE.Mesh(headGeo, kitMats.skin);
-    head.position.y = HUMAN_HEIGHT - 0.12;
-    p.add(body, head);
-    if (o.goggles) p.add(box(kitMats.brass, 0.34, 0.08, 0.1, 0, HUMAN_HEIGHT - 0.05, 0.22));
-    if (o.cameras) p.add(box(kitMats.black, 0.16, 0.11, 0.08, 0.08, 1.45, 0.34));
-    if (o.hiVis) p.add(box(matFor(0xff8a1e), 0.64, 0.5, 0.64, 0, 1.1, 0));
+    const colour = colours[i % colours.length];
+    const model = posed(i % 2 ? 'human' : 'human_female_casual', { Shirt: colour, Pants: i % 3 ? 0x2b3a55 : 0x3a3a3a }, 'idle', (i % 4) * 0.7);
+    if (model) {
+      const m = new THREE.Mesh(model, vertexColourMaterial);
+      m.castShadow = true;
+      p.add(m);
+      if (o.goggles) p.add(box(kitMats.brass, 0.22, 0.06, 0.07, 0, 1.66, 0.1));
+      if (o.cameras) p.add(box(kitMats.black, 0.14, 0.1, 0.08, 0.06, 1.35, 0.24));
+      if (o.hiVis) p.add(box(matFor(0xff8a1e), 0.44, 0.45, 0.3, 0, 1.15, 0));
+    } else {
+      const body = new THREE.Mesh(personGeo, matFor(colour));
+      body.castShadow = true;
+      const head = new THREE.Mesh(headGeo, kitMats.skin);
+      head.position.y = HUMAN_HEIGHT - 0.12;
+      p.add(body, head);
+      if (o.goggles) p.add(box(kitMats.brass, 0.34, 0.08, 0.1, 0, HUMAN_HEIGHT - 0.05, 0.22));
+      if (o.cameras) p.add(box(kitMats.black, 0.16, 0.11, 0.08, 0.08, 1.45, 0.34));
+      if (o.hiVis) p.add(box(matFor(0xff8a1e), 0.64, 0.5, 0.64, 0, 1.1, 0));
+    }
     p.position.set(x, 0, z);
     p.rotation.y = yaw;
     p.scale.setScalar(o.scale ?? 1);

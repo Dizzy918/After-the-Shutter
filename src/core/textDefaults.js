@@ -89,6 +89,10 @@ export const TEXT_DEFAULTS = {
     crateBillboard: "THE CRATE OF '26",
     port: 'LIMEHOUSE DOCK',
   },
+  loading: {
+    label: 'Loading',
+    tips: ['Every run, 1926 starts again from scratch.'],
+  },
   ambient: {
     kearneyImprovised: ['Forget the paper! Look at each other!', 'We are the tide, and the tide comes back!'],
     kearney: [

@@ -632,3 +632,40 @@ body {
   margin-top: 4px;
   font: italic 14px/1.35 Georgia, serif;
 }
+
+/* Loading bar */
+.loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px;
+  background: #0d1014;
+}
+.loading-label {
+  font: 700 22px Georgia, serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.loading-bar {
+  width: min(360px, 80vw);
+  height: 6px;
+  background: #2a2620;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.loading-bar div {
+  width: 0;
+  height: 100%;
+  background: #c8963c;
+  transition: width 0.2s ease;
+}
+.loading-tip {
+  max-width: 480px;
+  text-align: center;
+  font: italic 16px Georgia, serif;
+  color: #b8ad98;
+}

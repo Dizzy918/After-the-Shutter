@@ -3,6 +3,18 @@
 // player like any other body.
 import * as THREE from 'three';
 import { t } from '../core/text.js';
+import { riggedModel } from '../core/models.js';
+
+/** Present-day outfits on the shared human rig (used when the model files exist). */
+const OUTFITS = [
+  { model: 'human_female_casual', colours: { Shirt: 0xe0533d, Pants: 0x2b3a55, Hair: 0x3a2418 } },
+  { model: 'human', colours: { Shirt: 0x3d8bd9, Pants: 0x222831, Hair: 0x1a1410 } },
+  { model: 'human_female_casual', colours: { Shirt: 0xf2c14e, Pants: 0x6a8caf, Hair: 0x8a5a2a } },
+  { model: 'human', colours: { Shirt: 0xf08a5d, Pants: 0xd8cfc0, Hair: 0x4a3020 } },
+  { model: 'human', colours: { Shirt: 0xe8e8e8, Pants: 0x1e2a44, Hair: 0x2a2018 } },
+  { model: 'human_female_casual', colours: { Shirt: 0x9b6bd1, Pants: 0x2a2a2a, Hair: 0xb08040 } },
+  { model: 'human_female_casual', colours: { Shirt: 0x2a9d8f, Pants: 0xe8e0d0, Hair: 0x1a1410 } },
+];
 
 /** Loops on the present plaza, chosen to clear planters, tables and the kiosk. */
 export const PRESENT_ROUTES = [
@@ -25,14 +37,29 @@ export function createAmbientWalkers(scene, colliders, routes, speech = null) {
   let chatter = 5;
   const geo = new THREE.CapsuleGeometry(0.28, 1.1, 4, 10);
   geo.translate(0, 0.83, 0);
-  const walkers = routes.map((r) => {
-    const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: r.colour, roughness: 0.7 }));
-    mesh.castShadow = true;
-    if (r.height) mesh.scale.y = r.height / 1.66;
+  const walkers = routes.map((r, i) => {
+    const outfit = OUTFITS[i % OUTFITS.length];
+    const rig = riggedModel(outfit.model, outfit.colours);
+    /** @type {THREE.Object3D} */
+    let mesh;
+    if (rig) {
+      mesh = new THREE.Group();
+      mesh.add(rig.object);
+      const clip = rig.clips.find((c) => c.name === (r.speed > 2.5 ? 'run' : 'walk'));
+      if (clip) {
+        const a = rig.mixer.clipAction(clip).play();
+        a.time = Math.random() * clip.duration;
+        a.timeScale = r.speed > 2.5 ? r.speed / 4.2 : r.speed / 1.3;
+      }
+    } else {
+      mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: r.colour, roughness: 0.7 }));
+      mesh.castShadow = true;
+      if (r.height) mesh.scale.y = r.height / 1.66;
+    }
     scene.add(mesh);
     const pts = r.route.map(([x, z]) => new THREE.Vector2(x, z));
     const collider = colliders.addCircle({ x: pts[0].x, z: pts[0].y, r: 0.3, maxY: 2, tag: 'ambient' });
-    const w = { mesh, pts, speed: r.speed, seg: 0, t: r.start ?? 0, collider };
+    const w = { mesh, pts, speed: r.speed, seg: 0, t: r.start ?? 0, collider, mixer: rig?.mixer ?? null };
     place(w, 0);
     return w;
   });
@@ -62,7 +89,10 @@ export function createAmbientWalkers(scene, colliders, routes, speech = null) {
 
   return {
     update(dt) {
-      for (const w of walkers) place(w, w.speed * dt);
+      for (const w of walkers) {
+        place(w, w.speed * dt);
+        w.mixer?.update(dt);
+      }
       chatter -= dt;
       if (chatter <= 0 && speech) {
         chatter = 8 + Math.random() * 7;

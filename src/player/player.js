@@ -3,6 +3,7 @@
 // (Item slot and coin arrive in Phase 3.)
 import * as THREE from 'three';
 import { PLAYER } from '../world/layout.js';
+import { riggedModel } from '../core/models.js';
 
 const ACCEL = 14; // how fast velocity reaches the target (1/s)
 const TURN = 12; // how fast the body turns to face movement (1/s)
@@ -77,6 +78,28 @@ export function createPlayer(game) {
       facing += wrapAngle(target - facing) * (1 - Math.exp(-TURN * dt));
       object.rotation.y = facing;
     }
+    animateBody(dt);
+  }
+
+  /** Rigged model: idle / walk / run by speed (no-op for the placeholder). */
+  const rig = object.userData.rig;
+  let clipNow = null;
+  function animateBody(dt) {
+    if (!rig) return;
+    const v = Math.hypot(velocity.x, velocity.z);
+    const name = v < 0.4 ? 'idle' : v < PLAYER.walkSpeed + 0.8 ? 'walk' : 'run';
+    if (name !== clipNow) {
+      const clip = rig.clips.find((c) => c.name === name);
+      if (clip) {
+        const next = rig.mixer.clipAction(clip);
+        next.reset().play();
+        if (clipNow) next.crossFadeFrom(rig.mixer.clipAction(rig.clips.find((c) => c.name === clipNow)), 0.2, false);
+        clipNow = name;
+      }
+    }
+    // Match the stride to the speed.
+    if (clipNow === 'walk') rig.mixer.clipAction(rig.clips.find((c) => c.name === 'walk')).timeScale = Math.max(0.6, v / 3.2);
+    rig.mixer.update(dt);
   }
 
   return {
@@ -144,6 +167,25 @@ function buildBody() {
   const satchel = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 0.36), new THREE.MeshStandardMaterial({ color: 0x5a3a20 }));
   satchel.position.set(r + 0.02, 0.85, 0);
   for (const m of [coat, face, goggles, satchel]) m.castShadow = true;
-  g.add(coat, face, goggles, satchel);
+  const rig = riggedModel('human', { Shirt: 0x23262d, Pants: 0x1c1d22, Hair: 0x4a3020 });
+  if (!rig) {
+    g.add(coat, face, goggles, satchel);
+    return g;
+  }
+  // Real model: dark coat (its shirt + a flared skirt), goggles on the forehead, satchel at the hip.
+  const skirt = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.2, 0.29, 0.62, 12, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0x23262d, roughness: 0.75, side: THREE.DoubleSide }),
+  );
+  skirt.position.y = 0.72;
+  goggles.scale.set(0.62, 0.8, 0.8);
+  goggles.position.set(0, 1.66, 0.09);
+  satchel.position.set(0.24, 0.9, 0);
+  for (const m of [skirt, goggles, satchel]) m.castShadow = true;
+  rig.object.traverse((o) => {
+    if (o.isMesh) o.castShadow = true;
+  });
+  g.add(rig.object, skirt, goggles, satchel);
+  g.userData.rig = rig;
   return g;
 }

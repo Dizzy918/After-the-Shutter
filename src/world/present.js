@@ -4,7 +4,8 @@
 import * as THREE from 'three';
 import { StaticBuilder } from './builder.js';
 import { Colliders } from './colliders.js';
-import { createPresentMaterials } from './materials.js';
+import { createPresentMaterials, applyTextures, scrollTextures } from './materials.js';
+import { fittedGeometry } from '../core/models.js';
 import { buildCraneStatic } from './crane.js';
 import { windowGrid, hash } from './facade.js';
 import { buildBooth } from './booth.js';
@@ -36,6 +37,7 @@ export function createPresentWorld(game) {
   scene.name = 'present';
   const colliders = new Colliders();
   const mats = createPresentMaterials();
+  const scrolling = applyTextures(mats, game.assets ?? null);
   const b = new StaticBuilder(mats);
 
   buildGroundAndRiver(b, colliders);
@@ -133,6 +135,7 @@ export function createPresentWorld(game) {
       }
     },
     update(dt) {
+      scrollTextures(scrolling, dt);
       booth.update(dt);
       walkers.update(dt);
       for (const g of active) g.userData.update?.(dt);
@@ -247,6 +250,10 @@ function buildStreetFurniture(b, colliders) {
     colliders.addCircle({ x, z, r: 0.15, maxY: 4.4, tag: 'lamp' });
   }
   for (const [x, z] of PLANTERS) {
+    if (b.model(fittedGeometry('tree_planter', 1.6, 4.6, 1.6, { leafsGreen: 0x5d9e48, woodBark: 0x6b4a30, wood: 0xbdb5a4 }), x, 0, z, x * 0.7)) {
+      colliders.addBox({ minX: x - 0.8, maxX: x + 0.8, minZ: z - 0.8, maxZ: z + 0.8, maxY: 0.6, tag: 'planter' });
+      continue;
+    }
     b.boxAt('planter', x, 0.3, z, 1.6, 0.6, 1.6);
     b.cylinder('trunk', x, 1.4, z, 0.1, 0.14, 1.8, 6);
     b.add('leaf', new THREE.IcosahedronGeometry(1.1, 0), x, 2.8, z);
@@ -254,6 +261,10 @@ function buildStreetFurniture(b, colliders) {
     colliders.addBox({ minX: x - 0.8, maxX: x + 0.8, minZ: z - 0.8, maxZ: z + 0.8, maxY: 0.6, tag: 'planter' });
   }
   for (const [x, z, rot] of BENCHES) {
+    if (b.model(fittedGeometry('bench', 1.8, 0.9, 0.6), x, 0, z, rot)) {
+      colliders.addBox({ minX: x - 0.9, maxX: x + 0.9, minZ: z - 0.3, maxZ: z + 0.3, maxY: 0.9, tag: 'bench' });
+      continue;
+    }
     b.withTransform(x, 0, z, rot, () => {
       b.boxAt('timber', 0, 0.45, 0, 1.8, 0.08, 0.5);
       b.boxAt('timber', 0, 0.8, -0.22, 1.8, 0.4, 0.06);
@@ -262,6 +273,13 @@ function buildStreetFurniture(b, colliders) {
     colliders.addBox({ minX: x - 0.9, maxX: x + 0.9, minZ: z - 0.3, maxZ: z + 0.3, maxY: 0.9, tag: 'bench' });
   }
   for (const [x, z] of CAFE_TABLES) {
+    if (b.model(fittedGeometry('cafe_table', 0.9, 0.75, 0.9, { Wood: 0xf2f0ea }), x, 0, z)) {
+      for (const s of [-1, 1]) b.model(fittedGeometry('cafe_chair', 0.45, 0.9, 0.45, { Wood: 0x2a6a5a }), x + s * 0.75, 0, z, -s * Math.PI / 2);
+      b.cylinder('steel', x, 1.6, z, 0.03, 0.03, 1.9, 6);
+      b.add('umbrella', new THREE.ConeGeometry(1.3, 0.5, 8), x, 2.55, z);
+      colliders.addCircle({ x, z, r: 0.9, maxY: 1, tag: 'cafe_table' });
+      continue;
+    }
     b.cylinder('white', x, 0.72, z, 0.45, 0.45, 0.04, 14);
     b.cylinder('steel', x, 1.3, z, 0.03, 0.03, 2.6, 6);
     b.add('umbrella', new THREE.ConeGeometry(1.3, 0.5, 8), x, 2.55, z);

@@ -6,6 +6,10 @@ import * as THREE from 'three';
 import { StaticBuilder } from './builder.js';
 import * as L from './layout.js';
 import { buildCraneStatic } from './crane.js';
+import { fittedGeometry, modelGeometry, vertexColourMaterial } from '../core/models.js';
+
+/** Dim, sooty 1926 versions of the props' colours. */
+const OLD = { __tint: 0x8a8078 };
 
 /**
  * @param {StaticBuilder} b
@@ -47,6 +51,11 @@ function buildBollards(b, colliders) {
 function buildLamps(b, colliders) {
   const H = L.LAMP_HEIGHT;
   for (const [x, z] of L.GAS_LAMPS) {
+    if (b.model(modelGeometry('gas_lamp', { __tint: 0x707070 }), x, 0, z)) {
+      b.boxAt('windowLit', x, H, z, 0.16, 0.26, 0.16); // the flame glow inside the lantern
+      colliders.addCircle({ x, z, r: 0.18, maxY: H, tag: 'lamp' });
+      continue;
+    }
     b.cylinder('iron', x, 0.15, z, 0.16, 0.2, 0.3, 8);
     b.cylinder('iron', x, H / 2, z, 0.06, 0.08, H - 0.2, 6);
     b.boxAt('windowLit', x, H, z, 0.28, 0.42, 0.28);
@@ -58,6 +67,13 @@ function buildLamps(b, colliders) {
 function buildBarge(b) {
   const B = L.BARGE;
   const y = L.QUAY.waterY;
+  const hull = fittedGeometry('barge', B.maxZ - B.minZ, 2.4, B.maxX - B.minX, OLD);
+  if (b.model(hull, (B.minX + B.maxX) / 2, y - 1.0, (B.minZ + B.maxZ) / 2, Math.PI / 2)) {
+    b.cylinder('timber', B.minX + 4, y + 4.5, (B.minZ + B.maxZ) / 2, 0.12, 0.15, 7, 6); // mast
+    b.model(fittedGeometry('sacks', 1.4, 0.55, 1.2, OLD), B.minX + 7, y + 0.6, (B.minZ + B.maxZ) / 2, 0.3);
+    b.beam('timberLight', [3, y + 1.08, B.maxZ - 0.3], [3, 0.1, L.QUAY.z + 0.2], 0.7, 0.06);
+    return;
+  }
   b.box('timber', B.minX, B.maxX, y - 0.7, y + 1.0, B.minZ, B.maxZ);
   b.box('timberLight', B.minX + 0.2, B.maxX - 0.2, y + 1.0, y + 1.05, B.minZ + 0.2, B.maxZ - 0.2);
   b.box('timber', B.maxX - 2.5, B.maxX - 0.6, y + 1.05, y + 2.4, B.minZ + 0.8, B.maxZ - 0.8); // cabin
@@ -73,6 +89,15 @@ function buildBarge(b) {
 
 /** Wooden cart in local coordinates (long axis = local X, shafts towards +X). */
 function cart(b, x, z, rotY, { deckY = 0.9, len = 2.6, width = 1.5, shafts = true } = {}) {
+  // The model is long along its Z; turn it so its length lies along local X.
+  const geo = fittedGeometry('cart', width, deckY + 0.05, len, OLD);
+  if (geo) {
+    b.withTransform(x, 0, z, rotY, () => {
+      b.model(geo, 0, 0, 0, Math.PI / 2);
+      if (shafts) for (const s of [-1, 1]) b.beam('timber', [len / 2 - 0.1, deckY - 0.3, s * 0.45], [len / 2 + 1.8, deckY - 0.4, s * 0.4], 0.08);
+    });
+    return;
+  }
   b.withTransform(x, 0, z, rotY, () => {
     b.boxAt('timberLight', 0, deckY - 0.05, 0, len, 0.1, width);
     b.boxAt('timber', 0, deckY + 0.2, width / 2 - 0.04, len, 0.3, 0.08);
@@ -115,10 +140,12 @@ function buildCargo(b, colliders) {
   }
   // Flour sacks where the dog sleeps.
   const D = L.DOG_SACKS;
-  for (let i = 0; i < 4; i++) {
+  const sackPile = fittedGeometry('sacks', D.w, D.h, D.d, OLD);
+  if (sackPile) b.model(sackPile, D.x, 0, D.z);
+  else for (let i = 0; i < 4; i++) {
     b.boxAt('sacks', D.x - 0.45 + (i % 2) * 0.9, 0.15, D.z - 0.3 + Math.floor(i / 2) * 0.6, 0.85, 0.3, 0.55, i * 0.2);
   }
-  b.boxAt('sacks', D.x, 0.45, D.z, 1.1, 0.3, 0.7, 0.1);
+  if (!sackPile) b.boxAt('sacks', D.x, 0.45, D.z, 1.1, 0.3, 0.7, 0.1);
   colliders.addBox({ minX: D.x - D.w / 2, maxX: D.x + D.w / 2, minZ: D.z - D.d / 2, maxZ: D.z + D.d / 2, maxY: D.h, tag: 'dog_sacks' });
   // Gin crates in the warehouse bay (seen when the doors open).
   const W = L.WAREHOUSE;
@@ -154,6 +181,17 @@ function buildLorry(mats, colliders) {
   const b = new StaticBuilder(mats);
   const hl = Lr.length / 2;
   const hw = Lr.width / 2;
+  const model = fittedGeometry('lorry_1920s', Lr.width, 2.9, Lr.length, { __desat: 0.7, __tint: 0x6a7068 });
+  if (model) {
+    const g = new THREE.Group();
+    g.name = 'lorry';
+    const mesh = new THREE.Mesh(model, vertexColourMaterial);
+    mesh.castShadow = mesh.receiveShadow = true;
+    g.add(mesh);
+    g.position.set(Lr.x, 0, Lr.z);
+    colliders.addBox({ minX: Lr.x - hw, maxX: Lr.x + hw, minZ: Lr.z - hl, maxZ: Lr.z + hl, maxY: 2.5, blocksCamera: true, tag: 'lorry' });
+    return g;
+  }
   b.box('iron', -hw + 0.15, hw - 0.15, 0.45, 0.75, -hl, hl); // chassis
   b.box('timberLight', -hw, hw, 0.75, 0.9, -hl, 1.2); // flatbed
   b.box('timber', -hw, -hw + 0.08, 0.9, 1.3, -hl, 1.2);
@@ -232,7 +270,10 @@ function buildTripod(mats) {
 
 function buildPhysicsProps(mats, colliders) {
   const [bx, bz] = L.BARREL;
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.9, 12), mats.timber);
+  const barrelGeo = fittedGeometry('barrel', 0.68, 0.9, 0.68, OLD)?.translate(0, -0.45, 0);
+  const barrel = barrelGeo
+    ? new THREE.Mesh(barrelGeo, vertexColourMaterial)
+    : new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.9, 12), mats.timber);
   barrel.position.set(bx, 0.45, bz);
   barrel.castShadow = barrel.receiveShadow = true;
   barrel.name = 'barrel';
@@ -241,9 +282,10 @@ function buildPhysicsProps(mats, colliders) {
   const [cx, cz] = L.SMALL_CRATE_STACK;
   const s = 0.6;
   const spots = [[-s, 0, 0], [0, 0, 0], [s, 0, 0], [-s / 2, 1, 0], [s / 2, 1, 0]];
-  const geo = new THREE.BoxGeometry(s * 0.96, s * 0.96, s * 0.96);
+  const model = fittedGeometry('crate_small', s * 0.96, s * 0.96, s * 0.96, { __tint: 0xd0c0a8 })?.translate(0, -s * 0.48, 0);
+  const geo = model ?? new THREE.BoxGeometry(s * 0.96, s * 0.96, s * 0.96);
   const smallCrates = spots.map(([dx, row, dz], i) => {
-    const m = new THREE.Mesh(geo, mats.crate);
+    const m = new THREE.Mesh(geo, model ? vertexColourMaterial : mats.crate);
     m.position.set(cx + dx, s / 2 + row * s, cz + dz);
     m.rotation.y = (i % 3) * 0.12;
     m.castShadow = m.receiveShadow = true;
