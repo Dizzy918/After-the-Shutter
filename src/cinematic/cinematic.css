@@ -1,0 +1,126 @@
+/* Intro / outro cinematic overlay (src/cinematic). */
+
+/* While a cinematic plays, hide the rest of the interface. */
+body.cine-active #ui > *:not(.cine) {
+  visibility: hidden;
+}
+
+.cine {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  transition: opacity 0.8s;
+}
+.cine.out {
+  pointer-events: none !important;
+}
+.cine.out > :not(.cine-flash) {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+
+.cine-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.75) 100%);
+}
+
+.cine-lines {
+  position: absolute;
+  left: 50%;
+  bottom: 12%;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  text-align: center;
+  pointer-events: none;
+}
+.cine-line {
+  opacity: 0;
+  transition: opacity 0.5s;
+  white-space: pre;
+}
+.cine-line.in {
+  opacity: 1;
+}
+.cine-line.small {
+  font: 500 13px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #cfe2ff;
+}
+.cine-line.big {
+  margin-top: 22px;
+  font: 700 clamp(28px, 6vw, 64px) / 1.05 Georgia, 'Times New Roman', serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f4e6c8;
+  text-shadow: 0 0 24px rgba(255, 201, 135, 0.35);
+}
+
+.cine-credits {
+  position: absolute;
+  right: max(16px, 7vw);
+  top: 50%;
+  transform: translateY(-50%);
+  width: min(420px, calc(100% - 32px));
+  text-align: right;
+  pointer-events: none;
+  transition: opacity 1s;
+}
+.cine-credits.fade {
+  opacity: 0;
+}
+.cine-credit {
+  font: 15px/1.7 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #dfe7f5;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.5s, transform 0.5s;
+}
+.cine-credit.in {
+  opacity: 1;
+  transform: none;
+}
+.cine-credit.head {
+  margin-top: 14px;
+  font-size: 11px;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: #ffc987;
+}
+.cine-credit.head:first-child {
+  margin-top: 0;
+  font: 700 26px Georgia, serif;
+  letter-spacing: 0.08em;
+  color: #f4e6c8;
+}
+
+.cine-skip {
+  position: absolute;
+  right: 18px;
+  bottom: 14px;
+  font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(223, 231, 245, 0.45);
+  pointer-events: none;
+}
+
+.cine-flash {
+  position: absolute;
+  inset: 0;
+  background: #fffdf6;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .cine-credits {
+    top: auto;
+    bottom: 8%;
+    transform: none;
+    text-align: center;
+    right: 16px;
+  }
+}

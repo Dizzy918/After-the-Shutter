@@ -37,6 +37,7 @@ import { createLoading } from './ui/loading.js';
 import { registerFonts } from './ui/fonts.js';
 import { createSettings } from './ui/settings.js';
 import { createCredits } from './ui/credits.js';
+import { createCinematic } from './cinematic/cinematic.js';
 // Licence log for the Credits screen (docs/ASSETS.md §6, owned by the assets teammate).
 import assetsDoc from '../docs/ASSETS.md?raw';
 import { preloadModels } from './core/models.js';
@@ -172,7 +173,8 @@ Object.assign(game.ui, {
       game.ui.settings.show();
     },
     onCredits() {
-      game.ui.credits.show();
+      // The particle outro first, then the credits screen with the licences.
+      game.cinematic.playOutro(() => game.ui.credits.show());
     },
   }),
   pause: createPause(uiRoot, {
@@ -206,6 +208,7 @@ uiRoot.addEventListener('pointerover', (e) => {
   if (/** @type {HTMLElement} */ (e.target).closest?.('.btn')) game.audio.sfx('ui_hover', { volume: 0.35, minGap: 0.06 });
 });
 
+game.cinematic = createCinematic(uiRoot, { sfx: (name) => game.audio.sfx(name) });
 game.post = createPost(renderer, camera);
 game.post.setWorld('present');
 game.post.setSize(window.innerWidth, window.innerHeight);
@@ -215,8 +218,13 @@ game.state = game.machine; // the debug panel reads game.state.name
 game.debug = createDebug(game);
 const lockHint = createLockHint(game);
 // ?ending=<id> opens the present with that ending's dressing (for checking endings quickly).
-const endingParam = new URLSearchParams(window.location.search).get('ending');
-if (!(endingParam && game.machine.jumpToEnding(endingParam))) game.machine.go('TITLE');
+const params = new URLSearchParams(window.location.search);
+const endingParam = params.get('ending');
+if (!(endingParam && game.machine.jumpToEnding(endingParam))) {
+  game.machine.go('TITLE');
+  // The particle intro on every load (click or any key skips it); ?nointro turns it off.
+  if (!params.has('nointro')) game.cinematic.playIntro();
+}
 
 function onResize() {
   const w = window.innerWidth;
@@ -237,10 +245,18 @@ function frame(timestamp) {
   timer.update(timestamp);
   const raw = timer.getDelta();
   const dt = Math.min(raw, 0.05);
-  quality.update(raw);
+  renderer.info.reset();
+  if (game.cinematic.active) {
+    // Intro/outro: render the particle stage instead of the game.
+    game.cinematic.update(dt);
+    game.cinematic.render(renderer);
+    game.debug.update(dt);
+    game.input.endFrame();
+    return;
+  }
+  quality.update(raw); // measured on the game only, not the light cinematic
   game.machine.update(dt);
   game.speech.update(dt);
-  renderer.info.reset();
   game.post.render(game.scene, camera, timestamp / 1000);
   lockHint.update();
   game.debug.update(dt);

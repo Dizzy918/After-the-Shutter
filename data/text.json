@@ -211,5 +211,9 @@
     "policeTea": "POLICE TEA — FREE — The Hobbs Jig, Daily at 3pm",
     "stranger": "WHO IS THE STRANGER?",
     "crateBillboard": "THE CRATE OF '26"
+  },
+  "cinematic": {
+    "_comment": "Intro and outro (src/cinematic). The intro also shows travel.out and title.name; the outro shows the credits.* lines.",
+    "skip": "Click or press any key to skip"
   }
 }

@@ -123,4 +123,7 @@ export const TEXT_DEFAULTS = {
     police: ['Move along, now.', 'Steady, lads.'],
     present: ['Lovely day for it.', 'Shall we get a coffee?'],
   },
+  cinematic: {
+    skip: 'Click or press any key to skip',
+  },
 };
