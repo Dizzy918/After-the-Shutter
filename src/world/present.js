@@ -7,6 +7,7 @@ import { Colliders } from './colliders.js';
 import { createPresentMaterials, applyTextures, scrollTextures } from './materials.js';
 import { fittedGeometry } from '../core/models.js';
 import { skylineStrip } from './skyline.js';
+import { addPresentSigns } from './signs.js';
 import { buildCraneStatic } from './crane.js';
 import { windowGrid, hash } from './facade.js';
 import { buildBooth } from './booth.js';
@@ -50,6 +51,7 @@ export function createPresentWorld(game) {
   scene.add(b.build('present-static', { noShadow: ['water', 'railGlass'] }));
   const strip = skylineStrip(game.assets ?? null, 'assets/images/skyline_present.png', { z: -135, width: 300, aspect: 1024 / 377, y: -4, fog: true });
   if (strip) scene.add(strip);
+  addPresentSigns(scene, game.assets ?? null);
 
   // Groups that endings can hide or swap (names match data/endings.json → dressing).
   const groups = {

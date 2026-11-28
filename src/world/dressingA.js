@@ -49,7 +49,7 @@ export const DRESSING_A = {
     const [x, z, w, h] = [-16, -62, 20, 138];
     g.add(box(kitMats.black, w, h, w, x, h / 2, z));
     for (let y = 8; y < h; y += 8) g.add(box(kitMats.slate, w + 0.3, 0.5, w + 0.3, x, y, z));
-    const sign = signPlane(signTexture(ctx.assets, 'assets/images/sign_hartigan.png', t('signs.hartigan'), { bg: '#0b0b0d', fg: '#d4af37' }), w * 0.9, w * 0.9 * 0.25, 0.6);
+    const sign = signPlane(signTexture(ctx.assets, 'assets/images/sign_hartigan.png', t('signs.hartigan'), { bg: '#0b0b0d', fg: '#d4af37', cover: 4 }), w * 0.9, w * 0.9 * 0.25, 0.6);
     sign.position.set(x, h - 12, z + w / 2 + 0.2);
     g.add(sign);
     g.traverse((o) => { o.castShadow = false; });
@@ -151,7 +151,7 @@ export const DRESSING_A = {
   gin_distillery(ctx) {
     const g = group('gin_distillery');
     const x0 = L.WAREHOUSE.maxX;
-    const sign = signPlane(signTexture(ctx.assets, 'assets/images/sign_dockers_gin.png', t('signs.dockersGin').split(' — '), { bg: '#2a1a10', fg: '#e09a5a' }), 7, 1.6, 0.5);
+    const sign = signPlane(signTexture(ctx.assets, 'assets/images/sign_dockers_gin.png', t('signs.dockersGin').split(' — '), { bg: '#2a1a10', fg: '#e09a5a', crop: [0.22, 0.33, 0.78, 0.72], cover: 7 / 2.1 }), 7, 2.1, 0.5);
     sign.position.set(x0 + 0.2, 4.8, 1);
     sign.rotation.y = Math.PI / 2;
     g.add(sign);
@@ -201,7 +201,7 @@ export const DRESSING_A = {
     const label = `${t('signs.horseWharf')}  ${t('signs.horseWharfPostcode')}`.trim();
     const tex = signTexture(ctx.assets, 'assets/images/sign_horse_wharf.png', label, { bg: '#f6f4ee', fg: '#111111', border: '#111111' });
     for (const [x, y, z, yaw] of [[5.5, 3.2, 17.94, Math.PI], [10.94, 3, 16.5, -Math.PI / 2], [-10.94, 3, -6, Math.PI / 2], [-13.94, 3, 12, Math.PI / 2]]) {
-      const s = signPlane(tex, 2.6, 0.62, 0.3);
+      const s = signPlane(tex, 2.2, 0.94, 0.3);
       s.position.set(x, y, z);
       s.rotation.y = yaw;
       g.add(s);
@@ -226,10 +226,10 @@ export const DRESSING_A = {
   /** 6: centenary banners on every lamp post. */
   pemberton_banners(ctx) {
     const g = group('pemberton_banners');
-    const tex = signTexture(ctx.assets, 'assets/images/banner_pemberton.png', t('signs.pembertonBanner').split(' — '), { w: 512, h: 1024, bg: '#a8282a', fg: '#f4e6c8', border: '#f4e6c8' });
+    const tex = signTexture(ctx.assets, 'assets/images/banner_pemberton.png', t('signs.pembertonBanner').split(' — '), { w: 1024, h: 512, bg: '#a8282a', fg: '#f4e6c8', border: '#f4e6c8', crop: [0.02, 0.17, 0.98, 0.51], cover: 1.6 / 0.85 });
     for (const [x, z] of L.GAS_LAMPS) {
-      const b = signPlane(tex, 0.75, 1.5, 0.3);
-      b.position.set(x + 0.45, 3.1, z);
+      const b = signPlane(tex, 1.6, 0.85, 0.3);
+      b.position.set(x + 0.9, 3.3, z);
       b.rotation.y = yawTo(x, z, 0, 4);
       g.add(b);
     }
@@ -239,8 +239,9 @@ export const DRESSING_A = {
   /** 6: the gastropub is renamed The Pemberton Arms. */
   pemberton_pub_sign(ctx) {
     const g = group('pemberton_pub_sign');
-    const s = signPlane(signTexture(ctx.assets, null, t('signs.pembertonArms'), { bg: '#1f2d4a', fg: '#d4af37' }), 4.2, 0.75, 0.4);
-    s.position.set(L.PUB.minX - 0.13, 3.3, L.PUB.door[1]);
+    const s = signPlane(signTexture(ctx.assets, null, t('signs.pembertonArms'), { bg: '#1f2d4a', fg: '#d4af37' }), 6.3, 0.8, 0.4);
+    // In front of (and wider than) the baseline "THE ANCHOR" fascia sign, which it replaces.
+    s.position.set(L.PUB.minX - 0.16, 3.3, L.PUB.door[1]);
     s.rotation.y = -Math.PI / 2;
     g.add(s);
     return g;

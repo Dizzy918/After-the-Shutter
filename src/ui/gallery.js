@@ -61,6 +61,9 @@ export function createGallery(ui, { endings, save }) {
         img.src = photos[e.id];
         img.alt = '';
         pic.appendChild(img);
+      } else if (isFound && e.id === 'arrested' && hasAsset('assets/images/wanted_card.png')) {
+        pic.style.backgroundImage = `url("${assetUrl('assets/images/wanted_card.png')}")`;
+        pic.classList.add('wanted-art');
       } else if (isFound && e.id === 'arrested') {
         pic.classList.add('wanted-mini');
         pic.textContent = t('arrest.title');

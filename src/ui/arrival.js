@@ -51,8 +51,27 @@ export function createArrival(ui) {
     clip.replaceChildren();
     clip.classList.toggle('wanted', !!arrested);
     const frame = arrested ? 'assets/images/wanted_card.png' : 'assets/images/photo_frame.png';
-    clip.classList.toggle('framed', hasAsset(frame));
-    clip.style.backgroundImage = hasAsset(frame) ? `url("${assetUrl(frame)}")` : '';
+    const framed = hasAsset(frame);
+    clip.classList.toggle('framed', framed);
+    clip.style.backgroundImage = '';
+    if (framed) {
+      // The art has a window (MANIFEST.md): the photo / mugshot goes under it.
+      const art = el('div', 'clip-art');
+      const inner = arrested ? el('div', 'clip-window wanted-figure') : document.createElement('img');
+      if (!arrested) {
+        inner.className = 'clip-window';
+        if (photo) /** @type {HTMLImageElement} */ (inner).src = photo;
+        /** @type {HTMLImageElement} */ (inner).alt = '';
+      }
+      const top = document.createElement('img');
+      top.className = 'clip-frame';
+      top.src = assetUrl(frame);
+      top.alt = '';
+      art.append(inner, top);
+      clip.append(art);
+      if (arrested) clip.append(el('div', 'wanted-sub', t('arrest.subtitle')));
+      return;
+    }
     if (arrested) {
       clip.append(el('div', 'wanted-title', t('arrest.title')), el('div', 'wanted-figure'), el('div', 'wanted-sub', t('arrest.subtitle')));
     } else {

@@ -426,9 +426,64 @@ body {
   transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.15), opacity 0.4s ease;
 }
 .clipping.framed {
-  background-color: transparent;
+  width: min(360px, 42vw);
+  padding: 0;
+  background: transparent;
   box-shadow: none;
-  padding: 9% 9% 12%;
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.6));
+}
+.clipping.framed.wanted {
+  width: min(250px, 32vw);
+  background: transparent;
+}
+.clip-art {
+  position: relative;
+  aspect-ratio: 1024 / 755;
+}
+.wanted .clip-art {
+  aspect-ratio: 763 / 1024;
+}
+.clip-art .clip-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  background: none;
+  z-index: 2;
+}
+/* Photo window in photo_frame.png: x 18.1–81.8 %, y 18.0–78.8 % */
+.clip-art .clip-window {
+  position: absolute;
+  left: 18.1%;
+  top: 18%;
+  width: 63.7%;
+  height: 60.8%;
+  object-fit: cover;
+  background: #6b5a42;
+}
+/* Mugshot box in wanted_card.png: x 11.8–88.1 %, y 44.1–83.8 %; drawn above the card */
+.wanted .clip-art .clip-window {
+  left: 13%;
+  top: 45.5%;
+  width: 74%;
+  height: 37%;
+  margin: 0;
+  border: none;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 30%, #2a2116 0 15%, transparent 16%),
+    radial-gradient(ellipse at 50% 100%, #2a2116 0 40%, transparent 41%);
+}
+.clipping.framed .wanted-sub {
+  margin-top: 6px;
+  color: #f2ead8;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+}
+.gallery-pic.wanted-art {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-color: #2a2620;
 }
 .clipping.in {
   transform: translateY(0) rotate(-3deg);

@@ -6,6 +6,7 @@ import { Colliders } from './colliders.js';
 import { buildPast } from './past.js';
 import { applyTextures } from './materials.js';
 import { skylineStrip } from './skyline.js';
+import { addPastSigns } from './signs.js';
 import { createPastLighting } from './lighting.js';
 import { buildCharacterPlaceholders } from '../npc/placeholders.js';
 
@@ -19,6 +20,7 @@ export function createPastWorld(game) {
   // Hazy painted skyline across the river (fog can't reach it, so it is tinted towards the fog).
   const strip = skylineStrip(game.assets, 'assets/images/skyline_1926.png', { z: -92, width: 180, aspect: 1024 / 409, y: -3, tint: 0x6a7480, opacity: 0.7 });
   if (strip) past.root.add(strip);
+  addPastSigns(past.root, game.assets);
   scene.add(past.root);
   const lighting = createPastLighting(scene);
   const npcs = buildCharacterPlaceholders({ data: game.data, colliders });

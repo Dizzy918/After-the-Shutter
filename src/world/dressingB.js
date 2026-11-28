@@ -99,9 +99,9 @@ export const DRESSING_B = {
   /** 8: every sign reads OPEN 24/7; tired office workers. */
   open_247_signs(ctx) {
     const g = group('open_247_signs');
-    const tex = signTexture(ctx.assets, 'assets/images/sign_open_247.png', t('signs.open247'), { bg: '#c0281e', fg: '#ffffff' });
+    const tex = signTexture(ctx.assets, 'assets/images/sign_open_247.png', t('signs.open247'), { bg: '#c0281e', fg: '#ffffff', crop: [0.14, 0.18, 0.86, 0.6], cover: 4 });
     for (const [x, y, z, yaw] of [[7.5, 3.4, 17.9, Math.PI], [-8, 3.4, 19.9, Math.PI], [-17, 3.2, 14.06, 0], [10.9, 3.3, 8.5, -Math.PI / 2], [6.5, 2.75, 14.85, Math.PI], [-10.9, 3.6, -6.5, Math.PI / 2]]) {
-      const s = signPlane(tex, 2.6, 0.8, 0.5);
+      const s = signPlane(tex, 3.2, 0.8, 0.5);
       s.position.set(x, y, z);
       s.rotation.y = yaw;
       g.add(s);
@@ -142,8 +142,8 @@ export const DRESSING_B = {
     const g = group('speech_tower_words');
     const [x, z, w, h] = [6, -48, 16, 80];
     g.add(box(new THREE.MeshStandardMaterial({ color: 0x78b4d4, metalness: 0.75, roughness: 0.1 }), w, h, w, x, h / 2, z));
-    const words = signPlane(signTexture(ctx.assets, 'assets/images/speech_words.png', t('signs.speechWords'), { w: 256, h: 2048, bg: '#5c8fa8', fg: '#f4f1e8', vertical: true }), 7, 70, 0.4);
-    words.position.set(x, h / 2, z + w / 2 + 0.15);
+    const words = signPlane(signTexture(ctx.assets, 'assets/images/speech_words.png', t('signs.speechWords'), { w: 256, h: 2048, bg: '#5c8fa8', fg: '#f4f1e8', vertical: true }), 14, 25.3, 0.4);
+    words.position.set(x, h - 18, z + w / 2 + 0.15);
     g.add(words);
     g.traverse((o) => { o.castShadow = false; });
     return g;

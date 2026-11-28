@@ -49,13 +49,19 @@ function canvas2d(w, h) {
  * Texture for a sign: the image file if the assets teammate has made it, else drawn text.
  * @param {{ has: (p: string) => boolean, url: (p: string) => string } | null} assets
  * @param {string | null} imagePath e.g. 'assets/images/sign_hartigan.png'
+ *   (o.crop = [x0, y0, x1, y1] part of the image to show; o.cover = plane aspect to fill without stretching)
  * @param {string | string[]} text one line or several
  * @param {{ w?: number, h?: number, bg?: string, fg?: string, font?: string, vertical?: boolean, border?: string }} [o]
  */
 export function signTexture(assets, imagePath, text, o = {}) {
   if (imagePath && assets?.has(imagePath)) {
-    const tex = new THREE.TextureLoader().load(assets.url(imagePath));
+    const tex = new THREE.TextureLoader().load(assets.url(imagePath), (t) => {
+      if (o.cover) coverCrop(t, o.crop ?? [0, 0, 1, 1], o.cover);
+    });
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    // Many images are a whole shopfront / scene with the sign in one part (MANIFEST.md): crop to it.
+    if (o.crop) setCrop(tex, o.crop);
     return tex;
   }
   const w = o.w ?? 1024;
@@ -88,6 +94,30 @@ export function signTexture(assets, imagePath, text, o = {}) {
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return tex;
+}
+
+/** Show only [x0, y0, x1, y1] of the image (fractions, y from the top). */
+function setCrop(tex, [x0, y0, x1, y1]) {
+  tex.repeat.set(x1 - x0, y1 - y0);
+  tex.offset.set(x0, 1 - y1);
+}
+
+/** Shrink a crop (centred) so it fills a plane of aspect w/h without stretching. */
+function coverCrop(tex, crop, aspect) {
+  const img = tex.image;
+  if (!img?.width) return;
+  let [x0, y0, x1, y1] = crop;
+  const a = ((x1 - x0) * img.width) / ((y1 - y0) * img.height);
+  if (a > aspect) {
+    const w = ((x1 - x0) * aspect) / a;
+    const cx = (x0 + x1) / 2;
+    [x0, x1] = [cx - w / 2, cx + w / 2];
+  } else {
+    const h = ((y1 - y0) * a) / aspect;
+    const cy = (y0 + y1) / 2;
+    [y0, y1] = [cy - h / 2, cy + h / 2];
+  }
+  setCrop(tex, [x0, y0, x1, y1]);
 }
 
 /** Flat sign facing +Z (rotate the result to face elsewhere). */

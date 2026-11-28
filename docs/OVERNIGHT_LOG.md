@@ -39,6 +39,8 @@ _(written at the end of the night)_
   - Juice: camera shake on the crate smash and the lorry splash (weaker further away); dust/splinter/splash particles were already in.
   - **Playtester, please check:** a brand-new player (private window) understands what to do within ~15 s; sliders change volume/sensitivity immediately and survive a reload; Esc in Settings returns to the pause menu, not the game.
 
+- **Batch 03/04 assets wired in (after Phase 8):** all 14 voice lines play now (the first real sound in the game). The 1926 photo sits in the newspaper-clipping art (photo under the frame's window), the arrest shows the WANTED poster with a silhouette in its mugshot box, and every sign/poster image is used: the hanging "Drowned Anchor" sign and the painted "Marlowe & Sons" wall sign in 1926, "THE ANCHOR" fascia and the "MARLOWE WHARF" sign today, and the ending art (Hartigan, Dockers' Gin, Horse Wharf, Pemberton banners, Open 24/7, no-weekend billboard, carved speech, police tea, mural and posters). Images that are a whole shopfront/scene are cropped to their sign (crops from MANIFEST.md + measured by eye).
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.
