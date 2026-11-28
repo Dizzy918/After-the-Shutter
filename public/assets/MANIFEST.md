@@ -23,9 +23,9 @@ What is in `public/assets/`, at a glance. Status: `ready`, `placeholder`, `missi
 
 The paths are relative to `index.html`. From `src/ui/styles.css`, Vite resolves `/assets/...` too, but `./assets/...` matches `assetUrl()`. Keep the `OFL-*.txt` files next to the fonts (licence requirement).
 
-## Item models — how to switch them on (builder)
+## Item models (wired in)
 
-`ball`, `whistle`, `key`, `gin_bottle`, `notes`, `camera_tripod` are in the repo but **not loaded yet**. Add them to `MODEL_NAMES` in `src/core/models.js`, then use `modelGeometry(name)` (or `fittedGeometry`) in `makeItemMesh` (`src/gameplay/itemModels.js`; item id `gin` → file `gin_bottle`) and in `buildTripod` (`src/world/pastProps.js`). Keep the current shapes as the fallback when `hasModel()` is false. All have the origin at the base, face +Z, use metres and flat-colour materials named as listed below.
+`ball`, `whistle`, `key`, `gin_bottle`, `notes` are used by `makeItemMesh` (`src/gameplay/itemModels.js`; item id `gin` → file `gin_bottle`), and `camera_tripod` by `buildTripod` (`src/world/pastProps.js`, ×1.1 + 4 cm x-shift so the model's lens sits on the photo lens at (0, 1.3, 0.45)). The old primitive shapes remain as the fallback if a file is missing. Covered by `tests/models.test.js`.
 
 Not modelled on purpose: the 1926 crane (built from layout coordinates; the jib must end at `CRANE.hookOver` and match its colliders), the booth (ASSETS.md says build in code), the bollard (only modern road bollards exist).
 

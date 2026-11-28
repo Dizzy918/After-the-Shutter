@@ -1,6 +1,16 @@
-// Small item models built from primitives (ASSETS.md: "Code primitives are enough").
-// Every model is centred on the ground contact point.
+// Small item models: the glTF from public/assets/models when it loaded, otherwise
+// built from primitives. Every model is centred on the ground contact point.
 import * as THREE from 'three';
+import { hasModel, modelGeometry } from '../core/models.js';
+
+/** Item id → model file (MANIFEST.md); all are base-origin, metres. */
+const ITEM_MODEL = { ball: 'ball', notes: 'notes', whistle: 'whistle', key: 'key', gin: 'gin_bottle' };
+/** Vertex-coloured materials for the glTF items: matte, and a light sheen for brass/iron. */
+const MODEL_MAT = {
+  matte: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0 }),
+  metal: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.35 }),
+};
+const METAL_ITEMS = new Set(['whistle', 'key']);
 
 const M = {
   leather: new THREE.MeshStandardMaterial({ color: 0x8a5a34, roughness: 0.7 }),
@@ -25,6 +35,13 @@ export function makeItemMesh(itemId) {
     g.add(m);
     return m;
   };
+  const file = ITEM_MODEL[itemId];
+  const geo = file && hasModel(file) ? modelGeometry(file) : null;
+  if (geo) {
+    const m = add(geo, METAL_ITEMS.has(itemId) ? MODEL_MAT.metal : MODEL_MAT.matte);
+    if (itemId === 'notes') m.rotation.y = 0.3;
+    return g;
+  }
   switch (itemId) {
     case 'ball':
       add(new THREE.IcosahedronGeometry(0.12, 1), M.leather, 0, 0.12, 0);

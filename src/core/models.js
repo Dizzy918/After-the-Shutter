@@ -14,6 +14,7 @@ export const MODEL_NAMES = [
   'human', 'human_suit', 'human_female', 'human_female_casual', 'horse', 'dog',
   'crate', 'crate_small', 'barrel', 'sacks', 'cart', 'cart_market', 'barge', 'lorry_1920s',
   'gas_lamp', 'container', 'modern_crane', 'bench', 'cafe_table', 'cafe_chair', 'bike',
+  'ball', 'whistle', 'key', 'gin_bottle', 'notes', 'camera_tripod',
 ];
 
 /** @type {Map<string, import('three/addons/loaders/GLTFLoader.js').GLTF>} */

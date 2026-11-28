@@ -327,13 +327,21 @@ function buildTripod(mats) {
   const T = L.CAMERA_TRIPOD;
   const b = new StaticBuilder(mats);
   const h = T.lensY - T.baseY;
-  for (let i = 0; i < 3; i++) {
-    const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
-    b.beam('timberLight', [0, h - 0.1, 0], [Math.cos(a) * 0.45, 0, Math.sin(a) * 0.45], 0.04);
+  // camera_tripod.glb: lens centre at y 1.18, front at z 0.40, x −0.04 (MANIFEST.md).
+  // ×1.1 and a 4 cm shift put it on the photo lens below (0, h, 0.45).
+  const model = modelGeometry('camera_tripod', { __tint: 0xe0d4c0 });
+  if (model) {
+    model.scale(1.1, 1.1, 1.1).translate(0.044, 0, 0);
+    b.model(model);
+  } else {
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
+      b.beam('timberLight', [0, h - 0.1, 0], [Math.cos(a) * 0.45, 0, Math.sin(a) * 0.45], 0.04);
+    }
+    b.boxAt('timberLight', 0, h, -0.05, 0.32, 0.32, 0.36);
+    b.boxAt('iron', 0, h, 0.2, 0.26, 0.26, 0.22);
+    b.cylinder('brass', 0, h, 0.37, 0.08, 0.08, 0.14, 12, Math.PI / 2);
   }
-  b.boxAt('timberLight', 0, h, -0.05, 0.32, 0.32, 0.36);
-  b.boxAt('iron', 0, h, 0.2, 0.26, 0.26, 0.22);
-  b.cylinder('brass', 0, h, 0.37, 0.08, 0.08, 0.14, 12, Math.PI / 2);
   const group = b.build('photographer_camera');
   group.position.set(T.x, T.baseY, T.z);
   group.rotation.y = Math.atan2(T.lookAt[0] - T.x, T.lookAt[1] - T.z);
