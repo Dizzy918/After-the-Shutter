@@ -4,12 +4,41 @@
 import * as THREE from 'three';
 import { LORRY } from '../../world/layout.js';
 import { t } from '../../core/text.js';
+import { createHeadLook } from '../headLook.js';
 
 const EXITS = [[0, 18.6], [-2.5, 18.6], [2.5, 18.6], [-13, 16.5], [-12.5, 17.5]];
 
 /** @param {any} ctx cast context */
 export function createCrowd(ctx) {
   const { mesh, members } = ctx.world.npcs.crowd;
+
+  /**
+   * Animated dockers (rigged models): cross-fade to the clip for what they're
+   * doing, each slightly out of step with the others.
+   */
+  function play(mb, name, rate = 1) {
+    const rig = mb.object.userData.rig;
+    if (mb.clip === name) {
+      if (mb.action) mb.action.timeScale = mb.tempo * rate;
+      return;
+    }
+    const clip = rig.clips.find((c) => c.name === name) ?? rig.clips.find((c) => c.name === 'idle');
+    if (!clip) return;
+    mb.actions ??= new Map();
+    let a = mb.actions.get(clip.name);
+    if (!a) {
+      a = rig.mixer.clipAction(clip);
+      mb.actions.set(clip.name, a);
+    }
+    a.reset();
+    a.time = Math.random() * clip.duration;
+    a.timeScale = mb.tempo * rate;
+    a.play();
+    if (mb.action && mb.action !== a) a.crossFadeFrom(mb.action, 0.3, false);
+    mb.action = a;
+    mb.clip = name;
+  }
+  for (const mb of members) mb.tempo = 0.85 + Math.random() * 0.3;
   const m4 = new THREE.Matrix4();
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
@@ -90,7 +119,10 @@ export function createCrowd(ctx) {
           mb.lean = 1;
           if (++arrived === pushers.length) ctx.cast.later(0.8, () => {
             onPushed();
-            for (const p of pushers) walkTo(p, p.x, p.z - 1.2, 1.5, 'idle');
+            for (const p of pushers) {
+              p.lean = 0;
+              walkTo(p, p.x, p.z - 1.2, 1.5, 'idle');
+            }
           });
         };
       });
@@ -134,6 +166,25 @@ export function createCrowd(ctx) {
         if (cheerT > 0 && !mb.target && mb.mode !== 'push') bob = Math.abs(Math.sin(tNow * 9 + mb.phase)) * 0.2;
         mb.collider.x = mb.x;
         mb.collider.z = mb.z;
+        if (mb.object) {
+          // Real dockers: the clip does the motion; just place and turn them.
+          const moving = mb.target && mb.delay <= 0;
+          const cheering = cheerT > 0 && !mb.target && mb.mode !== 'push';
+          if (moving) play(mb, mb.speed > 2.5 ? 'run' : 'walk', mb.speed > 2.5 ? mb.speed / 4.5 : mb.speed / 1.3);
+          else if (mb.lean > 0) play(mb, 'interact', 0.6);
+          else if (cheering) play(mb, 'cheer');
+          else play(mb, 'idle');
+          mb.object.position.set(mb.x, 0, mb.z);
+          mb.object.rotation.set(0, mb.yawNow, 0);
+          mb.object.visible = true;
+          mb.object.userData.rig.mixer.update(dt);
+          // Dockers close to the stranger turn their heads to look.
+          mb.head ??= createHeadLook(mb.object.userData.rig.object);
+          const pp = ctx.game.player.position;
+          const near = Math.hypot(pp.x - mb.x, pp.z - mb.z) < 3.5;
+          mb.head.update(dt, near ? { x: pp.x, y: 1.6, z: pp.z } : null, mb.object);
+          return;
+        }
         e.set(pitch, mb.yawNow, 0, 'YXZ');
         q.setFromEuler(e);
         pos.set(mb.x, bob, mb.z);
@@ -141,13 +192,17 @@ export function createCrowd(ctx) {
         m4.compose(pos, q, scl);
         mesh.setMatrixAt(i, m4);
       });
-      // Hide members who left: zero-scale matrix.
+      // Hide members who left: zero-scale matrix (or hide the docker).
       members.forEach((mb, i) => {
         if (!mb.gone) return;
+        if (mb.object) {
+          mb.object.visible = false;
+          return;
+        }
         m4.makeScale(0, 0, 0);
         mesh.setMatrixAt(i, m4);
       });
-      mesh.instanceMatrix.needsUpdate = true;
+      if (mesh.count) mesh.instanceMatrix.needsUpdate = true;
 
       chatter -= dt;
       if (chatter <= 0) {

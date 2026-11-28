@@ -60,3 +60,14 @@ test('walls and cargo block line of sight', () => {
   assert.equal(inViewCone(o, { x: 19.3, z: -12 }, cfg), true);
   assert.equal(sees(o, { x: 19.3, z: -12 }), false);
 });
+
+// ---- head look (NPCs glance at the player) ----
+import { lookAngles } from '../src/npc/headLook.js';
+
+test('look angles: straight ahead, to the side, clamped, and nothing behind', () => {
+  const eye = { x: 0, y: 1.6, z: 0 };
+  assert.ok(Math.abs(lookAngles(eye, { x: 0, y: 1.6, z: 5 }, 0).yaw) < 1e-9);
+  assert.ok(lookAngles(eye, { x: 5, y: 1.6, z: 5 }, 0).yaw > 0.7);
+  assert.equal(lookAngles(eye, { x: 5, y: 1.6, z: 0.1 }, 0).yaw, 1.15); // clamped
+  assert.equal(lookAngles(eye, { x: 0, y: 1.6, z: -5 }, 0), null); // behind
+});

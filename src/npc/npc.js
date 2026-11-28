@@ -4,6 +4,7 @@
 // the same names onto AnimationMixer clips of the real models.
 import * as THREE from 'three';
 import { CLIP_FOR } from '../core/models.js';
+import { createHeadLook } from './headLook.js';
 
 /** Animations the model's clips fully cover (no procedural body motion on top). */
 const CLIP_ONLY = new Set(['idle', 'walk', 'run', 'gallop', 'cheer', 'bark', 'rear', 'sleep', 'lookAround', 'gesture', 'read', 'tipCap', 'drip', 'pose']);
@@ -33,6 +34,9 @@ export class Npc {
     /** @type {Map<string, THREE.AnimationAction>} */
     this.actions = new Map();
     this.clipNow = null;
+    /** Where the head looks (world point) — set by the cast each frame, null = ahead. */
+    this.lookAt = null;
+    this.head = this.rig ? createHeadLook(this.rig.object) : null;
     this.reset();
   }
 
@@ -192,6 +196,7 @@ export class Npc {
     if (this.rig) {
       this.playClip(anim);
       this.rig.mixer.update(dt);
+      this.head?.update(dt, this.lookAt, this.object);
       if (CLIP_ONLY.has(anim) && anim !== 'lookAround' && anim !== 'tipCap') {
         b.position.set(0, 0, 0);
         b.rotation.set(0, 0, 0);

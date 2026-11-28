@@ -29,6 +29,7 @@ const CROWD_SPOT_FOR_DRIVER = [6.5, -3.4];
  * @param {any} game needs worlds.past, data, physics, speech, player, flags
  */
 const LABEL_RANGE = 5; // metres (director: "only within a few metres")
+const GLANCE_RANGE = 6; // metres: NPCs turn their heads to look at the stranger
 
 export function createPastCast(game) {
   const world = game.worlds.past;
@@ -179,6 +180,19 @@ export function createPastCast(game) {
         if (lines.length) ctx.speech.say(npcs.leader.object, lines[Math.floor(Math.random() * lines.length)], { loud: notesTaken, height: 2.6 });
       }
       for (const b of behaviours) b.update(dt);
+      // Who looks at the stranger: officers while you're in their view cone, anyone else when you're close.
+      const pl = game.player.position;
+      const eyes = { x: pl.x, y: 1.6, z: pl.z };
+      const watching = new Set();
+      const cfg = game.data.interactions.arrest;
+      for (const o of ctx.police.officers()) {
+        const n = o.npc;
+        if (o.canSee() && game.arrest?.inViewCone({ x: n.position.x, z: n.position.z, yaw: n.yaw }, pl, cfg)) watching.add(n);
+      }
+      for (const n of Object.values(npcs)) {
+        const near = Math.hypot(n.position.x - pl.x, n.position.z - pl.z) < GLANCE_RANGE;
+        n.lookAt = watching.has(n) || near ? eyes : null;
+      }
       for (const n of Object.values(npcs)) n.update(dt);
       // Name labels only near the player: less clutter, fewer draw calls.
       const p = game.player.position;

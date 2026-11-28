@@ -61,6 +61,22 @@ function useModel(root, role) {
   });
   body.add(rig.object);
   root.userData.rig = rig;
+  // Hats follow the head (walk bob, glances) instead of floating at a fixed height.
+  for (const k of ['helmet', 'cap']) if (root.userData[k]) attachToHead(root, rig, root.userData[k]);
+}
+
+/** Re-parent a hat onto the rig's Head bone, keeping where it sits now (root at the origin, idle pose). */
+export function attachToHead(root, rig, hat) {
+  const head = rig.object.getObjectByName('Head');
+  if (!head) return;
+  const idle = rig.clips.find((c) => c.name === 'idle');
+  if (idle) {
+    rig.mixer.clipAction(idle).play();
+    rig.mixer.update(0);
+  }
+  root.updateMatrixWorld(true);
+  head.attach(hat);
+  rig.mixer.stopAllAction();
 }
 
 /** Placeholder colours per role (grey-box readability only). */
@@ -189,6 +205,7 @@ export function buildCharacterPlaceholders(game) {
 
   const crowdBuilt = buildCrowd(crowd, game.colliders);
   root.add(crowdBuilt.mesh);
+  for (const m of crowdBuilt.members) if (m.object) root.add(m.object);
   return { root, byId, crowd: crowdBuilt };
 }
 
@@ -196,11 +213,62 @@ export function buildCharacterPlaceholders(game) {
  * Crowd of strikers as one InstancedMesh, deterministic positions in the area.
  * Returns the per-member data so crowd.js can animate them.
  */
+/** 1926 dockers' clothes: work shirts, waistcoats, trousers in browns, greys and navy. */
+const DOCKER_OUTFITS = [
+  { Shirt: 0x8a8070, Pants: 0x3a352e, Hair: 0x2a1e14 },
+  { Shirt: 0x5a6270, Pants: 0x2e2c2a, Hair: 0x3a2a1a },
+  { Shirt: 0xa89a80, Pants: 0x44403a, Hair: 0x1a1410 },
+  { Shirt: 0x6e5a44, Pants: 0x2a2a30, Hair: 0x5a3a22 },
+  { Shirt: 0x4a5244, Pants: 0x3a3428, Hair: 0x2a2018 },
+  { Shirt: 0x9aa0a8, Pants: 0x34302a, Hair: 0x6a6258 },
+  { Shirt: 0x7a3a2a, Pants: 0x2e2a26, Hair: 0x2a1e14 },
+  { Shirt: 0xb8ae98, Pants: 0x4a4238, Hair: 0x3a2a1a },
+];
+const CAP_COLOURS = [0x2a2620, 0x3a342c, 0x22252a, 0x4a4036];
+
+/**
+ * One animated docker (rigged model): outfit, build and cap vary per member.
+ * @returns {THREE.Object3D | null}
+ */
+function docker(i, rnd) {
+  const rig = riggedModel('human', DOCKER_OUTFITS[i % DOCKER_OUTFITS.length]);
+  if (!rig) return null;
+  const root = new THREE.Group();
+  root.name = `docker_${i}`;
+  // Builds: a little taller/shorter and broader/slimmer.
+  const h = 0.94 + rnd() * 0.12;
+  const w = 0.94 + rnd() * 0.14;
+  rig.object.scale.multiply(new THREE.Vector3(w, h, w));
+  rig.object.traverse((o) => {
+    if (o.isMesh) o.castShadow = true;
+  });
+  root.add(rig.object);
+  if (rnd() < 0.85) {
+    const cap = new THREE.Mesh(capGeo, mat(CAP_COLOURS[i % CAP_COLOURS.length]));
+    cap.scale.set(0.68, 1, 0.68);
+    cap.position.set(0, 1.71 * h, 0.02);
+    cap.castShadow = true;
+    root.add(cap);
+    attachToHead(root, rig, cap);
+  }
+  root.userData.rig = rig;
+  return root;
+}
+
 function buildCrowd(crowd, colliders) {
   const { count, area, facing } = crowd;
-  const posed = crowdGeometry();
+  let seedA = 11;
+  const rndA = () => {
+    seedA = (seedA * 16807) % 2147483647;
+    return seedA / 2147483647;
+  };
+  const dockers = [];
+  for (let i = 0; i < count; i++) dockers.push(docker(i, rndA));
+  const animated = dockers.every(Boolean);
+  const posed = animated ? null : crowdGeometry();
   const material = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, vertexColors: !!posed });
-  const mesh = new THREE.InstancedMesh(posed ?? capsuleGeo, material, count);
+  // Fallback (models missing): one instanced mesh of posed dockers / capsules.
+  const mesh = new THREE.InstancedMesh(posed ?? capsuleGeo, material, animated ? 0 : count);
   mesh.name = 'crowd';
   mesh.castShadow = true;
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -224,9 +292,9 @@ function buildCrowd(crowd, colliders) {
       if (members.every((m) => (m.home.x - x) ** 2 + (m.home.z - z) ** 2 > 1.3 ** 2)) break;
     }
     const scale = 0.92 + rnd() * 0.14;
-    mesh.setColorAt(i, new THREE.Color(colours[i % colours.length]));
+    if (!animated) mesh.setColorAt(i, new THREE.Color(colours[i % colours.length]));
     const collider = colliders.addCircle({ x, z, r: 0.33, maxY: 2, tag: 'npc:crowd' });
-    members.push({ home: { x, z }, yaw, scale, phase: rnd() * Math.PI * 2, collider });
+    members.push({ home: { x, z }, yaw, scale, phase: rnd() * Math.PI * 2, collider, object: animated ? dockers[i] : null });
   }
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   return { mesh, members };

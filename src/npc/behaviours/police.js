@@ -20,7 +20,7 @@ export function createPolice(ctx) {
   // Helmets: remember where they sit so reset can put them back.
   const helmets = all.map((n) => {
     const h = n.object.userData.helmet;
-    return h ? { npc: n, mesh: h, parent: h.parent, p: h.position.clone(), q: h.quaternion.clone(), phys: null } : null;
+    return h ? { npc: n, mesh: h, parent: h.parent, p: h.position.clone(), q: h.quaternion.clone(), s: h.scale.clone(), phys: null } : null;
   }).filter(Boolean);
 
   /** @type {Map<any, { knocked: boolean, running: boolean }>} */
@@ -111,6 +111,7 @@ export function createPolice(ctx) {
         h.parent.add(h.mesh);
         h.mesh.position.copy(h.p);
         h.mesh.quaternion.copy(h.q);
+        h.mesh.scale.copy(h.s); // it flew off in world space (helmets now sit on the head bone)
       }
       startPatrol();
     },

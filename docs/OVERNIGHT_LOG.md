@@ -3,6 +3,13 @@
 Live: https://after-the-shutter.onrender.com (add `?debug` for the debug panel).
 Render does not auto-deploy on push yet; every deploy below was triggered by hand.
 
+## Round 2 (director's "make it realistic" night, from 03:45 Sat)
+
+Tonight the director lets me cover for the sleeping assets teammate and Dizzy918: I may add CC0/CC-BY or code-made files to `public/assets/` (each logged in ASSETS.md §6 and MANIFEST.md) and edit Dizzy918's code. This overrides the asset rule in CLAUDE.md for tonight only; CLAUDE.md itself is unchanged. Priority is looks over weak-laptop performance (the auto quality step-down stays).
+
+- **1 — Animated crowd: done.** The 16 strikers are now individually animated dockers (idle / walk / run when the horse bolts / cheer / push at the lorry), each out of step with the others, in 8 period outfits with different builds and flat caps (most of them). Caps, helmets and Hartigan's cap now sit on the head bone, so they move with the head.
+- **2 — NPCs glance at you: done.** Everyone within 6 m turns their head (neck + head, clamped, smoothed) to look at the stranger; officers keep watching you the whole time you're in their view cone. Strikers within 3.5 m glance too.
+
 ## Morning summary
 
 **All build phases (5–9) are done and live, plus stretch goals 1, 2, 3 and 5.** Live: https://after-the-shutter.onrender.com (checked in a fresh browser session after the last deploys: title → run → ending, no console errors).
