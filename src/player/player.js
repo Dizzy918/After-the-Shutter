@@ -107,6 +107,11 @@ export function createPlayer(game) {
       velocity.set(0, 0, 0);
       lockTime = 0;
     },
+    /** Turn on the spot to face a point (poses, cutaways). */
+    faceTowards(x, z) {
+      facing = Math.atan2(x - position.x, z - position.z);
+      object.rotation.y = facing;
+    },
     /** Back to the 1926 spawn in the alley. */
     reset,
     update,

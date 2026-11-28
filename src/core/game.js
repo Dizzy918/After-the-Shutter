@@ -12,6 +12,8 @@ const TRAVEL = { fadeIn: 0.35, hold: 0.2, fadeOut: 0.9 };
 const SHUTTER = { flashIn: 0.06, hold: 0.55 };
 const BOOTH_REACH = 2.4;
 const BOOTH_HINT_AFTER = 20;
+/** Arrest: the shout, then the fade to black (~1.5 s in all). */
+const ARREST = { shout: 0.5, fade: 1.0 };
 
 /**
  * @param {any} game shared context: worlds, player, cameraRig, input, save, ui (flash, hud, prompt, toasts, title, pause), data
@@ -31,6 +33,7 @@ export function createStateMachine(game) {
     game.world = world;
     game.scene = world.scene;
     game.colliders = world.colliders;
+    if (game.world !== world) game.speech?.clear();
     world.scene.add(game.player.object);
     game.worldItems.showHand(name === 'past'); // the held item stays in 1926
   }
@@ -165,12 +168,23 @@ export function createStateMachine(game) {
 
     PAST: {
       playable: true,
+      /** Set when an officer saw a theft: freeze, shout, fade to black. */
+      arrest: null,
       enter() {
+        this.arrest = null;
         clock.reset();
         clock.start();
         if (!game.save.get('firstRunDone')) game.save.set('firstRunDone', true);
       },
       update(dt) {
+        if (this.arrest) {
+          this.arrest.t += dt;
+          game.world.update(dt);
+          game.cameraRig.follow(dt, game.player.position);
+          game.ui.flash.set((this.arrest.t - ARREST.shout) / ARREST.fade, '#000');
+          if (this.arrest.t >= ARREST.shout + ARREST.fade) go('TRAVEL_BACK', { endingId: 'arrested', fromBlack: true });
+          return;
+        }
         clock.update(dt);
         game.timeLeft = clock.left;
         game.ui.hud.setTimer(clock.left);
@@ -208,13 +222,14 @@ export function createStateMachine(game) {
       swapped: false,
       params: {},
       enter(params = {}) {
-        this.t = TRAVEL.fadeIn; // arrives already white from the shutter flash
+        this.t = TRAVEL.fadeIn; // arrives already covered by the shutter flash (or the arrest fade)
         this.swapped = false;
         this.params = params;
+        this.colour = params.fromBlack ? '#000' : '#fffdf6';
       },
       update(dt) {
         this.t += dt;
-        game.ui.flash.set(travelAlpha(this.t));
+        game.ui.flash.set(travelAlpha(this.t), this.colour);
         if (!this.swapped && this.t >= TRAVEL.fadeIn + TRAVEL.hold / 2) {
           this.swapped = true;
           useWorld('present');
@@ -280,6 +295,21 @@ export function createStateMachine(game) {
     current.enter(params);
   }
 
+  /** An officer saw a theft: the run ends with ending 1 (GAME_DESIGN §7.4). */
+  function arrest(officer) {
+    if (current !== states.PAST || states.PAST.arrest) return;
+    states.PAST.arrest = { t: 0, officer };
+    game.flags.set('arrested');
+    clock.stop();
+    game.player.lock(10);
+    game.interactions.hide();
+    const p = game.player.position;
+    officer.stop();
+    officer.faceTowards(p.x, p.z);
+    officer.play('gestureBig');
+    game.speech.say(officer.object, game.data.interactions.arrest.bark, { loud: true, seconds: 3 });
+  }
+
   function pause() {
     if (!current?.playable) return;
     pausedFrom = current;
@@ -316,6 +346,7 @@ export function createStateMachine(game) {
 
   return {
     go,
+    arrest,
     pause,
     resume,
     update(dt) {

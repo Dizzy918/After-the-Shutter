@@ -31,6 +31,10 @@ export function createWorldItems(game) {
 
   function remove(entry) {
     if (highlighted === entry) highlight(null);
+    if (entry.phys) {
+      game.physics.remove(entry.phys);
+      entry.phys = null;
+    }
     scene.remove(entry.mesh);
     const i = list.indexOf(entry);
     if (i >= 0) list.splice(i, 1);
@@ -45,8 +49,31 @@ export function createWorldItems(game) {
     return spawn(itemId, spot.x, spot.z);
   }
 
+  /** Throw the ball with cannon-es physics; the first touch-down counts as the landing. */
+  function throwWithPhysics(itemId) {
+    const physics = game.physics;
+    const p = game.player.position;
+    const f = game.player.facing;
+    const mesh = makeItemMesh(itemId);
+    for (const c of mesh.children) c.position.y -= 0.12; // centre on the body
+    mesh.position.set(p.x + Math.sin(f) * 0.55, 1.3, p.z + Math.cos(f) * 0.55);
+    scene.add(mesh);
+    const entry = { itemId, mesh, flight: true, landed: false, phys: null };
+    entry.phys = physics.add(mesh, physics.sphere(0.12), { mass: 0.4, temporary: true, restitution: 0.55, linearDamping: 0.15, angularDamping: 0.3 });
+    entry.phys.body.velocity.set(Math.sin(f) * 7.5, 3.6, Math.cos(f) * 7.5);
+    entry.phys.body.addEventListener('collide', (ev) => {
+      if (entry.landed || !physics.isScenery(ev.body)) return;
+      entry.landed = true;
+      const bp = entry.phys.body.position;
+      for (const fn of landListeners) fn(itemId, new THREE.Vector3(bp.x, 0, bp.z));
+    });
+    list.push(entry);
+    return entry;
+  }
+
   /** Throw forward in an arc; lands short of anything solid. */
   function throwFromPlayer(itemId) {
+    if (game.physics && itemId === 'ball') return throwWithPhysics(itemId);
     const p = game.player.position;
     const f = game.player.facing;
     const dir = { x: Math.sin(f), z: Math.cos(f) };
@@ -91,6 +118,11 @@ export function createWorldItems(game) {
 
   function update(dt) {
     for (const e of list) {
+      if (e.phys) {
+        const v = e.phys.body.velocity;
+        e.flight = !(e.landed && Math.hypot(v.x, v.y, v.z) < 0.6);
+        continue;
+      }
       if (!e.flight) continue;
       const fl = e.flight;
       fl.t += dt / THROW.duration;

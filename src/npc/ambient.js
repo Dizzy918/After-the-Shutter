@@ -2,6 +2,7 @@
 // grey-box capsules looping simple routes. Not interactable; they block the
 // player like any other body.
 import * as THREE from 'three';
+import { t } from '../core/text.js';
 
 /** Loops on the present plaza, chosen to clear planters, tables and the kiosk. */
 export const PRESENT_ROUTES = [
@@ -18,8 +19,10 @@ export const PRESENT_ROUTES = [
  * @param {THREE.Scene} scene
  * @param {import('../world/colliders.js').Colliders} colliders
  * @param {typeof PRESENT_ROUTES} routes
+ * @param {{ say: Function } | null} [speech] speech captions (optional: absent in tests)
  */
-export function createAmbientWalkers(scene, colliders, routes) {
+export function createAmbientWalkers(scene, colliders, routes, speech = null) {
+  let chatter = 5;
   const geo = new THREE.CapsuleGeometry(0.28, 1.1, 4, 10);
   geo.translate(0, 0.83, 0);
   const walkers = routes.map((r) => {
@@ -60,6 +63,13 @@ export function createAmbientWalkers(scene, colliders, routes) {
   return {
     update(dt) {
       for (const w of walkers) place(w, w.speed * dt);
+      chatter -= dt;
+      if (chatter <= 0 && speech) {
+        chatter = 8 + Math.random() * 7;
+        const lines = t.list('ambient.present');
+        const w = walkers[Math.floor(Math.random() * walkers.length)];
+        if (lines.length && w) speech.say(w.mesh, lines[Math.floor(Math.random() * lines.length)], { height: 2.2 });
+      }
     },
   };
 }

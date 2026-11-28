@@ -57,7 +57,7 @@ export function createPresentWorld(game) {
   colliders.addBox({ minX: L.BOOTH[0] - br, maxX: L.BOOTH[0] + br, minZ: L.BOOTH[1] - br, maxZ: L.BOOTH[1] + br, maxY: 3.6, blocksCamera: true, blocksMovement: false, tag: 'booth' });
 
   const lighting = createPresentLighting(scene);
-  const walkers = createAmbientWalkers(scene, colliders, PRESENT_ROUTES);
+  const walkers = createAmbientWalkers(scene, colliders, PRESENT_ROUTES, game.speech ?? null);
 
   const warned = new Set();
   return {

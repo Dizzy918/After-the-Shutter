@@ -236,7 +236,7 @@ function buildPhysicsProps(mats, colliders) {
   barrel.position.set(bx, 0.45, bz);
   barrel.castShadow = barrel.receiveShadow = true;
   barrel.name = 'barrel';
-  colliders.addCircle({ x: bx, z: bz, r: 0.36, maxY: 0.9, tag: 'barrel' });
+  // No custom collider: the barrel is a cannon-es body the player can shove (physics.js).
 
   const [cx, cz] = L.SMALL_CRATE_STACK;
   const s = 0.6;
@@ -250,6 +250,5 @@ function buildPhysicsProps(mats, colliders) {
     m.name = `small_crate_${i}`;
     return m;
   });
-  colliders.addBox({ minX: cx - s * 1.5, maxX: cx + s * 1.5, minZ: cz - s / 2, maxZ: cz + s / 2, maxY: s * 2, tag: 'small_crates' });
   return { barrel, smallCrates };
 }

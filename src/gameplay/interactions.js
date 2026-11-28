@@ -56,8 +56,11 @@ export function createInteractions(game) {
     return prompt.show('', blockedText(c.i, itemsById), { disabled: true });
   }
 
-  function say(text) {
-    if (text) game.ui.toasts.show(text, 3.5); // Phase 4: speech captions above heads
+  /** Bark above the speaker's head (cast knows who says what), else a toast. */
+  function say(id, text) {
+    if (!text) return;
+    if (game.cast) game.cast.bark(id, text);
+    else game.ui.toasts.show(text, 3.5);
   }
 
   /** Run an interaction: requirements are already met. */
@@ -72,8 +75,8 @@ export function createInteractions(game) {
     }
     done.add(i.id);
     if (i.setsFlag) game.flags.set(i.setsFlag);
-    say(i.bark);
-    if (i.theft) game.onTheft?.(i); // Phase 4: arrest rule
+    say(i.id, i.bark);
+    if (i.theft) game.onTheft?.(i); // arrest rule (gameplay/arrest.js)
     effects[i.id]?.(game, i);
   }
 
@@ -95,7 +98,7 @@ export function createInteractions(game) {
     }
     game.player.lock(0.4);
     if (use.setsFlag) game.flags.set(use.setsFlag);
-    say(use.bark);
+    say(use.id, use.bark);
     effects[use.id]?.(game, use);
   }
 

@@ -37,6 +37,7 @@ export function createPastWorld(game) {
     dynamic: d,
     npcs,
     lighting,
+    materials: past.materials,
     /** Register extra run-state to rebuild at the start of every run. */
     onReset(fn) {
       resetters.push(fn);
@@ -56,6 +57,7 @@ export function createPastWorld(game) {
       for (const c of colliders.circles) c.enabled = true;
       for (const fn of resetters) fn();
     },
+    /** Per-frame systems of the past (physics, cast); set up in main.js. */
     update() {},
   };
 }

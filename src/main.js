@@ -24,6 +24,10 @@ import { createFlags, flagNamesFromData } from './gameplay/flags.js';
 import { createInventory } from './gameplay/items.js';
 import { createWorldItems } from './gameplay/worldItems.js';
 import { createInteractions } from './gameplay/interactions.js';
+import { createPhysics } from './gameplay/physics.js';
+import { createArrest } from './gameplay/arrest.js';
+import { createPastCast } from './npc/cast.js';
+import { createSpeech } from './ui/speech.js';
 import { setTextSource, parseTextFile } from './core/text.js';
 
 // The writer's interface/ambient text (optional file; malformed or missing → fallbacks).
@@ -71,17 +75,42 @@ const game = {
   },
 };
 
+game.speech = createSpeech(uiRoot, camera);
 game.worlds = { past: createPastWorld(game), present: createPresentWorld(game) };
 game.player = createPlayer(game);
 game.cameraRig = createFollowCamera(game);
+game.physics = createPhysics(game.worlds.past.colliders);
 game.worldItems = createWorldItems(game);
 game.interactions = createInteractions(game);
-// Everything that belongs to a run is rebuilt when the past resets.
+game.cast = createPastCast(game);
+game.arrest = createArrest(game);
+game.onTheft = () => {
+  const officer = game.arrest.witness();
+  if (officer) game.machine.arrest(officer);
+};
+
+// Physics props that live in 1926 (the ball and helmets are added when needed).
+{
+  const d = game.worlds.past.dynamic;
+  game.physics.add(d.barrel, game.physics.cylinder(0.33, 0.9), { mass: 12 });
+  for (const c of d.smallCrates) game.physics.add(c, game.physics.box(0.58, 0.58, 0.58), { mass: 4 });
+}
+
+// Per-frame systems of the past.
+game.worlds.past.update = (dt) => {
+  game.physics.update(dt, game.player.position, game.player.velocity);
+  game.cast.update(dt);
+};
+
+// Everything that belongs to a run is rebuilt when the past resets (rule 3).
 game.worlds.past.onReset(() => {
   game.flags.reset();
   game.inventory.reset();
   game.worldItems.reset();
   game.interactions.reset();
+  game.physics.reset();
+  game.cast.reset();
+  game.speech.clear();
 });
 
 Object.assign(game.ui, {
@@ -128,6 +157,7 @@ function frame(timestamp) {
   timer.update(timestamp);
   const dt = Math.min(timer.getDelta(), 0.05);
   game.machine.update(dt);
+  game.speech.update(dt);
   renderer.render(game.scene, camera);
   lockHint.update();
   game.debug.update(dt);

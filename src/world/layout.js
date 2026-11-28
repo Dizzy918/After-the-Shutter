@@ -70,6 +70,16 @@ export const LORRY = { x: 8, z: -14, width: 2.2, length: 6, cabDoor: [9.5, -12] 
 export const DOG_SACKS = { x: -7, z: -15, w: 1.8, d: 1.2, h: 0.6 };
 
 export const HORSE = { x: -8.5, z: 12, post: [-9.4, 10.7], cart: [-8.5, 14.6] };
+/**
+ * Duchess bolts (−8.5, 12) → (0, −2) → (7, −9), straight through the police line
+ * (GAME_DESIGN §8 #15). Extra points: west of the photographer's cart, and a
+ * run-out east of the lorry where she stops.
+ */
+export const HORSE_BOLT = [[-8.5, 12], [-8.3, 4], [0, -2], [7, -9], [12.5, -12.5]];
+/** Where the dog stands to bark at the horse (in front of her head). */
+export const DOG_BARK_SPOT = [-8.2, 9.6];
+/** Open spots NPCs can route through when a straight line is blocked. */
+export const NAV_HUBS = [[-8, -8], [-8, 8], [0, 0], [8, 0], [0, 12], [-12, 15], [4, -13], [-5, -12]];
 
 export const BARREL = [-9, -3];
 export const SMALL_CRATE_STACK = [13, 4];

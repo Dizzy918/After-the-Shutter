@@ -8,10 +8,18 @@ export function createFlash(ui) {
   el.className = 'flash';
   ui.appendChild(el);
   let current = -1;
+  let currentColour = '';
   return {
-    /** @param {number} alpha 0..1 */
-    set(alpha) {
+    /**
+     * @param {number} alpha 0..1
+     * @param {string} [colour] white for travel/shutter, black for the arrest fade
+     */
+    set(alpha, colour = '#fffdf6') {
       const a = Math.max(0, Math.min(1, alpha));
+      if (colour !== currentColour) {
+        currentColour = colour;
+        el.style.background = colour;
+      }
       if (Math.abs(a - current) < 0.002) return;
       current = a;
       el.style.opacity = a.toFixed(3);
