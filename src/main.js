@@ -43,6 +43,7 @@ import { createSettings } from './ui/settings.js';
 import { createCredits } from './ui/credits.js';
 import { createCinematic } from './cinematic/cinematic.js';
 import { createShatter } from './world/shatter.js';
+import { installChrome } from './cinematic/chrome.js';
 // Licence log for the Credits screen (docs/ASSETS.md §6, owned by the assets teammate).
 import assetsDoc from '../docs/ASSETS.md?raw';
 import { preloadModels } from './core/models.js';
@@ -251,6 +252,7 @@ uiRoot.addEventListener('pointerover', (e) => {
 });
 
 game.shatter = createShatter();
+installChrome(uiRoot);
 game.cinematic = createCinematic(uiRoot, { sfx: (name) => game.audio.sfx(name) });
 // What shiny things reflect: a foggy, lamp-lit night / a bright sky (world/environment.js).
 game.worlds.past.scene.environment = buildEnvironment(renderer, 'past');

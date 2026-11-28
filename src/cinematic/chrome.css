@@ -1,0 +1,61 @@
+/* Title-screen HUD chrome (src/cinematic/chrome.js). */
+.chrome {
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+  font: 500 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(244, 230, 200, 0.72);
+  animation: chrome-in 1.2s ease-out both;
+}
+@keyframes chrome-in {
+  from {
+    opacity: 0;
+    inset: 34px;
+  }
+}
+.chrome .c {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 1px solid rgba(255, 201, 135, 0.6);
+}
+.chrome .c.tl { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.chrome .c.tr { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.chrome .c.bl { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.chrome .c.br { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+.chrome .ro {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: pre;
+}
+.chrome .ro.tl { left: 32px; top: 4px; }
+.chrome .ro.tr { right: 32px; top: 4px; }
+.chrome .ro.bl { left: 32px; bottom: 4px; }
+.chrome .ro.br { right: 32px; bottom: 4px; }
+.chrome .rec {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #e0503c;
+  box-shadow: 0 0 8px #e0503c;
+  animation: chrome-rec 1.2s steps(2, jump-none) infinite;
+}
+@keyframes chrome-rec {
+  50% { opacity: 0.15; }
+}
+@media (max-width: 700px) {
+  .chrome .ro.tr,
+  .chrome .ro.br {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chrome,
+  .chrome .rec {
+    animation: none;
+  }
+}
