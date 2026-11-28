@@ -42,6 +42,9 @@ prompt ≤ 28 chars · blocked ≤ 32 chars · bark ≤ 12 words · caption beat
 - 28 Nov: Gin plaque title is "DOCKERS' GIN" to match the sign (Marlowe lost the business, so his name doesn't go on it).
 - 28 Nov: The Hobbs Jig happens **daily at 3pm**. The plaque and the I22 sign now agree. Before, the plaque said "every 7th of May" and the sign said "at 3pm".
 
+- 28 Nov: Voice lines locked (ASSETS.md §4.3). Kearney's opener is "Brothers! They say we're holding London to ransom. London's holding us!". Big Tom says "OI! Who touched my lever? I'm on me lunch!" (bark updated too). Alfie's headline names the *Evening Lantern*. Walter's pose line stays.
+- Voice ↔ text links to keep in sync later: `vo_alfie_headline` = first `ambient.alfieCalls` line, `vo_kearney_speech_1` = first `ambient.kearneySpeech` line, `vo_whitlock_countdown` = `countdown.photographer` (all in `data/text.json`, task 5). `vo_hobbs_oi` = `arrest.bark` (any constable can arrest, but the voice is Hobbs).
+
 ## Renames
 
 - 28 Nov: **Evening Courier → Evening Lantern** (a real *Halifax Evening Courier* exists). Changed in characters.json and ASSETS.md I3. Still to do: Alfie's call in `data/text.json` (task 5). GAME_DESIGN.md §4 and §6 still say "Courier"; that's the director's doc, and the data files are what count.

@@ -145,22 +145,24 @@ Free sources: **Pixabay** (https://pixabay.com/sound-effects/ and /music/, Pixab
 
 Model `text2speech_v2` with variant `elevenlabs` (or `seed_audio`), `use_unlim: true`. First call `list_voices` and pick **British-accented** voices matching each character; reuse the same voice for the same character. Export `.mp3`, trim silence.
 
+**Final (writer, 28 Nov).** Speak only the words inside the quotes. The note in brackets is how to say it; don't read it aloud. Lines that are also an in-game `bark` match it word for word.
+
 | File | Character | Line |
 |---|---|---|
-| `vo_alfie_headline` | Alfie (boy, Cockney) | "Strike enters its fourth day! Read all about it!" |
-| `vo_alfie_strike_over` | Alfie | "STRIKE OVER! STRIKE OVER! Read all about it!" |
-| `vo_kearney_speech_1` | Kearney (man, East London, passionate) | "Brothers! They say we're holding the country to ransom. I say the country's been holding *us*!" |
-| `vo_kearney_improvise` | Kearney | "Forget the paper. We are the tide, and the tide comes back!" (defiant, rising) |
-| `vo_hobbs_oi` | Hobbs (older man, gruff) | "Oi! You there! Stop, thief!" |
-| `vo_hobbs_gin` | Hobbs | "Well… just the one. For the nerves." |
-| `vo_doyle_gin` | Mrs Doyle (woman, Irish-London) | "What'll it be, love? …Gin it is." |
-| `vo_pemberton_no` | Pemberton (young man, posh) | "I say — no — NO!" |
-| `vo_pemberton_joins` | Pemberton | "Good Lord. They're… right, aren't they?" |
-| `vo_hartigan_key` | Hartigan (man, smooth, menacing) | "Now that's a kind gesture. I won't forget it." |
-| `vo_marlowe_tea` | Marlowe (man, nervous, posh) | "No! Those are — those are TEA!" |
-| `vo_tom_lunch` | Big Tom (man, booming) | "OI! That was my lunch break!" |
-| `vo_whitlock_countdown` | Whitlock (man, fussy) | "Hold still, everyone… three… two… one…" |
-| `vo_whitlock_holdstill` | Whitlock | "Oi, you! Hold still, then!" |
+| `vo_alfie_headline` | Alfie (boy, Cockney) | "Evening Lantern! Strike enters its fourth day! Read all about it!" (bright street cry, projecting over a crowd) |
+| `vo_alfie_strike_over` | Alfie | "STRIKE OVER! STRIKE OVER! Read all about it!" (shouting, running, out of breath) |
+| `vo_kearney_speech_1` | Kearney (man, East London, passionate) | "Brothers! They say we're holding London to ransom. London's holding us!" (to a big crowd, building to the last word) |
+| `vo_kearney_improvise` | Kearney | "Forget the paper. We are the tide, and the tide comes back!" (thrown at first, then defiant and rising) |
+| `vo_hobbs_oi` | Hobbs (older man, gruff) | "Oi! You there! Stop, thief!" (sudden bellow, then blowing hard) |
+| `vo_hobbs_gin` | Hobbs | "Well… just the one. For the nerves." (pretending to be reluctant, very pleased) |
+| `vo_doyle_gin` | Mrs Doyle (woman, Irish-London) | "What'll it be, love? …Gin it is." (brisk and warm, a knowing pause) |
+| `vo_pemberton_no` | Pemberton (young man, posh) | "I say — no — NO!" (polite, then panicking) |
+| `vo_pemberton_joins` | Pemberton | "Good Lord. They're… right, aren't they?" (quiet, stunned, a slow realisation) |
+| `vo_hartigan_key` | Hartigan (man, smooth, menacing) | "Now that's a kind gesture. I won't forget it." (soft, slow, smiling) |
+| `vo_marlowe_tea` | Marlowe (man, nervous, posh) | "No! Those are — those are TEA!" (high-pitched, flustered, lying badly) |
+| `vo_tom_lunch` | Big Tom (man, booming) | "OI! Who touched my lever? I'm on me lunch!" (booming from high up, mouth full) |
+| `vo_whitlock_countdown` | Whitlock (man, fussy) | "Hold still, everyone… three… two… one…" (fussy and precise, slow count) |
+| `vo_whitlock_holdstill` | Whitlock | "Oi, you! Hold still, then!" (impatient, peering over the camera) |
 
 ## 5. Fonts (`public/assets/fonts/`)
 
