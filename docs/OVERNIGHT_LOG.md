@@ -63,6 +63,8 @@ _(written at the end of the night)_
 - **Stretch 6 — trailer: skipped** (video generation belongs to the assets teammate; I don't generate assets).
 - README controls updated (gamepad, G for gossip, settings).
 
+- **Teammate code merged:** Dizzy918 pushed "Add particle intro and outro cinematic" (src/cinematic/, plays on every load, skippable; the outro plays before Credits). It conflicted with my gamepad change in `main.js`; I kept both (the gamepad also skips the cinematic). Re-verified afterwards: all 12 endings by real play, intro → title, no console errors. `?nointro` turns the intro off.
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.
@@ -85,6 +87,8 @@ _(written at the end of the night)_
 ## Questions for the director
 
 _(each with the default I'm using until you answer)_
+
+3. **Code from someone else.** CLAUDE.md says only this machine writes code, but Dizzy918 pushed the cinematic (src/cinematic/) to `main`. I merged it and it works. Default: keep it and treat src/cinematic/ as theirs. If more code is coming from others, please tell them to `git pull --rebase` first and run `npm test` + `npm run build` before pushing.
 
 1. **Team names for the Credits screen.** `credits.team` in `data/text.json` still says "Name — Role" ×4 (the writer's placeholder). Default: left as is — please have the writer fill in real names/roles.
 2. **NPC name labels** (floating name + role over each 1926 character). They help first-time players know who's who, but look a bit "debug". Default: keep them. Say the word and I'll hide them (or show them only within a few metres).
