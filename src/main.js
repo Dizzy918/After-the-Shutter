@@ -36,7 +36,8 @@ import { createGallery } from './ui/gallery.js';
 import { createLoading } from './ui/loading.js';
 import { preloadModels } from './core/models.js';
 import { setTextSource, parseTextFile } from './core/text.js';
-import { hasAsset, assetUrl } from './core/assets.js';
+import { hasAsset, assetUrl, listAssets } from './core/assets.js';
+import { createAudio } from './core/audio.js';
 
 // The writer's interface/ambient text (optional file; malformed or missing → fallbacks).
 const textFiles = import.meta.glob('../data/text.json', { eager: true, query: '?raw', import: 'default' });
@@ -72,7 +73,7 @@ const game = {
   ui: { root: uiRoot },
   data: { characters, interactions, endings },
   /** Which asset files exist (placeholders until the assets teammate adds them). */
-  assets: { has: hasAsset, url: assetUrl },
+  assets: { has: hasAsset, url: assetUrl, list: listAssets },
   save,
   input: createInput(canvas),
   settings: save.get('settings'),
@@ -161,6 +162,20 @@ Object.assign(game.ui, {
       game.ui.gallery.show();
     },
   }),
+});
+
+// Audio: silent until the first click/key (browser autoplay rules), then loads lazily.
+const settings = save.get('settings');
+game.audio = createAudio(game.assets, camera, { master: settings.master, music: settings.music, sfx: settings.sfx });
+const unlockAudio = () => game.audio.unlock();
+window.addEventListener('pointerdown', unlockAudio, { once: true, capture: true });
+window.addEventListener('keydown', unlockAudio, { once: true, capture: true });
+// Interface sounds for every button.
+uiRoot.addEventListener('click', (e) => {
+  if (/** @type {HTMLElement} */ (e.target).closest?.('.btn')) game.audio.sfx('ui_click', { volume: 0.6 });
+});
+uiRoot.addEventListener('pointerover', (e) => {
+  if (/** @type {HTMLElement} */ (e.target).closest?.('.btn')) game.audio.sfx('ui_hover', { volume: 0.35, minGap: 0.06 });
 });
 
 game.post = createPost(renderer, camera);

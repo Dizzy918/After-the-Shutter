@@ -79,6 +79,23 @@ export function createPlayer(game) {
       object.rotation.y = facing;
     }
     animateBody(dt);
+    footsteps(dt);
+  }
+
+  /** Footsteps: one per stride, on cobbles in 1926 and paving today. */
+  let stride = 0;
+  function footsteps(dt) {
+    const v = Math.hypot(velocity.x, velocity.z);
+    if (v < 0.6) {
+      stride = 0.45;
+      return;
+    }
+    stride += v * dt;
+    const len = v > PLAYER.walkSpeed + 0.8 ? 1.5 : 1.0;
+    if (stride >= len) {
+      stride = 0;
+      game.audio?.sfx(game.world?.name === 'past' ? 'footstep_cobble' : 'footstep_paving', { volume: 0.35, rate: 0.92 + Math.random() * 0.16 });
+    }
   }
 
   /** Rigged model: idle / walk / run by speed (no-op for the placeholder). */

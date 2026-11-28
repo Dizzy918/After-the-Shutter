@@ -26,6 +26,12 @@ _(written at the end of the night)_
   - Batch-02 images wired in as they arrived: title art on the title screen, the ending-card background, the locked gallery slot (`.jpg` accepted as well as `.png`), painted skylines across the river in both times, and the item icons.
   - **Playtester, please check:** frame rate on an ordinary laptop (aim ≥ 30 fps; `?debug` shows FPS); anything floating, sunk into the ground or facing the wrong way; NPC animations (walk/idle/cheer/the sergeant's jig, the horse rearing, the dog); helmets flying when the horse bolts; the photo still shows the scene.
 
+- **Phase 7 — audio: done in code; waiting for sound files.** `public/assets/audio/` is still empty, so the game is silent for now, but every sound in ASSETS.md §4 is wired and plays the moment its file lands (`.mp3` or `.ogg`, exact names from §4; footsteps as `footstep_cobble_1…4` / `footstep_paving_1…4`).
+  - Music + ambience per time (title → `music_title`, falling back to `music_1926_loop`), cross-faded; all 15 interactions + the whistle have SFX and their voice line (§4.3); chain reactions (crowd cheer/gasp/scatter, horse whinny + gallop loop, dog bark + run loop, lorry splash, crate smash); last-10-seconds tick; shutter + flash; travel charge/whoosh; ending sting + "new ending"; UI hover/click; footsteps per surface; Alfie's headline and Kearney's speech voice lines (rate-limited); "Oi! You there!" on arrest.
+  - **New:** the photographer now counts down out loud in the last 4 s ("Hold still, everyone…", "Three…", "Two…", "One…" from `countdown.photographer`) — this was missing before.
+  - Audio unlocks on the first click/key. Volumes (master/music/effects) come from the saved settings; the sliders arrive in Phase 8.
+  - **Playtester, please check (once sounds are in):** nothing too loud, voice lines match the speech bubbles, no sound keeps playing after travelling.
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.
@@ -39,6 +45,8 @@ _(written at the end of the night)_
 7. **The working-port ending keeps its 48 code-built containers** instead of 48 textured `container.glb` copies (that would cost ~100 extra draw calls).
 8. **The 1926 lorry model is the box-body truck from the assets pack**, desaturated and darkened; GAME_DESIGN says flatbed with sacks, but there's no flatbed model. Swap back to the code lorry by deleting `lorry_1920s.glb` from the model list in `src/core/models.js` if you prefer.
 9. **Name labels over NPCs stay for now** (grey-box helpers); Phase 8 decides whether to keep them.
+
+10. **Voice lines play together with the speech bubbles** (the bubble text stays as subtitles). Alfie's headline and Kearney's speech repeat at most every 14 s / 20 s so they don't drown the scene.
 
 ## Questions for the director
 

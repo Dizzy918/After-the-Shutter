@@ -37,6 +37,9 @@ export function createStateMachine(game) {
     game.scene = world.scene;
     game.colliders = world.colliders;
     game.post?.setWorld(name);
+    game.audio?.ambience(name === 'past' ? 'amb_1926_loop' : 'amb_present_loop');
+    game.audio?.music(name === 'past' ? 'music_1926_loop' : 'music_present_loop');
+    if (changed) game.audio?.stopLoops();
     if (changed) game.speech?.clear();
     world.scene.add(game.player.object);
     game.worldItems.showHand(name === 'past'); // the held item stays in 1926
@@ -138,6 +141,7 @@ export function createStateMachine(game) {
       enter() {
         this.t = 0;
         useWorld('past');
+        game.audio?.music(['music_title', 'music_1926_loop']);
         game.worlds.past.reset();
         game.player.object.visible = false;
         game.ui.title.show({
@@ -184,6 +188,8 @@ export function createStateMachine(game) {
       enter() {
         this.t = 0;
         this.swapped = false;
+        game.audio?.sfx('travel_charge');
+        game.audio?.sfx('travel_whoosh', { delay: TRAVEL.fadeIn * 0.6 });
         game.ui.prompt.hide();
       },
       update(dt) {
@@ -216,6 +222,8 @@ export function createStateMachine(game) {
       arrest: null,
       enter() {
         this.arrest = null;
+        this.lastWhole = 99;
+        this.countdown = 0;
         clock.reset();
         clock.start();
         if (!game.save.get('firstRunDone')) game.save.set('firstRunDone', true);
@@ -232,10 +240,27 @@ export function createStateMachine(game) {
         clock.update(dt);
         game.timeLeft = clock.left;
         game.ui.hud.setTimer(clock.left);
+        this.lastSeconds(clock.left);
         playStep(dt);
         game.interactions.update(dt);
         updateInventoryHud();
         if (clock.done) go('SHUTTER');
+      },
+      /** Ticking in the last 10 s; the photographer counts down in the last 4 s (GAME_DESIGN §7). */
+      lastSeconds(left) {
+        const whole = Math.ceil(left);
+        if (whole !== this.lastWhole) {
+          this.lastWhole = whole;
+          if (whole <= 10 && whole > 0) game.audio?.sfx('clock_tick', { volume: whole <= 3 ? 1 : 0.7 });
+        }
+        const lines = t.list('countdown.photographer');
+        const step = lines.length ? lines.length - Math.ceil(left) + 1 : 0; // 4 lines: at 4, 3, 2, 1 s left
+        if (lines.length && left <= lines.length && step > this.countdown) {
+          if (this.countdown === 0) game.audio?.sfx('vo_whitlock_countdown');
+          this.countdown = step;
+          const who = game.cast?.npcs.photographer;
+          if (who) game.speech.say(who.object, lines[Math.min(step, lines.length) - 1], { height: 2.8, seconds: 1.1 });
+        }
       },
       exit() {
         clock.stop();
@@ -251,6 +276,8 @@ export function createStateMachine(game) {
       result: null,
       enter() {
         this.t = 0;
+        game.audio?.sfx('shutter_click');
+        game.audio?.sfx('flash_pop', { delay: 0.05 });
         // posed_in_frame is decided at t = 60 from where the player stands.
         if (posedInFrame(game.flags.all(), game.player.position, POSE_MARK)) game.flags.set('posed_in_frame');
         // The photograph, taken before the flash covers the screen.
@@ -277,6 +304,7 @@ export function createStateMachine(game) {
         this.swapped = false;
         this.params = params;
         this.colour = params.fromBlack ? '#000' : '#fffdf6';
+        game.audio?.sfx('travel_whoosh', { delay: 0.2 });
       },
       update(dt) {
         this.t += dt;
@@ -315,6 +343,8 @@ export function createStateMachine(game) {
         }
         const ending = currentEnding();
         if (ending) {
+          game.audio?.sfx('sting_ending', { delay: 0.6 });
+          if (params.isNew) game.audio?.sfx('ending_unlock', { delay: 1.6 });
           const ordered = [...game.data.endings.endings].sort((a, b) => a.priority - b.priority);
           game.ui.arrival.play({
             ending,
@@ -384,6 +414,8 @@ export function createStateMachine(game) {
     officer.faceTowards(p.x, p.z);
     officer.play('gestureBig');
     game.speech.say(officer.object, game.data.interactions.arrest.bark, { loud: true, seconds: 3 });
+    game.audio?.sfx('vo_hobbs_oi');
+    game.audio?.sfx('whistle_police', { delay: 0.9 });
   }
 
   function pause() {

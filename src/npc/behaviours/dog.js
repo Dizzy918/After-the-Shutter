@@ -24,6 +24,8 @@ export function createDog(ctx) {
         mode = 'barking';
         npc.faceTowards(ctx.npcs.horse.position.x, ctx.npcs.horse.position.z);
         npc.play('bark');
+        ctx.game.audio?.loop('dog_run_loop', false);
+        ctx.game.audio?.sfx('dog_bark');
         ctx.horse.dogBarked();
       },
     });
@@ -41,6 +43,8 @@ export function createDog(ctx) {
       mode = 'chase';
       dropT = 0.35; // hop down off the sacks
       npc.play('bark', 0.5, 'idle');
+      ctx.game.audio?.sfx('dog_bark');
+      ctx.game.audio?.loop('dog_run_loop', true, 0.7);
       const path = ctx.cast.pathAround([npc.position.x, npc.position.z], [at.x, at.z]);
       npc.goTo(path, {
         speed: SPEED,
@@ -62,6 +66,7 @@ export function createDog(ctx) {
         if (barkT <= 0) {
           barkT = 1.6;
           npc.play('bark');
+          ctx.game.audio?.sfx('dog_bark', { minGap: 0.8 });
           ctx.horse.dogBarked();
         }
       }

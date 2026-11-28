@@ -78,6 +78,7 @@ export function createInteractions(game) {
     say(i.id, i.bark);
     if (i.theft) game.onTheft?.(i); // arrest rule (gameplay/arrest.js)
     effects[i.id]?.(game, i);
+    game.audio?.interaction(i.id);
   }
 
   function pickUp(entry) {
@@ -85,6 +86,7 @@ export function createInteractions(game) {
     game.worldItems.remove(entry);
     const dropped = game.inventory.take(entry.itemId);
     if (dropped) game.worldItems.dropAtPlayer(dropped);
+    game.audio?.sfx('pickup');
   }
 
   /** F: use the held item (throw the ball, blow the whistle). */
@@ -100,12 +102,14 @@ export function createInteractions(game) {
     if (use.setsFlag) game.flags.set(use.setsFlag);
     say(use.id, use.bark);
     effects[use.id]?.(game, use);
+    game.audio?.interaction(use.id);
   }
 
   /** Q: drop the held item at the player's feet. */
   function dropHeld() {
     const id = game.inventory.drop();
     if (id) game.worldItems.dropAtPlayer(id);
+    if (id) game.audio?.sfx('drop');
   }
 
   return {

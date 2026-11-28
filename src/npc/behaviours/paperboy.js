@@ -43,6 +43,7 @@ export function createPaperboy(ctx) {
         const lines = bribed ? [bark] : t.list('ambient.alfie');
         const line = lines.filter(Boolean)[Math.floor(Math.random() * lines.length)];
         if (line) ctx.speech.say(npc.object, line, { loud: bribed });
+        if (line && !bribed) ctx.game.audio?.sfx('vo_alfie_headline', { minGap: 14, volume: 0.8 });
       }
     },
     reset() {

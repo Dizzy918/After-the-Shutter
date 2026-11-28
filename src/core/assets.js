@@ -19,3 +19,8 @@ export function assetUrl(path) {
 export function iconPath(itemId) {
   return `assets/images/icon_${itemId}.png`;
 }
+
+/** Every existing file under a folder, e.g. listAssets('assets/audio/sfx/'). */
+export function listAssets(prefix) {
+  return files.filter((f) => f.startsWith(prefix));
+}

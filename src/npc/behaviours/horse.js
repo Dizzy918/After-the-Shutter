@@ -20,8 +20,17 @@ export function createHorse(ctx) {
     bolting = true;
     if (npc.collider) npc.collider.enabled = false;
     npc.play('rear', 0.9, 'idle');
+    ctx.game.audio?.sfx('horse_whinny');
     ctx.cast.later(0.6, () => {
-      npc.goTo(HORSE_BOLT.slice(1), { speed: GALLOP, anim: 'gallop', onArrive: () => npc.play('idle') });
+      ctx.game.audio?.loop('horse_gallop_loop', true);
+      npc.goTo(HORSE_BOLT.slice(1), {
+        speed: GALLOP,
+        anim: 'gallop',
+        onArrive: () => {
+          npc.play('idle');
+          ctx.game.audio?.loop('horse_gallop_loop', false);
+        },
+      });
     });
   }
 
@@ -35,6 +44,7 @@ export function createHorse(ctx) {
       else if (rearCooldown <= 0 && npc) {
         rearCooldown = 2.4;
         npc.play('rear', 1.2);
+        ctx.game.audio?.sfx('horse_whinny', { minGap: 2, volume: 0.8 });
       }
     },
     untie() {

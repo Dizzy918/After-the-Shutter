@@ -46,9 +46,11 @@ export function createCrowd(ctx) {
     /** Everyone bounces and cheers for a while. */
     cheer(seconds = 3) {
       cheerT = Math.max(cheerT, seconds);
+      ctx.game.audio?.sfx('crowd_cheer', { minGap: 2 });
     },
     /** A short flinch away from a crash. */
     startle(x, z) {
+      ctx.game.audio?.sfx('crowd_gasp', { minGap: 1 });
       for (const mb of members) {
         if (mb.gone || mb.mode !== 'idle') continue;
         const d = Math.hypot(mb.x - x, mb.z - z);
@@ -68,6 +70,7 @@ export function createCrowd(ctx) {
     },
     /** Run from a point (the bolting horse). */
     scatterFrom(x, z, radius) {
+      ctx.game.audio?.sfx('crowd_scatter', { minGap: 3 });
       for (const mb of members) {
         if (mb.gone || mb.mode === 'scatter') continue;
         const d = Math.hypot(mb.x - x, mb.z - z);
