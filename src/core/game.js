@@ -54,9 +54,15 @@ export function createStateMachine(game) {
     game.cameraRig.follow(0, game.player.position, true);
   }
 
+  /** Where the camera looks when stepping out of the booth: the middle of the plaza, not the alley wall. */
+  const PLAZA_VIEW = [1, 3];
+
   function placePlayerAtBoothExit() {
     const e = game.worlds.present.booth.exit;
-    placePlayerAt(e.x, e.z, e.facing);
+    const dx = PLAZA_VIEW[0] - e.x;
+    const dz = PLAZA_VIEW[1] - e.z;
+    const len = Math.hypot(dx, dz) || 1;
+    placePlayerAt(e.x, e.z, [dx / len, dz / len]);
   }
 
   function playStep(dt) {
@@ -189,6 +195,9 @@ export function createStateMachine(game) {
         game.audio?.sfx('travel_charge');
         game.audio?.sfx('travel_whoosh', { delay: TRAVEL_FX.out.charge * 0.85 });
         game.ui.prompt.hide();
+        // Today freezes into glass, cracks and bursts towards you before the flash.
+        game.shatter?.capture();
+        game.shatter?.play({ crack: 0.14, fly: 0.62 });
       },
       update(dt) {
         this.t += dt;
@@ -283,6 +292,7 @@ export function createStateMachine(game) {
         this.t = 0;
         game.audio?.sfx('shutter_click');
         game.audio?.sfx('flash_pop', { delay: 0.05 });
+        game.shatter?.capture(); // 1926 at the instant of the photograph, shattered on the way back
         // posed_in_frame is decided at t = 60 from where the player stands.
         if (posedInFrame(game.flags.all(), game.player.position, POSE_MARK)) game.flags.set('posed_in_frame');
         // The photograph, taken before the flash covers the screen.
@@ -310,6 +320,9 @@ export function createStateMachine(game) {
         this.params = params;
         this.colour = params.fromBlack ? '#000' : '#fffdf6';
         game.audio?.sfx('travel_whoosh', { delay: 0.2 });
+        // Out of the white, the frozen 1926 frame cracks and blows apart to reveal today.
+        if (params.fromBlack) game.shatter?.stop();
+        else game.shatter?.play({ delay: 0.75, crack: 0.22, fly: 1.05, sepia: 0.55 });
       },
       update(dt) {
         this.t += dt;

@@ -64,7 +64,9 @@ export function createFlash(ui) {
 
 /** Per-world grade. */
 export const GRADES = {
-  past: { ao: 1.0, bloom: [0.85, 0.55, 0.62], exposure: 1.45, sat: 0.66, tint: [1.05, 0.98, 0.88], lift: 0.025, vignette: 0.5, grain: 0.07 },
+  // No AO in 1926: in the dark fog it barely shows, it costs a second full scene render,
+  // and its halos read as dark blotches around people and props.
+  past: { ao: 0, bloom: [0.85, 0.55, 0.62], exposure: 1.45, sat: 0.66, tint: [1.05, 0.98, 0.88], lift: 0.025, vignette: 0.5, grain: 0.07 },
   present: { ao: 0.9, bloom: [0.22, 0.4, 0.92], exposure: 0.9, sat: 0.94, tint: [1.02, 1.0, 0.97], lift: 0.01, vignette: 0.26, grain: 0.02 },
 };
 

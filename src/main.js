@@ -42,6 +42,7 @@ import { registerFonts } from './ui/fonts.js';
 import { createSettings } from './ui/settings.js';
 import { createCredits } from './ui/credits.js';
 import { createCinematic } from './cinematic/cinematic.js';
+import { createShatter } from './world/shatter.js';
 // Licence log for the Credits screen (docs/ASSETS.md §6, owned by the assets teammate).
 import assetsDoc from '../docs/ASSETS.md?raw';
 import { preloadModels } from './core/models.js';
@@ -204,7 +205,8 @@ Object.assign(game.ui, {
   title: createTitle(uiRoot, {
     onStart() {
       game.requestLock();
-      game.machine.go(save.get('firstRunDone') ? 'TRAVEL_OUT' : 'PRESENT_BASELINE');
+      // Every session starts in today's Limehouse at the time machine, never straight in 1926.
+      game.machine.go('PRESENT_BASELINE');
     },
     onGallery() {
       game.ui.gallery.show();
@@ -248,6 +250,7 @@ uiRoot.addEventListener('pointerover', (e) => {
   if (/** @type {HTMLElement} */ (e.target).closest?.('.btn')) game.audio.sfx('ui_hover', { volume: 0.35, minGap: 0.06 });
 });
 
+game.shatter = createShatter();
 game.cinematic = createCinematic(uiRoot, { sfx: (name) => game.audio.sfx(name) });
 // What shiny things reflect: a foggy, lamp-lit night / a bright sky (world/environment.js).
 game.worlds.past.scene.environment = buildEnvironment(renderer, 'past');
@@ -311,6 +314,9 @@ function frame(timestamp) {
   game.audio?.update?.(realDt);
   // The title art is opaque: don't spend a full 3D frame on the scene hidden behind it.
   if (!game.ui.title.coversScene) game.post.render(game.scene, camera, timestamp / 1000);
+  // Time-travel shards on top of the world (and the frame grab they start from).
+  game.shatter.update(dt);
+  game.shatter.render(renderer);
   game.viewfinder.render(realDt);
   lockHint.update();
   game.debug.update(dt);
