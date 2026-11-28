@@ -116,11 +116,17 @@ function roof(b, minX, maxX, minZ, maxZ, h) {
   b.box('roof', minX - 0.25, maxX + 0.25, h, h + 0.35, minZ - 0.25, maxZ + 0.25);
 }
 
-/** Distant fog-coloured silhouettes (unlit, unfogged) so the fog has depth. */
+/**
+ * Distant fog-coloured silhouettes (unlit, unfogged) so the fog has depth:
+ * terraces with pitched roofs, chimney stacks, the odd church spire or
+ * warehouse, and a scatter of lamp-lit windows facing the wharf.
+ */
 function buildSkyline(chimneys) {
   const mats = {
-    near: new THREE.MeshBasicMaterial({ color: 0x353d46, fog: false }),
-    far: new THREE.MeshBasicMaterial({ color: 0x3e4750, fog: false }),
+    near: new THREE.MeshBasicMaterial({ color: 0x2c333b, fog: false }),
+    far: new THREE.MeshBasicMaterial({ color: 0x39424b, fog: false }),
+    lit: new THREE.MeshBasicMaterial({ color: 0x7a5a30, fog: false }),
+    litFar: new THREE.MeshBasicMaterial({ color: 0x5a4a38, fog: false }),
   };
   const b = new StaticBuilder(mats);
   const ring = [
@@ -137,23 +143,57 @@ function buildSkyline(chimneys) {
     const [x1, z1] = seg.to;
     const len = Math.hypot(x1 - x0, z1 - z0);
     const count = Math.floor(len / 7);
+    const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
+    // Which way the frontage faces: towards the wharf.
+    const nx = alongX ? 0 : -Math.sign(x0);
+    const nz = alongX ? -Math.sign(z0) : 0;
+    const lit = seg.layer === 'near' ? 'lit' : 'litFar';
     for (let i = 0; i < count; i++) {
       const t = (i + 0.5) / count;
       const x = x0 + (x1 - x0) * t;
       const z = z0 + (z1 - z0) * t;
       const w = 5 + rnd() * 4;
       const h = 7 + rnd() * (seg.layer === 'far' ? 16 : 10);
-      const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
+      const warehouse = rnd() < 0.15;
       b.boxAt(seg.layer, x, h / 2, z, alongX ? w : seg.depth, h, alongX ? seg.depth : w);
-      if (rnd() < 0.45) {
-        const cx = x + (rnd() - 0.5) * 3;
-        b.boxAt(seg.layer, cx, h + 3, z, 0.9, 6, 0.9); // chimney
-        if (seg.layer === 'near') chimneys.push([cx, h + 6, z]);
+      // Roof: a pitched ridge along the street (terraces) or a flat parapet (warehouses).
+      if (warehouse) b.boxAt(seg.layer, x, h + 0.4, z, alongX ? w + 0.2 : seg.depth + 0.2, 0.8, alongX ? seg.depth + 0.2 : w + 0.2);
+      else {
+        const half = seg.depth / 2;
+        const pitch = half * (0.55 + rnd() * 0.3);
+        const prism = new THREE.CylinderGeometry(1, 1, w + 0.3, 3, 1);
+        prism.rotateZ(Math.PI / 2); // axis along X, one edge up
+        prism.rotateX(-Math.PI / 2); // ridge on top
+        prism.scale(1, pitch / 1.5, half / 0.866);
+        if (!alongX) prism.rotateY(Math.PI / 2);
+        b.add(seg.layer, prism, x, h + pitch / 3, z);
       }
-      if (rnd() < 0.06) b.add(seg.layer, new THREE.ConeGeometry(1.4, 12, 6), x, h + 6, z); // church spire
+      if (rnd() < 0.45) {
+        const cx = x + (alongX ? (rnd() - 0.5) * 3 : 0);
+        const cz = z + (alongX ? 0 : (rnd() - 0.5) * 3);
+        b.boxAt(seg.layer, cx, h + 2.5, cz, alongX ? 1.4 : 0.8, 5, alongX ? 0.8 : 1.4); // chimney stack
+        if (seg.layer === 'near') chimneys.push([cx, h + 5.5, cz]);
+      }
+      if (rnd() < 0.05) {
+        b.boxAt(seg.layer, x, h + 4, z, 3, 8, 3); // church tower
+        b.add(seg.layer, new THREE.ConeGeometry(1.9, 12, 4).rotateY(Math.PI / 4), x, h + 14, z); // spire
+      }
+      // Lamp-lit windows on the frontage: a few per building, most of them dark.
+      const floors = Math.floor((h - 2) / 3);
+      const cols = Math.floor(w / 2.2);
+      for (let f = 0; f < floors; f++) {
+        for (let c = 0; c < cols; c++) {
+          if (rnd() > 0.16) continue;
+          const a = (c + 0.5) / cols - 0.5;
+          const wx = x + (alongX ? a * w : nx * (seg.depth / 2 + 0.02));
+          const wz = z + (alongX ? nz * (seg.depth / 2 + 0.02) : a * w);
+          const wy = 2.2 + f * 3;
+          b.boxAt(lit, wx, wy, wz, alongX ? 0.8 : 0.05, 1.2, alongX ? 0.05 : 0.8);
+        }
+      }
     }
   }
-  const g = b.build('skyline', { noShadow: ['near', 'far'] });
+  const g = b.build('skyline', { noShadow: ['near', 'far', 'lit', 'litFar'] });
   g.traverse((o) => { if (o.isMesh) o.receiveShadow = false; });
   return g;
 }
