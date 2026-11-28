@@ -23,14 +23,14 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 - **4 — Variety: done.** Everyone now varies in skin tone, hair and build (the 1926 dockers too — Limehouse drew dockers from everywhere). Today's passers-by get seeded random everyday outfits (the office worker wears a suit), and the present has people who stay put: sitting on the benches and at the café tables (now and then sipping a drink), two chatting with their hands by the railing, one queueing at the coffee kiosk. They glance at you when you walk past.
 - **11 — Time-travel transition: done.** Travelling to 1926 is now a ~2.5 s cinematic: the present "charges" — the view pulls in, smears towards the centre, splits into colour fringes and drains to sepia — then burns to white, and 1926 develops out of an over-exposed sepia print, landing slightly wide and settling. Coming back, the shutter flash's white develops into today from sepia into full colour, as if the photograph comes to life. After an arrest it stays a plain fade from black. The 60-second clock only starts once you've arrived. All 12 endings re-checked.
 - **16 — Less boxy 1926 buildings: done.** Every 1926 building now has a pitched Welsh-slate roof (CC0 texture) with brick gable ends and a ridge, a stone cornice under the eaves and a dark plinth; the terraces have chimney stacks with clay pots on the ridge (smoking), painted front doors with lit fanlights, stone surrounds and steps between the ground-floor windows, and cast-iron drainpipes. The warehouse and the pub got pitched roofs, cornices and drainpipes too (the pub has a chimney). Today's converted buildings keep their flat modern roofs.
-
-- Also added: `roof_slate_1926*.jpg` (ambientCG RoofingTiles003, CC0) for the 1926 roofs.
+- **17 — Background life: done.** Gulls wheel over the river in both times (flapping in bursts, gliding, banking). In 1926, people pass behind (and sometimes linger at) nine of the lit windows near the street; the barge has a flickering lantern and two bargemen (one sitting with a pipe, both breathing vapour); lit boats drift through the murk on the far river. Today, a river clipper and a small boat cross the Thames.
 
 ### New text keys for the writer (round 2)
 - `hud.viewfinder` — label under the photographer's viewfinder inset (placeholder: "Through the lens").
 
 ### Assets added tonight (please review, assets teammate)
 - 8 CC0 ambientCG texture sets in `public/assets/textures/` (colour + normal, most + roughness), all logged in ASSETS.md §6 and MANIFEST.md: `paving_slabs_modern`, `brick_stock_modern`, `render_concrete`, `glass_curtain`, `facade_office_brick`, `facade_office_concrete`, `brick_warehouse_modern`, `brick_red_modern`. They replace `paving_modern.jpg`, `glass_facade.jpg` and `brick_clean_modern.jpg` in the present; those files are untouched, just unused now.
+- `roof_slate_1926*.jpg` (ambientCG RoofingTiles003, CC0) for the 1926 roofs.
 
 ### Decisions I made (round 2)
 - R2-1: Slow-motion beats also slow the 60 s clock for that moment (≤1 s of real time).

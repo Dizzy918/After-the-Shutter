@@ -136,6 +136,7 @@ function breathers() {
   breatherList.push({ root: game.player.object, fast: v.x * v.x + v.z * v.z > 25 });
   for (const n of Object.values(game.cast.npcs)) if (n.rig && n.id !== 'dog') breatherList.push({ root: n.object, fast: n.anim === 'run' });
   for (const mb of game.worlds.past.npcs.crowd.members) if (mb.object) breatherList.push({ root: mb.object, fast: false });
+  for (const p of game.worlds.past.life.people) breatherList.push(p);
   return breatherList;
 }
 
@@ -144,6 +145,7 @@ game.worlds.past.update = (dt) => {
   game.arrest.update();
   scrollTextures(game.worlds.past.scrolling, dt);
   game.worlds.past.water?.update(dt);
+  game.worlds.past.life.update(dt);
   game.worlds.past.vapour.update(dt, camera.position, breathers());
   game.physics.update(dt, game.player.position, game.player.velocity);
   game.cast.update(dt);

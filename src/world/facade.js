@@ -13,7 +13,8 @@ export function hash(x, y, z) {
  * @param {{minX:number,maxX:number,minZ:number,maxZ:number}} r footprint
  * @param {number} h building height
  * @param {(y:number, along:number) => boolean} [keep] skip windows where this returns false
- * @param {{ lit?: string, dark?: string, litRatio?: number, width?: number, height?: number, floorH?: number, firstY?: number, spacing?: number, frame?: string | null }} [opts]
+ * @param {{ lit?: string, dark?: string, litRatio?: number, width?: number, height?: number, floorH?: number, firstY?: number, spacing?: number, frame?: string | null, collect?: any[] }} [opts]
+ *   collect: lit windows are pushed here as { face, x, y, z, w, h } (centre of the glass)
  *   frame: material for glazing bars, sill and lintel (default: 'windowFrame' when the palette has it, i.e. 1926)
  */
 export function windowGrid(b, face, r, h, keep = () => true, opts = {}) {
@@ -35,6 +36,10 @@ export function windowGrid(b, face, r, h, keep = () => true, opts = {}) {
       const roll = hash(a, y, face.charCodeAt(0));
       const mat = roll < litRatio ? (roll < litRatio * 0.4 ? litDim : lit) : dark;
       const cy = y + height / 2;
+      if (opts.collect && mat !== dark) {
+        const [x, z] = face === 'e' ? [r.maxX + 0.08, a] : face === 'w' ? [r.minX - 0.08, a] : face === 'n' ? [a, r.minZ - 0.08] : [a, r.maxZ + 0.08];
+        opts.collect.push({ face, x, y: cy, z, w: width, h: height });
+      }
       if (face === 'e') b.boxAt(mat, r.maxX + 0.03, cy, a, 0.08, height, width);
       else if (face === 'w') b.boxAt(mat, r.minX - 0.03, cy, a, 0.08, height, width);
       else if (face === 'n') b.boxAt(mat, a, cy, r.minZ - 0.03, width, height, 0.08);

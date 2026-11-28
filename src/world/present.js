@@ -8,6 +8,7 @@ import { createPresentMaterials, applyTextures, scrollTextures } from './materia
 import { fittedGeometry } from '../core/models.js';
 import { skylineStrip } from './skyline.js';
 import { createWater } from './water.js';
+import { createLife } from './life.js';
 import { addPresentSigns } from './signs.js';
 import { buildCraneStatic } from './crane.js';
 import { windowGrid, hash } from './facade.js';
@@ -76,6 +77,7 @@ export function createPresentWorld(game) {
 
   const lighting = createPresentLighting(scene);
   const walkers = createAmbientWalkers(scene, colliders, PRESENT_ROUTES, game.speech ?? null);
+  const life = createLife('present', scene); // gulls, a river clipper
 
   const warned = new Set();
   /** The photo for this arrival (the crate billboard uses it). */
@@ -152,6 +154,7 @@ export function createPresentWorld(game) {
       water?.update(dt);
       booth.update(dt);
       walkers.update(dt, game.player?.position ?? null);
+      life.update(dt);
       for (const g of active) g.userData.update?.(dt);
       plaque?.update(dt);
     },

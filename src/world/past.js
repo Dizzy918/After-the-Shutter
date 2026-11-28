@@ -10,7 +10,7 @@ import { pitchedRoof, chimneyStacks, cornice, frontDoors, drainpipes } from './r
 
 /**
  * @param {import('./colliders.js').Colliders} colliders
- * @returns {{ root: THREE.Group, dynamic: ReturnType<typeof buildPastProps>, materials: ReturnType<typeof createPastMaterials>, chimneys: number[][] }}
+ * @returns {{ root: THREE.Group, dynamic: ReturnType<typeof buildPastProps>, materials: ReturnType<typeof createPastMaterials>, chimneys: number[][], litWindows: any[] }}
  */
 export function buildPast(colliders) {
   const mats = createPastMaterials();
@@ -20,16 +20,18 @@ export function buildPast(colliders) {
 
   /** Chimney tops [x, y, z], for the smoke (world/vapour.js). */
   const chimneys = [];
+  /** Lit windows, for passing silhouettes (world/life.js). */
+  const litWindows = [];
   buildGround(b, colliders);
   buildWarehouse(b, colliders);
-  buildPub(b, colliders, chimneys);
-  for (const bl of L.BUILDINGS) building(b, colliders, bl, chimneys);
+  buildPub(b, colliders, chimneys, litWindows);
+  for (const bl of L.BUILDINGS) building(b, colliders, bl, chimneys, litWindows);
   buildMapEdges(b, colliders);
   const dynamic = buildPastProps(b, mats, colliders, root);
 
   root.add(b.build('past-static', { noShadow: ['water', 'windowLit', 'windowLitDim', 'windowDark', 'windowFrame', 'chalk'] }));
   root.add(buildSkyline(chimneys));
-  return { root, dynamic, materials: mats, chimneys };
+  return { root, dynamic, materials: mats, chimneys, litWindows };
 }
 
 function buildGround(b, colliders) {
@@ -67,7 +69,7 @@ function buildWarehouse(b, colliders) {
   windowGrid(b, 'e', W, W.h, (y, z) => !(y < D.h + 1 && z > D.minZ - 0.8 && z < D.maxZ + 0.8));
 }
 
-function buildPub(b, colliders, chimneys) {
+function buildPub(b, colliders, chimneys, litWindows) {
   const P = L.PUB;
   b.box('brickRed', P.minX, P.maxX, 0, P.h, P.minZ, P.maxZ);
   colliders.addBox({ minX: P.minX, maxX: P.maxX, minZ: P.minZ, maxZ: P.maxZ, maxY: P.h, blocksCamera: true, tag: 'pub' });
@@ -81,18 +83,18 @@ function buildPub(b, colliders, chimneys) {
   // Hanging pub sign on a bracket beside the door.
   b.box('iron', dx - 1.1, dx, 3.3, 3.36, dz - 1.2, dz - 1.15);
   b.box('paintGreen', dx - 0.95, dx - 0.25, 2.45, 3.25, dz - 1.2, dz - 1.15);
-  windowGrid(b, 'w', P, P.h, (y, z) => !(y < 3 && Math.abs(z - dz) < 1.4), { litRatio: 0.75 });
-  windowGrid(b, 'n', P, P.h, () => true, { litRatio: 0.75 });
+  windowGrid(b, 'w', P, P.h, (y, z) => !(y < 3 && Math.abs(z - dz) < 1.4), { litRatio: 0.75, collect: litWindows });
+  windowGrid(b, 'n', P, P.h, () => true, { litRatio: 0.75, collect: litWindows });
 }
 
-function building(b, colliders, bl, chimneys) {
+function building(b, colliders, bl, chimneys, litWindows) {
   b.box(bl.mat, bl.minX, bl.maxX, 0, bl.h, bl.minZ, bl.maxZ);
   colliders.addBox({ minX: bl.minX, maxX: bl.maxX, minZ: bl.minZ, maxZ: bl.maxZ, maxY: bl.h, blocksCamera: true, tag: bl.id });
   // Victorian details: cornice and plinth, a slate roof, doors, drainpipes, chimney stacks.
   cornice(b, bl, bl.h);
   const r = pitchedRoof(b, bl, bl.h, { wall: bl.mat });
   for (const face of bl.windows) {
-    windowGrid(b, face, bl, bl.h, () => true);
+    windowGrid(b, face, bl, bl.h, () => true, { collect: litWindows });
     if (bl.mat === 'brickTerrace') frontDoors(b, face, bl);
     drainpipes(b, face, bl, bl.h);
   }
