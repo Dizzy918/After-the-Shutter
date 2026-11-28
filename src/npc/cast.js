@@ -13,6 +13,8 @@ import { createCraneDrop } from './behaviours/crane.js';
 import { createSceneProps } from './behaviours/props.js';
 import { createParticles } from '../world/particles.js';
 import { NAV_HUBS, WAREHOUSE, CAMERA_TRIPOD } from '../world/layout.js';
+
+const _fwd = new THREE.Vector3(0, 0, 1);
 import { t } from '../core/text.js';
 
 /** Who says each interaction's bark (ids from data/interactions.json → character ids). */
@@ -210,11 +212,27 @@ export function createPastCast(game) {
         n.lookAt = watching.has(n) || near ? eyes : null;
       }
       for (const n of Object.values(npcs)) n.update(dt);
-      // Name labels only near the player: less clutter, fewer draw calls.
+      // One name at a time, like noticing someone: only the nearest character
+      // close by and in front of the camera, faded in and out.
       const p = game.player.position;
+      game.camera?.getWorldDirection?.(_fwd);
+      let pick = null;
+      let best = LABEL_RANGE;
+      for (const n of Object.values(npcs)) {
+        const dx = n.position.x - p.x;
+        const dz = n.position.z - p.z;
+        const d = Math.hypot(dx, dz);
+        if (d < best && (d < 1.2 || (dx * _fwd.x + dz * _fwd.z) / (d || 1) > 0.55)) {
+          best = d;
+          pick = n;
+        }
+      }
       for (const n of Object.values(npcs)) {
         const label = n.label ?? (n.label = n.object.children.find((c) => c.userData.isLabel) ?? false);
-        if (label) label.visible = Math.hypot(n.position.x - p.x, n.position.z - p.z) < LABEL_RANGE;
+        if (!label) continue;
+        const m = label.material;
+        m.opacity += ((n === pick ? 1 : 0) - m.opacity) * Math.min(1, dt * 6);
+        label.visible = m.opacity > 0.02;
       }
       ctx.particles.update(dt);
     },

@@ -36,8 +36,9 @@ export function makeLabel(text, opts = {}) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.SpriteMaterial({ map: tex, fog: false, depthWrite: false, transparent: true });
+  mat.color.setScalar(0.8); // below the bloom threshold: a caption, not a neon sign
   const sprite = new THREE.Sprite(mat);
-  const scale = 0.0085;
+  const scale = 0.0066;
   sprite.scale.set(canvas.width * scale, canvas.height * scale, 1);
   sprite.renderOrder = 10;
   sprite.userData.isLabel = true; // hidden in the 1926 photograph

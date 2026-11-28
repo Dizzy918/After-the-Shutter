@@ -40,6 +40,7 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 - **After the list — working port (docks_never_closed):** The 48 containers were toy-bright flat boxes. They now have a corrugated-steel skin drawn in code (ribs with a matching normal map, rails, corner posts, rust streaks, grime) in real sun-faded fleet colours. The ship-to-shore crane got portal beams, cross-bracing, an operator's cab and hoist ropes, and its yellow is less saturated. The ship's white bridge block (it glared) got rows of dark windows, a wheelhouse deck, a funnel and a red waterline band.
 - **After the list — street trees:** The faceted Kenney planter trees are replaced by code-built trees: a weathering-steel planter with soil, a leaning trunk forking into branches, and a crown of about 150 alpha-tested leaf cards per tree with outward normals, colour variation and a gentle sway, all in one draw call. Leaf cards are excluded from AO, which drew them as solid quads. `tree_planter.glb` is no longer loaded but stays in `public/assets/` for the assets teammate to decide.
 - **After the list — today's windows:** Window panes were flat navy rectangles. They now have powder-coated aluminium frames (mullion, transom, sill, head) and reflective glass: a sky-to-street gradient under the real environment reflection. The plain brick mid-rise blocks across the river and behind the street, which had no windows at all, now get framed windows on the side facing the wharf and a parapet coping.
+- **After the list — name labels:** Every NPC within 5 m showed a big glowing name label, so a crowd became a wall of signs. Now only one name shows: the nearest character within 5 m in front of the camera (or right beside you). It fades in and out, is about a quarter smaller and sits below the bloom threshold, so it reads as a caption rather than a neon sign.
 - Fix: three r187 dropped `PCFSoftShadowMap` (it silently fell back to hard PCF), so shadows now use PCF with a soft radius on the sun.
 
 ### New text keys for the writer (round 2)
@@ -52,6 +53,7 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 - Six `*_normal.jpg` normal maps derived by code from the teammate's T1–T6 textures (regenerate if a colour texture changes).
 
 ### Decisions I made (round 2)
+- R2-7 Name labels: one at a time (nearest within 5 m that you are facing), faded, smaller. This keeps your "only within a few metres" rule. To go back, show every label within `LABEL_RANGE` in src/npc/cast.js.
 - R2-6 Item 7 done as a proportion refinement of the current models, not a new model pack (too risky before the freeze). Values in `HUMAN_BONE_SCALE` (src/core/models.js); set them to 1 to undo.
 - R2-5 Ambience is synthesised rather than downloaded (no network fetch of sound files needed, zero licence risk); swap in CC0 recordings later if the synth gulls/horn sound too artificial.
 - R2-1: Slow-motion beats also slow the 60 s clock for that moment (≤1 s of real time).
