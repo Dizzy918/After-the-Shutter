@@ -26,6 +26,15 @@ export function createPastMaterials() {
     brickRed: tex(std(0x6a3127), 'brick_red_1926.jpg', 3, 0xffffff, 0, { bump: 2.5 }),
     brickTerrace: tex(std(0x4b3f37), 'brick_soot_1926.jpg', 3, 0xc8b8a8, 0, { bump: 2.5 }),
     roof: std(0x272b31, 0.7),
+    // Welsh slate (CC0 ambientCG RoofingTiles003); slateZ = the same for ridges along Z.
+    slate: tex(std(0x3a3f45, 0.8), 'roof_slate_1926.jpg', 2.4, 0x7c8288, 0, { normal: 'roof_slate_1926_normal.jpg', rough: 'roof_slate_1926_rough.jpg', wet: false }),
+    slateZ: tex(std(0x3a3f45, 0.8), 'roof_slate_1926.jpg', 2.4, 0x7c8288, 0, { normal: 'roof_slate_1926_normal.jpg', rough: 'roof_slate_1926_rough.jpg', rotate: true }),
+    ridge: std(0x24272b, 0.6),
+    stone: tex(std(0x77736a, 0.9), 'granite_quay.jpg', 2, 0xa8a296, 0, { bump: 1.5 }),
+    plinth: std(0x2a2724, 0.9),
+    pot: std(0x6e4030, 0.85),
+    doorBlack: std(0x141618, 0.45),
+    doorBlue: std(0x1c2836, 0.45),
     timber: tex(std(0x3b2a1d), 'timber_dock.jpg', 2.5, 0xffffff, 0, { bump: 1.5 }),
     timberLight: tex(std(0x6b5236), 'timber_dock.jpg', 2.5, 0xe0c8a8),
     crate: tex(std(0x7a6040), 'crate_wood.jpg', 1, 0xd8c8b0),
@@ -123,8 +132,10 @@ export function applyTextures(mats, assets) {
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       t.anisotropy = 4;
+      if (info.rotate) t.rotation = Math.PI / 2;
       return t;
     };
+    if (info.rotate) map.rotation = Math.PI / 2;
     if (info.normal && assets.has(`assets/textures/${info.normal}`)) {
       mat.normalMap = extra(info.normal);
       mat.normalScale.setScalar(info.normalScale ?? 1);

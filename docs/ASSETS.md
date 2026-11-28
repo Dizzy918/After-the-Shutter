@@ -212,6 +212,7 @@ Fill this in as assets are added. The Credits screen and README are generated fr
 | `textures/facade_office_concrete*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Facade020A | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
 | `textures/brick_warehouse_modern*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Bricks097 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
 | `textures/brick_red_modern*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Bricks085 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
+| `textures/roof_slate_1926*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=RoofingTiles003 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
 
 ## 7. Higgsfield generation log
 

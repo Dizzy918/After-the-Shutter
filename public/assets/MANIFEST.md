@@ -159,3 +159,6 @@ Not in the repo yet (the game skips missing sounds silently): `amb_1926_loop`, `
 | textures/brick_red_modern.jpg | present: pub red brick, pale mortar (1.5 m per tile) | 124 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
 | textures/brick_red_modern_normal.jpg | present: pub red brick, pale mortar (1.5 m per tile) — normal map (OpenGL) | 114 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
 | textures/brick_red_modern_rough.jpg | present: pub red brick, pale mortar (1.5 m per tile) — roughness | 61 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/roof_slate_1926.jpg | 1926 Welsh slate roof (2.4 m per tile) | 197 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/roof_slate_1926_normal.jpg | 1926 slate roof — normal map (OpenGL) | 335 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/roof_slate_1926_rough.jpg | 1926 slate roof — roughness | 293 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |

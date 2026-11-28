@@ -6,6 +6,7 @@ import { createPastMaterials } from './materials.js';
 import { buildPastProps } from './pastProps.js';
 import * as L from './layout.js';
 import { windowGrid, hash } from './facade.js';
+import { pitchedRoof, chimneyStacks, cornice, frontDoors, drainpipes } from './roofs.js';
 
 /**
  * @param {import('./colliders.js').Colliders} colliders
@@ -17,11 +18,11 @@ export function buildPast(colliders) {
   const root = new THREE.Group();
   root.name = 'past';
 
-  buildGround(b, colliders);
-  buildWarehouse(b, colliders);
-  buildPub(b, colliders);
   /** Chimney tops [x, y, z], for the smoke (world/vapour.js). */
   const chimneys = [];
+  buildGround(b, colliders);
+  buildWarehouse(b, colliders);
+  buildPub(b, colliders, chimneys);
   for (const bl of L.BUILDINGS) building(b, colliders, bl, chimneys);
   buildMapEdges(b, colliders);
   const dynamic = buildPastProps(b, mats, colliders, root);
@@ -54,7 +55,10 @@ function buildWarehouse(b, colliders) {
     b.box('brickSoot', p.minX, p.maxX, p.minY, p.maxY, p.minZ, p.maxZ);
     colliders.addBox({ ...p, blocksCamera: true, tag: 'warehouse' });
   }
-  roof(b, W.minX, W.maxX, W.minZ, W.maxZ, W.h);
+  cornice(b, W, W.h);
+  pitchedRoof(b, W, W.h, { wall: 'brickSoot', pitch: 3.2 });
+  drainpipes(b, 'e', { ...W, minZ: W.minZ, maxZ: -1.6 }, W.h);
+  drainpipes(b, 'e', { ...W, minZ: 3.6, maxZ: W.maxZ }, W.h);
   // Painted wall sign (art replaces it later) and the hoist arm above the doors.
   b.box('paintSign', W.maxX, W.maxX + 0.05, 9.6, 10.9, -7, 7);
   b.box('timber', W.maxX, W.maxX + 1.4, 10.2, 10.5, 0.85, 1.15);
@@ -63,11 +67,14 @@ function buildWarehouse(b, colliders) {
   windowGrid(b, 'e', W, W.h, (y, z) => !(y < D.h + 1 && z > D.minZ - 0.8 && z < D.maxZ + 0.8));
 }
 
-function buildPub(b, colliders) {
+function buildPub(b, colliders, chimneys) {
   const P = L.PUB;
   b.box('brickRed', P.minX, P.maxX, 0, P.h, P.minZ, P.maxZ);
   colliders.addBox({ minX: P.minX, maxX: P.maxX, minZ: P.minZ, maxZ: P.maxZ, maxY: P.h, blocksCamera: true, tag: 'pub' });
-  roof(b, P.minX, P.maxX, P.minZ, P.maxZ, P.h);
+  cornice(b, P, P.h);
+  const pubRoof = pitchedRoof(b, P, P.h, { wall: 'brickRed', pitch: 2.8 });
+  chimneys.push(...chimneyStacks(b, pubRoof, 'brickRed', 7));
+  drainpipes(b, 'n', P, P.h);
   const [dx, dz] = P.door;
   b.box('timber', dx - 0.06, dx, 0, 2.3, dz - 0.6, dz + 0.6);
   b.box('windowLit', dx - 0.07, dx - 0.02, 2.35, 2.75, dz - 0.55, dz + 0.55);
@@ -81,15 +88,15 @@ function buildPub(b, colliders) {
 function building(b, colliders, bl, chimneys) {
   b.box(bl.mat, bl.minX, bl.maxX, 0, bl.h, bl.minZ, bl.maxZ);
   colliders.addBox({ minX: bl.minX, maxX: bl.maxX, minZ: bl.minZ, maxZ: bl.maxZ, maxY: bl.h, blocksCamera: true, tag: bl.id });
-  roof(b, bl.minX, bl.maxX, bl.minZ, bl.maxZ, bl.h);
-  for (const face of bl.windows) windowGrid(b, face, bl, bl.h, () => true);
-  // A couple of chimneys on the terraces.
-  if (bl.mat === 'brickTerrace' && bl.maxX - bl.minX > 6) {
-    for (let x = bl.minX + 2.5; x < bl.maxX - 1; x += 5) {
-      b.boxAt('brickTerrace', x, bl.h + 1.1, (bl.minZ + bl.maxZ) / 2, 0.8, 1.6, 0.8);
-      chimneys.push([x, bl.h + 1.9, (bl.minZ + bl.maxZ) / 2]);
-    }
+  // Victorian details: cornice and plinth, a slate roof, doors, drainpipes, chimney stacks.
+  cornice(b, bl, bl.h);
+  const r = pitchedRoof(b, bl, bl.h, { wall: bl.mat });
+  for (const face of bl.windows) {
+    windowGrid(b, face, bl, bl.h, () => true);
+    if (bl.mat === 'brickTerrace') frontDoors(b, face, bl);
+    drainpipes(b, face, bl, bl.h);
   }
+  if (bl.mat === 'brickTerrace') chimneys.push(...chimneyStacks(b, r, bl.mat));
 }
 
 function buildMapEdges(b, colliders) {
