@@ -62,6 +62,31 @@ export function createPastMaterials() {
  * sky, muted paint. Textures with a normal (and sometimes roughness) map are
  * CC0 from ambientCG (docs/ASSETS.md §6). Tiles are real sizes in metres.
  */
+let glassTex = null;
+/** Reflection gradient for window panes (lighter sky at the top, darker street below, one soft streak). */
+function glassTexture() {
+  if (glassTex || typeof document === 'undefined') return glassTex;
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 128;
+  const g = c.getContext('2d');
+  const v = g.createLinearGradient(0, 0, 0, 128);
+  v.addColorStop(0, '#8d9ba6');
+  v.addColorStop(0.55, '#5a6872');
+  v.addColorStop(1, '#3a454d');
+  g.fillStyle = v;
+  g.fillRect(0, 0, 64, 128);
+  const d = g.createLinearGradient(0, 0, 64, 128);
+  d.addColorStop(0.35, 'rgba(255,255,255,0)');
+  d.addColorStop(0.45, 'rgba(255,255,255,0.18)');
+  d.addColorStop(0.55, 'rgba(255,255,255,0)');
+  g.fillStyle = d;
+  g.fillRect(0, 0, 64, 128);
+  glassTex = new THREE.CanvasTexture(c);
+  glassTex.colorSpace = THREE.SRGBColorSpace;
+  return glassTex;
+}
+
 export function createPresentMaterials() {
   const pbr = (name, extra = {}) => ({ normal: `${name}_normal.jpg`, ...extra });
   return {
@@ -81,7 +106,9 @@ export function createPresentMaterials() {
     renderGrey: tex(std(0x9c9a94, 0.9), 'render_concrete.jpg', 2.2, 0xa8a69e, 0, pbr('render_concrete', { rough: 'render_concrete_rough.jpg' })),
     navy: std(0x1f2731, 0.55),
     slate: std(0x34383d, 0.6),
-    glass: std(0x2c3c46, 0.06, 0.85),
+    // Window glass: a sky-to-street reflection gradient under the real environment reflection.
+    glass: std(0xffffff, 0.07, 0.75, { map: glassTexture() }),
+    windowFrame: std(0x3a3d40, 0.5, 0.6), // powder-coated aluminium (windowGrid adds frames when present)
     towerGlass: tex(std(0x7c8c98, 0.1, 0.85), 'glass_curtain.jpg', 26, 0xe8eef2, 0, pbr('glass_curtain', { rough: 'glass_curtain_rough.jpg', normalScale: 0.4 })),
     facadeBrick: tex(std(0x8a6a58, 0.8), 'facade_office_brick.jpg', 13, 0xd8d0c8, 0, pbr('facade_office_brick', { normalScale: 0.6 })),
     facadeConcrete: tex(std(0x8a8a88, 0.8), 'facade_office_concrete.jpg', 13, 0xd8d4cc, 0, pbr('facade_office_concrete', { normalScale: 0.6 })),

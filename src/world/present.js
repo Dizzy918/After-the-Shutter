@@ -362,7 +362,27 @@ function buildMidRise(mats) {
       const h = 10 + hash(x, z, 1) * 16;
       const w = 7 + hash(z, x, 2) * 2;
       const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
-      b.boxAt(keys[i++ % keys.length], x, h / 2, z, alongX ? w : depth, h, alongX ? depth : w);
+      const key = keys[i++ % keys.length];
+      b.boxAt(key, x, h / 2, z, alongX ? w : depth, h, alongX ? depth : w);
+      // Plain brick blocks get windows on the side facing the wharf, with
+      // steel frames, and a coping on the parapet (the facade textures have their own).
+      if (key === 'stock' || key === 'stockGrey') {
+        const nx = alongX ? 0 : -Math.sign(x0);
+        const nz = alongX ? -Math.sign(z0) : 0;
+        const face = depth / 2 + 0.04;
+        const cols = Math.floor((w - 1) / 1.9);
+        for (let fy = 1.4; fy < h - 1.5; fy += 3.2) {
+          for (let c = 0; c < cols; c++) {
+            const a = (c + 0.5) / cols - 0.5;
+            const along = a * (w - 1);
+            const wx = alongX ? x + along : x + nx * face;
+            const wz = alongX ? z + nz * face : z + along;
+            b.boxAt('steel', wx, fy + 0.85, wz, alongX ? 1.3 : 0.06, 1.75, alongX ? 0.06 : 1.3);
+            b.boxAt('glass', wx + nx * 0.02, fy + 0.85, wz + nz * 0.02, alongX ? 1.16 : 0.06, 1.6, alongX ? 0.06 : 1.16);
+          }
+        }
+        b.boxAt('steel', x, h + 0.08, z, (alongX ? w : depth) + 0.15, 0.16, (alongX ? depth : w) + 0.15);
+      }
     }
   };
   strip(-70, -48, 70, -48, 10);
