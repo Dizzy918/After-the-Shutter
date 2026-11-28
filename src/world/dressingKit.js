@@ -7,6 +7,7 @@ import { posedGeometry, vertexColourMaterial, riggedModel } from '../core/models
 import { attachToHead } from '../npc/placeholders.js';
 import { createGestures } from '../npc/gestures.js';
 import { createHeadLook } from '../npc/headLook.js';
+import { buildGoggles, wearGoggles } from '../npc/goggles.js';
 import { presentOutfit } from '../npc/ambient.js';
 
 /** Posed model geometry, cached (statues and standing people share them). */
@@ -26,7 +27,7 @@ export const kitMats = {
   steel: new THREE.MeshStandardMaterial({ color: 0x9aa4ac, metalness: 0.8, roughness: 0.35 }),
   white: new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.6 }),
   wood: new THREE.MeshStandardMaterial({ color: 0xa77d50, roughness: 0.7 }),
-  glass: new THREE.MeshStandardMaterial({ color: 0x9fd4e6, metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x000000, metalness: 0, roughness: 0.05, transparent: true, opacity: 0.08, depthWrite: false, envMapIntensity: 0.25 }), // clear shop glass: a faint darkening plus reflections (a light tint washes out what's behind)
   brass: new THREE.MeshStandardMaterial({ color: 0xc8963c, metalness: 0.85, roughness: 0.3 }),
   skin: new THREE.MeshStandardMaterial({ color: 0xd8c0a0, roughness: 0.8 }),
 };
@@ -214,16 +215,17 @@ export function plinth(w, h, d, o = {}) {
 
 /**
  * A bronze person (Con tipping his cap, Pemberton with a hand raised, Kearney speaking…).
- * @param {{ armUp?: boolean, cap?: boolean, mat?: THREE.Material, scale?: number }} [o]
+ * @param {{ armUp?: boolean, cap?: boolean, goggles?: boolean, mat?: THREE.Material, colours?: Record<string, number>, scale?: number }} [o]
+ *   colours: painted like a person (a waxwork) instead of one material
  */
 export function statuePerson(o = {}) {
   const mat = o.mat ?? kitMats.bronze;
   const g = new THREE.Group();
-  const model = posed(o.cap ? 'human' : 'human_suit', {}, o.armUp ? 'cheer' : 'idle', o.armUp ? 0.45 : 0.3);
+  const model = posed(o.cap || o.colours ? 'human' : 'human_suit', o.colours ?? {}, o.armUp ? 'cheer' : 'idle', o.armUp ? 0.45 : 0.3);
   if (model) {
-    g.add(new THREE.Mesh(model, mat));
+    g.add(new THREE.Mesh(model, o.colours ? vertexColourMaterial : mat));
     if (o.cap) g.add(box(mat, 0.28, 0.05, 0.3, 0, 1.73, 0.03));
-    if (o.goggles) g.add(box(kitMats.brass, 0.22, 0.06, 0.07, 0, 1.66, 0.1));
+    if (o.goggles) g.add(o.colours || o.mat ? buildGoggles() : buildGoggles({ metal: mat, strap: mat })); // a waxwork wears the real brass
     g.scale.setScalar(o.scale ?? 1.6);
     g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
     return g;
@@ -238,7 +240,11 @@ export function statuePerson(o = {}) {
     g.add(arm);
   }
   if (o.cap) g.add(box(mat, 0.42, 0.07, 0.46, 0, HUMAN_HEIGHT + 0.2, 0.06));
-  if (o.goggles) g.add(box(kitMats.brass, 0.36, 0.08, 0.1, 0, HUMAN_HEIGHT - 0.12, HUMAN_RADIUS - 0.02));
+  if (o.goggles) {
+    const gog = buildGoggles({ metal: mat, strap: mat });
+    gog.position.set(0, HUMAN_HEIGHT - 0.1, HUMAN_RADIUS - 0.12);
+    g.add(gog);
+  }
   g.scale.setScalar(o.scale ?? 1.6);
   g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
   return g;
@@ -295,7 +301,7 @@ export function people(spots, colours, o = {}) {
       rig.object.scale.multiplyScalar(outfit.scale);
       rig.object.traverse((m) => { if (m.isMesh) m.castShadow = true; });
       p.add(rig.object);
-      if (o.goggles) attachToHead(p, rig, Object.assign(box(kitMats.brass, 0.22, 0.06, 0.07, 0, 1.66, 0.1), { castShadow: false }));
+      if (o.goggles) wearGoggles(rig, { shadows: false });
       if (o.cameras) p.add(box(kitMats.black, 0.14, 0.1, 0.08, 0.06, 1.25, 0.2));
       const clipName = o.clip ?? 'idle';
       const clip = rig.clips.find((c) => c.name === clipName) ?? rig.clips.find((c) => c.name === 'idle');
@@ -319,7 +325,11 @@ export function people(spots, colours, o = {}) {
         head.position.y = HUMAN_HEIGHT - 0.12;
         p.add(body, head);
       }
-      if (o.goggles) p.add(box(kitMats.brass, 0.34, 0.08, 0.1, 0, HUMAN_HEIGHT - 0.05, 0.22));
+      if (o.goggles) {
+        const gog = buildGoggles({ shadows: false });
+        gog.position.set(0, HUMAN_HEIGHT - 0.05, 0.18);
+        p.add(gog);
+      }
       if (o.cameras) p.add(box(kitMats.black, 0.16, 0.11, 0.08, 0.08, 1.45, 0.34));
       if (o.hiVis) p.add(box(matFor(0xff8a1e), 0.64, 0.5, 0.64, 0, 1.1, 0));
     }

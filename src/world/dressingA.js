@@ -30,8 +30,9 @@ export const DRESSING_A = {
     g.add(box(kitMats.slate, 1.3, 0.25, z1 - z0, x0 + 0.65, 0.125, (z0 + z1) / 2));
     g.add(box(kitMats.glass, 0.04, 2.8, z1 - z0, x0 + 1.3, 1.65, (z0 + z1) / 2));
     g.add(box(kitMats.slate, 1.35, 0.12, z1 - z0 + 0.1, x0 + 0.66, 3.1, (z0 + z1) / 2));
-    const floorGlow = box(new THREE.MeshStandardMaterial({ color: 0xfff2d0, emissive: 0xfff2d0, emissiveIntensity: 0.9 }), 1.1, 0.02, 1.2, x0 + 0.65, 0.26, 8.3);
-    const wax = statuePerson({ goggles: true, mat: new THREE.MeshStandardMaterial({ color: 0x23262d, roughness: 0.6 }), scale: 1 });
+    const floorGlow = box(new THREE.MeshStandardMaterial({ color: 0x6a6258, emissive: 0xfff2d0, emissiveIntensity: 0.25 }), 1.1, 0.02, 1.2, x0 + 0.65, 0.26, 8.3);
+    // Dressed as the traveller (player.js colours): dark coat and trousers, brown hair, brass goggles.
+    const wax = statuePerson({ goggles: true, colours: { Shirt: 0x23262d, Pants: 0x1c1d22, Hair: 0x4a3020 }, scale: 1 });
     wax.position.set(x0 + 0.65, 0.26, 8.3);
     wax.rotation.y = Math.PI / 2;
     const poster = signPlane(signTexture(ctx.assets, 'assets/images/poster_mystery_man.png', t('signs.museum').split(' — '), { w: 512, h: 768, bg: '#1b1b22', fg: '#e8d29a' }), 1.6, 2.4);

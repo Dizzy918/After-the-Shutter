@@ -6,6 +6,7 @@ import { PLAYER } from '../world/layout.js';
 import { riggedModel } from '../core/models.js';
 import { createGestures } from '../npc/gestures.js';
 import { createHeadLook } from '../npc/headLook.js';
+import { buildGoggles } from '../npc/goggles.js';
 
 const ACCEL = 11; // how fast velocity reaches the target (1/s)
 const BRAKE = 9; // a little slower to stop than to start: there's weight behind it
@@ -333,30 +334,8 @@ function buildBody() {
     b.position.set(0.03, y, 0.128);
     return b;
   });
-  // Real goggles pushed up on the forehead: two brass-rimmed round lenses of
-  // smoked glass, a bridge, and a leather strap round the head.
-  const brass = new THREE.MeshStandardMaterial({ color: 0xb08a48, metalness: 0.85, roughness: 0.32 });
-  const smoked = new THREE.MeshStandardMaterial({ color: 0x2a2014, metalness: 0.5, roughness: 0.06 });
-  const leather = new THREE.MeshStandardMaterial({ color: 0x3a2616, roughness: 0.75 });
-  const gog = new THREE.Group();
-  for (const side of [-1, 1]) {
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.044, 0.04, 18), brass);
-    rim.rotation.x = Math.PI / 2;
-    rim.position.set(side * 0.05, 0, 0.012);
-    const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.042, 18), smoked);
-    lens.rotation.x = Math.PI / 2;
-    lens.position.set(side * 0.05, 0, 0.014);
-    gog.add(rim, lens);
-  }
-  gog.add(new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.012, 0.014), brass));
-  const band = new THREE.Mesh(new THREE.TorusGeometry(0.098, 0.009, 6, 28), leather);
-  band.rotation.x = Math.PI / 2;
-  band.scale.set(1, 1.12, 1);
-  band.position.set(0, -0.005, -0.09);
-  gog.add(band);
-  gog.rotation.x = -0.35; // tipped up onto the forehead
-  gog.position.set(0, 1.675, 0.125);
-  gog.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  // Real goggles pushed up on the forehead (npc/goggles.js).
+  const gog = buildGoggles();
   goggles.geometry.dispose();
   goggles.visible = false;
   satchel.position.set(0.23, 0.92, 0.02);
