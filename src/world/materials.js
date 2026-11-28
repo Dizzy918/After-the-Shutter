@@ -4,9 +4,13 @@
 import * as THREE from 'three';
 import { vertexColourMaterial } from '../core/models.js';
 
-/** Attach texture info: file in assets/textures, metres per repeat, tint (multiplies the texture). */
-const tex = (mat, file, tile, tint = 0xffffff, scroll = 0) => {
-  mat.userData = { texture: `assets/textures/${file}`, tile, tint, scroll };
+/**
+ * Attach texture info: file in assets/textures, metres per repeat, tint (multiplies the texture).
+ * surface: bump = relief depth from the texture itself; wet = roughness from the texture
+ * (bright stone stays rough, dark gaps and puddles shine).
+ */
+const tex = (mat, file, tile, tint = 0xffffff, scroll = 0, surface = {}) => {
+  mat.userData = { texture: `assets/textures/${file}`, tile, tint, scroll, ...surface };
   return mat;
 };
 
@@ -15,13 +19,14 @@ const std = (color, roughness = 0.85, metalness = 0, extra = {}) =>
 
 export function createPastMaterials() {
   return {
-    cobbles: tex(std(0x3b3e43, 0.55), 'cobbles_wet_1926.jpg', 3),
-    granite: tex(std(0x5d6064, 0.8), 'granite_quay.jpg', 3),
-    brickSoot: tex(std(0x5b4b3d), 'brick_soot_1926.jpg', 3),
-    brickRed: tex(std(0x6a3127), 'brick_red_1926.jpg', 3),
-    brickTerrace: tex(std(0x4b3f37), 'brick_soot_1926.jpg', 3, 0xc8b8a8),
+    // Wet after rain: low roughness in the gaps, lamp highlights and reflections.
+    cobbles: tex(std(0x3b3e43, 0.95), 'cobbles_wet_1926.jpg', 3, 0xffffff, 0, { bump: 3, wet: true }),
+    granite: tex(std(0x5d6064, 0.9), 'granite_quay.jpg', 3, 0xffffff, 0, { bump: 2, wet: true }),
+    brickSoot: tex(std(0x5b4b3d), 'brick_soot_1926.jpg', 3, 0xffffff, 0, { bump: 2.5 }),
+    brickRed: tex(std(0x6a3127), 'brick_red_1926.jpg', 3, 0xffffff, 0, { bump: 2.5 }),
+    brickTerrace: tex(std(0x4b3f37), 'brick_soot_1926.jpg', 3, 0xc8b8a8, 0, { bump: 2.5 }),
     roof: std(0x272b31, 0.7),
-    timber: tex(std(0x3b2a1d), 'timber_dock.jpg', 2.5),
+    timber: tex(std(0x3b2a1d), 'timber_dock.jpg', 2.5, 0xffffff, 0, { bump: 1.5 }),
     timberLight: tex(std(0x6b5236), 'timber_dock.jpg', 2.5, 0xe0c8a8),
     crate: tex(std(0x7a6040), 'crate_wood.jpg', 1, 0xd8c8b0),
     iron: std(0x23272c, 0.5, 0.6),
@@ -45,7 +50,7 @@ export function createPastMaterials() {
 /** Bright, clean, saturated present-day palette (sky blue, white, sandstone, leaf green, glass teal). */
 export function createPresentMaterials() {
   return {
-    paving: tex(std(0xcdbf9f, 0.8), 'paving_modern.jpg', 2, 0xf4ece0), // ~0.5 m slabs
+    paving: tex(std(0xcdbf9f, 0.8), 'paving_modern.jpg', 2, 0xf4ece0, 0, { bump: 1 }), // ~0.5 m slabs
     deck: tex(std(0xa3794c, 0.75), 'timber_dock.jpg', 2.5, 0xffe0c0),
     stone: std(0xb9b4a8, 0.8),
     water: tex(std(0x2c6a80, 0.12, 0.25), 'water_thames.jpg', 10, 0x8ad0e0, 0.015),
@@ -94,6 +99,11 @@ export function applyTextures(mats, assets) {
     map.anisotropy = 4;
     mat.map = map;
     mat.color.set(info.tint);
+    if (info.bump) {
+      mat.bumpMap = map;
+      mat.bumpScale = info.bump;
+    }
+    if (info.wet) mat.roughnessMap = map;
     mat.needsUpdate = true;
     if (info.scroll) scrolling.push(mat);
   }

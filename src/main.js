@@ -13,6 +13,7 @@ import { createPastWorld } from './world/pastWorld.js';
 import { scrollTextures } from './world/materials.js';
 import { createPresentWorld } from './world/present.js';
 import { createFlash, createPost } from './world/fx.js';
+import { buildEnvironment } from './world/environment.js';
 import { createPlayer } from './player/player.js';
 import { createFollowCamera } from './player/camera.js';
 import { createHud } from './ui/hud.js';
@@ -210,6 +211,11 @@ uiRoot.addEventListener('pointerover', (e) => {
 });
 
 game.cinematic = createCinematic(uiRoot, { sfx: (name) => game.audio.sfx(name) });
+// What shiny things reflect: a foggy, lamp-lit night / a bright sky (world/environment.js).
+game.worlds.past.scene.environment = buildEnvironment(renderer, 'past');
+game.worlds.past.scene.environmentIntensity = 0.55;
+game.worlds.present.scene.environment = buildEnvironment(renderer, 'present');
+game.worlds.present.scene.environmentIntensity = 0.7;
 game.post = createPost(renderer, camera);
 game.post.setWorld('present');
 game.post.setSize(window.innerWidth, window.innerHeight);
