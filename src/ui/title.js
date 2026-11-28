@@ -67,5 +67,9 @@ export function createTitle(ui, { onStart, onGallery, onSettings, onCredits }) {
     hide() {
       el.classList.add('hidden');
     },
+    /** True while the opaque title art fills the screen (the 3D scene behind it needn't be drawn). */
+    get coversScene() {
+      return el.classList.contains('with-art') && !el.classList.contains('hidden');
+    },
   };
 }
