@@ -5,7 +5,14 @@ Render does not auto-deploy on push yet; every deploy below was triggered by han
 
 ## Morning summary
 
-_(written at the end of the night)_
+**All build phases (5–9) are done and live, plus stretch goals 1, 2, 3 and 5.** Live: https://after-the-shutter.onrender.com (checked in a fresh browser session after the last deploys: title → run → ending, no console errors).
+
+- **Playable end to end:** 60-second runs, the 1926 photo at the flash, all **12 endings reachable by real play** (verified one by one headless), plaques, the endings gallery, combined-ending "echoes", Mrs Doyle's gossip hints (G), and the WANTED poster after an arrest.
+- **Looks and sounds like a game now:** real characters and animals (animated), textured 1926 and present, props, colour grade/fog/grain, all of the assets teammate's images, signs, voice lines, sound effects and fonts are wired in. Music tracks and a few SFX (crowd, horse, dog, splash, whistle, crane chain, lorry roll) aren't in `public/assets/` yet; they'll play automatically when they land.
+- **Menus:** title art, Settings (volumes, sensitivity, invert Y, "Show where police can see"), Credits (generated from the licence log), pause menu, first-run hints, loading bar, gamepad support. A teammate's particle intro/outro cinematic is merged too.
+- **Performance:** ~10 MB download; automatic quality step-down if a laptop drops below ~35 fps. Real-GPU frame rate still needs the playtester.
+- **Needs you:** 3 questions below (team names in Credits, NPC labels, code pushed by others), plus my 12 reversible decisions. **New text keys** for the writer are listed below. No GitHub issues were filed overnight.
+- **Before Sunday 07:00 freeze:** playtest on real laptops + Firefox/Edge, fix issues, then final deploy and README check (link, controls and credits are already in).
 
 ## Progress
 
