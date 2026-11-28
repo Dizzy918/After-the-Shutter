@@ -176,6 +176,12 @@ Fill this in as assets are added. The Credits screen and README are generated fr
 |---|---|---|---|---|
 | *(example)* `human.glb` | https://quaternius.com/… | Quaternius | CC0 | assets teammate |
 | `textures/*.jpg` (T1–T11) | Higgsfield (`gpt_image_2_6`), generated in Claude chat | team (AI-generated) | team-generated, Higgsfield trial | assets teammate |
+| `models/human.glb` ("Man in Long Sleeves") | https://poly.pizza/m/DLptRuewTn | Quaternius | CC0 1.0 | assets session |
+| `models/human_suit.glb` ("Man in Suit") | https://poly.pizza/m/mQnGoME1ez | Quaternius | CC0 1.0 | assets session |
+| `models/human_female.glb` ("Woman in Dress") | https://poly.pizza/m/zMyPlQXBzq | Quaternius | CC0 1.0 | assets session |
+| `models/human_female_casual.glb` ("Woman Casual") | https://poly.pizza/m/jpKRgGDxhk | Quaternius | CC0 1.0 | assets session |
+| `models/horse.glb` ("Horse") | https://poly.pizza/m/qvTrSG9pZF | Quaternius | CC0 1.0 | assets session |
+| `models/dog.glb` ("Shiba Inu") | https://poly.pizza/m/y4wdQpg767 | Quaternius | CC0 1.0 | assets session |
 
 ## 7. Higgsfield generation log
 

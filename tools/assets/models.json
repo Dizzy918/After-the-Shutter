@@ -1,0 +1,89 @@
+{
+  "human": {
+    "src": "incoming/models/DLptRuewTn.glb",
+    "out": "incoming/build/human.glb",
+    "scale": 0.3637,
+    "clips": {
+      "idle": "Man_Idle",
+      "walk": "Man_Walk",
+      "run": "Man_Run",
+      "interact": "Man_Punch",
+      "cheer": "Man_Clapping",
+      "sit": "Man_Sitting",
+      "stand": "Man_Standing",
+      "jump": "Man_Jump"
+    }
+  },
+  "human_suit": {
+    "src": "incoming/models/mQnGoME1ez.glb",
+    "out": "incoming/build/human_suit.glb",
+    "scale": 0.3637,
+    "clips": {
+      "idle": "Man_Idle",
+      "walk": "Man_Walk",
+      "run": "Man_Run",
+      "interact": "Man_Punch",
+      "cheer": "Man_Clapping",
+      "sit": "Man_Sitting",
+      "stand": "Man_Standing",
+      "jump": "Man_Jump"
+    }
+  },
+  "human_female": {
+    "src": "incoming/models/zMyPlQXBzq.glb",
+    "out": "incoming/build/human_female.glb",
+    "scale": 0.3637,
+    "clips": {
+      "idle": "Female_Idle",
+      "walk": "Female_Walk",
+      "run": "Female_Run",
+      "interact": "Female_Punch",
+      "cheer": "Female_Clapping",
+      "sit": "Female_Sitting",
+      "stand": "Female_Standing",
+      "jump": "Female_Jump"
+    }
+  },
+  "human_female_casual": {
+    "src": "incoming/models/jpKRgGDxhk.glb",
+    "out": "incoming/build/human_female_casual.glb",
+    "scale": 0.3637,
+    "clips": {
+      "idle": "Female_Idle",
+      "walk": "Female_Walk",
+      "run": "Female_Run",
+      "interact": "Female_Punch",
+      "cheer": "Female_Clapping",
+      "sit": "Female_Sitting",
+      "stand": "Female_Standing",
+      "jump": "Female_Jump"
+    }
+  },
+  "horse": {
+    "src": "incoming/models/qvTrSG9pZF.glb",
+    "out": "incoming/build/horse.glb",
+    "scale": 0.43,
+    "clips": {
+      "idle": "Idle",
+      "walk": "Walk",
+      "gallop": "Gallop",
+      "jump": "Gallop_Jump",
+      "eat": "Eating",
+      "kick": "Attack_Kick"
+    }
+  },
+  "dog": {
+    "src": "incoming/models/y4wdQpg767.glb",
+    "out": "incoming/build/dog.glb",
+    "scale": 0.21,
+    "clips": {
+      "idle": "Idle",
+      "idle_low": "Idle_2_HeadLow",
+      "walk": "Walk",
+      "run": "Gallop",
+      "bark": "Attack",
+      "jump": "Gallop_Jump",
+      "eat": "Eating"
+    }
+  }
+}
