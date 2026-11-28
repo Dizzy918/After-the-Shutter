@@ -175,6 +175,7 @@ Fill this in as assets are added. The Credits screen and README are generated fr
 | File | Source URL | Author | Licence | Added by |
 |---|---|---|---|---|
 | *(example)* `human.glb` | https://quaternius.com/… | Quaternius | CC0 | assets teammate |
+| `textures/*.jpg` (T1–T11) | Higgsfield (`gpt_image_2_6`), generated in Claude chat | team (AI-generated) | team-generated, Higgsfield trial | assets teammate |
 
 ## 7. Higgsfield generation log
 
@@ -182,3 +183,14 @@ Fill this in as assets are added. The Credits screen and README are generated fr
 |---|---|---|---|---|
 | *(mood frame, past)* | — | gpt_image_2_6 | 2026-11-28 | https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_223059_7b95ca32-ed4a-4a7d-b93c-0c61a09f0167.png |
 | *(mood frame, present)* | — | gpt_image_2_6 | 2026-11-28 | https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_223101_e233132b-62ef-427c-b146-31ebee16d3b8.png |
+| `textures/cobbles_wet_1926.jpg` | T1 | gpt_image_2_6 | 2026-11-28 | generated in Claude chat; 1k medium; tiles OK; https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_235743_2b894c3f-4d78-4b17-8590-cd6703e310d4.png |
+| `textures/brick_soot_1926.jpg` | T2 | gpt_image_2_6 | 2026-11-28 | generated in Claude chat; 1k medium; tiles OK; https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_235743_11514f25-ec95-4425-9092-904899ab5b14.png |
+| `textures/brick_red_1926.jpg` | T3 | gpt_image_2_6 | 2026-11-28 | generated in Claude chat; 1k medium; tiles OK; https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_235744_4a01155d-3c19-470f-9361-1fc992c86299.png |
+| `textures/timber_dock.jpg` | T4 | gpt_image_2_6 | 2026-11-28 | generated in Claude chat; 1k medium; tiles OK; https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_235743_ad37f9f6-288d-42bf-9721-1437de95ae54.png |
+| `textures/granite_quay.jpg` | T5 | gpt_image_2_6 | 2026-11-28 | generated in Claude chat; 1k medium; tiles OK; https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_235743_49cd2187-637c-4996-9ea2-8437db4c9135.png |
+| `textures/crate_wood.jpg` | T6 | gpt_image_2_6 | 2026-11-28 | generated in Claude chat; 1k medium; tiles OK; https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_235812_b500218e-7673-4764-87d6-bdcbddcebb1a.png |
+| `textures/paving_modern.jpg` | T7 | gpt_image_2_6 | 2026-11-28 | generated in Claude chat; 1k medium; tiles OK; https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_235745_f040c84d-7905-4f8f-993c-38afa89a6e4c.png |
+| `textures/glass_facade.jpg` | T8 | gpt_image_2_6 | 2026-11-28 | generated in Claude chat; 1k medium; tiles OK; https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_235744_d0595690-2cc1-40a3-be45-9807294a1d38.png |
+| `textures/brick_clean_modern.jpg` | T9 | gpt_image_2_6 | 2026-11-28 | generated in Claude chat; 1k medium; tiles OK; https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_235812_3a14c823-1288-4e14-9674-414b0ee6488c.png |
+| `textures/water_thames.jpg` | T10 | gpt_image_2_6 | 2026-11-28 | generated in Claude chat; 1k medium; tiles OK; https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_235745_b31862d4-bc27-4103-a17d-6ba3b20f33fe.png |
+| `textures/plaque_brass_blank.jpg` | T11 | gpt_image_2_6 | 2026-11-28 | generated in Claude chat; 1k medium; tiles OK; https://d8j0ntlcm91z4.cloudfront.net/user_3MhyWz42MjEgManZENOLc3W5smN/hf_20261127_235811_de2f9255-bd62-43e5-9723-927a7f4b2697.png |
