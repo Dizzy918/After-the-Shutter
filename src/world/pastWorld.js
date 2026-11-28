@@ -11,6 +11,7 @@ import { createWater } from './water.js';
 import * as L from './layout.js';
 import { createPastLighting } from './lighting.js';
 import { buildLampHaze } from './lampHaze.js';
+import { createVapour } from './vapour.js';
 import { buildCharacterPlaceholders } from '../npc/placeholders.js';
 
 /** @param {{ data: any }} game */
@@ -32,6 +33,8 @@ export function createPastWorld(game) {
   past.root.add(buildLampHaze()); // gaslight hanging in the fog under each lamp
   scene.add(past.root);
   const lighting = createPastLighting(scene);
+  // Drifting fog banks, chimney smoke and breath (main.js feeds it the people).
+  const vapour = createVapour(past.root, { chimneys: past.chimneys, fog: scene.fog });
   const npcs = buildCharacterPlaceholders({ data: game.data, colliders });
   scene.add(npcs.root);
 
@@ -58,6 +61,7 @@ export function createPastWorld(game) {
     /** Animated textures (the river), advanced by main.js. */
     scrolling,
     water,
+    vapour,
     /** Register extra run-state to rebuild at the start of every run. */
     onReset(fn) {
       resetters.push(fn);

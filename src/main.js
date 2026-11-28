@@ -126,11 +126,23 @@ game.onTheft = () => {
   for (const c of d.smallCrates) game.physics.add(c, game.physics.box(0.58, 0.58, 0.58), { mass: 4 });
 }
 
+/** Everyone whose breath shows in the cold 1926 air (world/vapour.js). */
+const breatherList = [];
+function breathers() {
+  breatherList.length = 0;
+  const v = game.player.velocity;
+  breatherList.push({ root: game.player.object, fast: v.x * v.x + v.z * v.z > 25 });
+  for (const n of Object.values(game.cast.npcs)) if (n.rig && n.id !== 'dog') breatherList.push({ root: n.object, fast: n.anim === 'run' });
+  for (const mb of game.worlds.past.npcs.crowd.members) if (mb.object) breatherList.push({ root: mb.object, fast: false });
+  return breatherList;
+}
+
 // Per-frame systems of the past.
 game.worlds.past.update = (dt) => {
   game.arrest.update();
   scrollTextures(game.worlds.past.scrolling, dt);
   game.worlds.past.water?.update(dt);
+  game.worlds.past.vapour.update(dt, camera.position, breathers());
   game.physics.update(dt, game.player.position, game.player.velocity);
   game.cast.update(dt);
 };

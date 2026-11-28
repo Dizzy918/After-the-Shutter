@@ -9,7 +9,7 @@ import { windowGrid, hash } from './facade.js';
 
 /**
  * @param {import('./colliders.js').Colliders} colliders
- * @returns {{ root: THREE.Group, dynamic: ReturnType<typeof buildPastProps>, materials: ReturnType<typeof createPastMaterials> }}
+ * @returns {{ root: THREE.Group, dynamic: ReturnType<typeof buildPastProps>, materials: ReturnType<typeof createPastMaterials>, chimneys: number[][] }}
  */
 export function buildPast(colliders) {
   const mats = createPastMaterials();
@@ -20,13 +20,15 @@ export function buildPast(colliders) {
   buildGround(b, colliders);
   buildWarehouse(b, colliders);
   buildPub(b, colliders);
-  for (const bl of L.BUILDINGS) building(b, colliders, bl);
+  /** Chimney tops [x, y, z], for the smoke (world/vapour.js). */
+  const chimneys = [];
+  for (const bl of L.BUILDINGS) building(b, colliders, bl, chimneys);
   buildMapEdges(b, colliders);
   const dynamic = buildPastProps(b, mats, colliders, root);
 
   root.add(b.build('past-static', { noShadow: ['water', 'windowLit', 'windowLitDim', 'windowDark', 'windowFrame', 'chalk'] }));
-  root.add(buildSkyline());
-  return { root, dynamic, materials: mats };
+  root.add(buildSkyline(chimneys));
+  return { root, dynamic, materials: mats, chimneys };
 }
 
 function buildGround(b, colliders) {
@@ -76,7 +78,7 @@ function buildPub(b, colliders) {
   windowGrid(b, 'n', P, P.h, () => true, { litRatio: 0.75 });
 }
 
-function building(b, colliders, bl) {
+function building(b, colliders, bl, chimneys) {
   b.box(bl.mat, bl.minX, bl.maxX, 0, bl.h, bl.minZ, bl.maxZ);
   colliders.addBox({ minX: bl.minX, maxX: bl.maxX, minZ: bl.minZ, maxZ: bl.maxZ, maxY: bl.h, blocksCamera: true, tag: bl.id });
   roof(b, bl.minX, bl.maxX, bl.minZ, bl.maxZ, bl.h);
@@ -85,6 +87,7 @@ function building(b, colliders, bl) {
   if (bl.mat === 'brickTerrace' && bl.maxX - bl.minX > 6) {
     for (let x = bl.minX + 2.5; x < bl.maxX - 1; x += 5) {
       b.boxAt('brickTerrace', x, bl.h + 1.1, (bl.minZ + bl.maxZ) / 2, 0.8, 1.6, 0.8);
+      chimneys.push([x, bl.h + 1.9, (bl.minZ + bl.maxZ) / 2]);
     }
   }
 }
@@ -105,7 +108,7 @@ function roof(b, minX, maxX, minZ, maxZ, h) {
 }
 
 /** Distant fog-coloured silhouettes (unlit, unfogged) so the fog has depth. */
-function buildSkyline() {
+function buildSkyline(chimneys) {
   const mats = {
     near: new THREE.MeshBasicMaterial({ color: 0x353d46, fog: false }),
     far: new THREE.MeshBasicMaterial({ color: 0x3e4750, fog: false }),
@@ -133,7 +136,11 @@ function buildSkyline() {
       const h = 7 + rnd() * (seg.layer === 'far' ? 16 : 10);
       const alongX = Math.abs(x1 - x0) > Math.abs(z1 - z0);
       b.boxAt(seg.layer, x, h / 2, z, alongX ? w : seg.depth, h, alongX ? seg.depth : w);
-      if (rnd() < 0.45) b.boxAt(seg.layer, x + (rnd() - 0.5) * 3, h + 3, z, 0.9, 6, 0.9); // chimney
+      if (rnd() < 0.45) {
+        const cx = x + (rnd() - 0.5) * 3;
+        b.boxAt(seg.layer, cx, h + 3, z, 0.9, 6, 0.9); // chimney
+        if (seg.layer === 'near') chimneys.push([cx, h + 6, z]);
+      }
       if (rnd() < 0.06) b.add(seg.layer, new THREE.ConeGeometry(1.4, 12, 6), x, h + 6, z); // church spire
     }
   }
