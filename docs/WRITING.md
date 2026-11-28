@@ -94,6 +94,18 @@ Other ending edits (28 Nov, writer may veto):
 
 ## Submission drafts
 
-- One-sentence pitch: _(task 6)_
-- 100-word description: _(task 6)_
-- Five talking points: _(task 6)_
+### One-sentence pitch
+
+> After the Shutter is a 3D browser game in which sixty seconds of mischief on a 1926 London wharf rewrite the next hundred years, and a single photograph decides how.
+
+### 100-word description (exactly 100 words, for the submission form)
+
+> After the Shutter is a third-person 3D browser game about the butterfly effect. A time traveller has sixty seconds on a foggy Limehouse wharf in May 1926, during the General Strike. Untie a horse, steal a whistle, bribe a paperboy, pinch a speech. When the press photographer's flash fires, you're pulled back to the same wharf today, transformed by what you did: a gangster's skyscraper, a workers' gin distillery, a statue of a horse, a world without weekends. Fifteen small actions, twelve endings, all decided by cause and effect. Every run takes just one minute. Can you find them all?
+
+### Five talking points (for the slides)
+
+1. **The butterfly effect, made literal.** You get sixty seconds and one photograph. Every ending is a chain the player can read: a tiny action, what happened next, what that means today. Example: one coin to a paperboy → a fake "STRIKE OVER!" headline → the crowd goes home → weekends were never invented.
+2. **One place, two times.** The 1926 wharf and today's riverside are built from the same map. You come back to the exact spot where you made the change and see it there: a statue, a skyscraper, a plaque telling the history you just wrote.
+3. **Favourite ending: The Bolting Horse.** Throw a ball near a sleeping dog and untie the cart horse. The dog wakes, chases, barks; Duchess bolts straight through the police line and the strike is won. Today she stands in bronze, rearing, in the middle of the plaza. Two harmless actions, one historic result.
+4. **Favourite ending: Nothing Changed… Almost.** Do nothing at all and the present looks the same, except for one pigeon in a tiny flat cap on the old crane. His name is Reginald, and there's a plaque. Even doing nothing has consequences.
+5. **How we built it.** Four people, 33 hours, a browser link anyone can play. Three.js and Vite, no game engine. All story content (characters, interactions, endings, every line of text) lives in data files, so writing, art and code moved in parallel. Endings are decided by a small, unit-tested rule engine over game flags. 2D art and voices were generated with Higgsfield; 3D models and sounds come from free libraries. Every push to `main` deploys automatically.
