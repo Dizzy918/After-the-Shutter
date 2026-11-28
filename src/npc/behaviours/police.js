@@ -98,7 +98,10 @@ export function createPolice(ctx) {
         chatter = 9 + Math.random() * 8;
         const lines = t.list('ambient.police');
         const speaker = line[Math.floor(Math.random() * line.length)];
-        if (lines.length && speaker && !state.get(speaker)?.knocked) ctx.speech.say(speaker.object, lines[Math.floor(Math.random() * lines.length)]);
+        if (lines.length && speaker && !state.get(speaker)?.knocked) {
+          ctx.speech.say(speaker.object, lines[Math.floor(Math.random() * lines.length)]);
+          speaker.gesture?.('talk', 2.2);
+        }
       }
     },
     reset() {

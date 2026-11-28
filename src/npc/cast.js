@@ -35,6 +35,11 @@ export function createPastCast(game) {
   const world = game.worlds.past;
   const npcs = {};
   for (const [id, obj] of Object.entries(world.npcs.byId)) npcs[id] = new Npc(id, obj);
+  // How each character stands when idle (npc/gestures.js).
+  for (const n of Object.values(npcs)) {
+    if (n.id.startsWith('constable') || n.id === 'sergeant' || n.id === 'owner') n.restGesture = 'behindBack';
+    else if (n.id === 'landlady' || n.id === 'gang') n.restGesture = 'hips';
+  }
 
   /** @type {{ at: number, fn: () => void }[]} */
   let timers = [];
@@ -102,7 +107,10 @@ export function createPastCast(game) {
     bark(interactionId, text) {
       if (!text) return;
       const speaker = npcs[BARK_SPEAKERS[interactionId]];
-      if (speaker) ctx.speech.say(speaker.object, text, { loud: interactionId === 'bribe_paperboy' });
+      if (speaker) {
+        ctx.speech.say(speaker.object, text, { loud: interactionId === 'bribe_paperboy' });
+        speaker.gesture(speaker.id === 'paperboy' ? 'wave' : Math.random() < 0.5 ? 'talk' : 'explain', 2.6, { left: Math.random() < 0.35 });
+      }
       else game.ui.toasts.show(text, 3.5);
     },
     /** #1: strike a pose for Walter. */
@@ -177,7 +185,11 @@ export function createPastCast(game) {
         kearneyT = notesTaken ? 4.5 : 7;
         const lines = t.list(notesTaken ? 'ambient.kearneyImprovised' : 'ambient.kearney');
         if (lines.length && !notesTaken) game.audio?.sfx('vo_kearney_speech_1', { minGap: 20, volume: 0.9 });
-        if (lines.length) ctx.speech.say(npcs.leader.object, lines[Math.floor(Math.random() * lines.length)], { loud: notesTaken, height: 2.6 });
+        if (lines.length) {
+          ctx.speech.say(npcs.leader.object, lines[Math.floor(Math.random() * lines.length)], { loud: notesTaken, height: 2.6 });
+          npcs.leader.gesture(Math.random() < 0.6 ? 'orate' : 'explain', 3.2);
+          ctx.crowd.rally(notesTaken ? 7 : 3);
+        }
       }
       for (const b of behaviours) b.update(dt);
       // Who looks at the stranger: officers while you're in their view cone, anyone else when you're close.

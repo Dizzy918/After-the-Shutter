@@ -234,7 +234,7 @@ export const CLIP_FOR = {
   gallop: ['gallop', 'run'],
   cheer: ['cheer'],
   jig: ['cheer'],
-  gestureBig: ['cheer'],
+  gestureBig: ['idle'], // arms: the orate gesture (npc/gestures.js)
   gesture: ['idle'],
   rear: ['jump', 'kick'],
   sleep: ['idle_low', 'sit', 'idle'],

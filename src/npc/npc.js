@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { CLIP_FOR } from '../core/models.js';
 import { createHeadLook } from './headLook.js';
+import { createGestures, GESTURE_FOR_ANIM } from './gestures.js';
 
 /** Animations the model's clips fully cover (no procedural body motion on top). */
 const CLIP_ONLY = new Set(['idle', 'walk', 'run', 'gallop', 'cheer', 'bark', 'rear', 'sleep', 'lookAround', 'gesture', 'read', 'tipCap', 'drip', 'pose']);
@@ -37,6 +38,10 @@ export class Npc {
     /** Where the head looks (world point) — set by the cast each frame, null = ahead. */
     this.lookAt = null;
     this.head = this.rig ? createHeadLook(this.rig.object) : null;
+    /** Arm/head gestures on top of the clips (npc/gestures.js). */
+    this.gestures = this.rig ? createGestures(this.rig.object) : null;
+    /** A gesture held while standing still (e.g. an officer's hands behind the back). */
+    this.restGesture = null;
     this.reset();
   }
 
@@ -53,6 +58,7 @@ export class Npc {
     this.animT = Math.random() * 10;
     this.targetYaw = null;
     this.busy = 0;
+    this.gestures?.stop();
     this.body.position.set(0, 0, 0);
     this.body.rotation.set(0, 0, 0);
     this.body.scale.set(1, 1, 1);
@@ -94,6 +100,14 @@ export class Npc {
   /** Turn (smoothly) to look at a point. */
   faceTowards(x, z) {
     this.targetYaw = Math.atan2(x - this.object.position.x, z - this.object.position.z);
+  }
+
+  /**
+   * Gesture with the arms/head for a while (talking, pointing…), on top of the current clip.
+   * @param {string} name key of GESTURES in npc/gestures.js
+   */
+  gesture(name, seconds = 2.5, o = {}) {
+    this.gestures?.start(name, seconds, o);
   }
 
   /** Play an animation; `seconds` > 0 returns to `then` afterwards. */
@@ -196,6 +210,11 @@ export class Npc {
     if (this.rig) {
       this.playClip(anim);
       this.rig.mixer.update(dt);
+      if (this.gestures) {
+        const g = GESTURE_FOR_ANIM[anim] ?? (anim === 'idle' && !moving && this.restGesture && !this.gestures.busyExcept(this.restGesture) ? this.restGesture : null);
+        if (g) this.gestures.start(g, 0.25);
+        this.gestures.update(dt, this.object);
+      }
       this.head?.update(dt, this.lookAt, this.object);
       if (CLIP_ONLY.has(anim) && anim !== 'lookAround' && anim !== 'tipCap') {
         b.position.set(0, 0, 0);

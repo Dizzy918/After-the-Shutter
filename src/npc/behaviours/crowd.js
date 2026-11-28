@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { LORRY } from '../../world/layout.js';
 import { t } from '../../core/text.js';
 import { createHeadLook } from '../headLook.js';
+import { createGestures } from '../gestures.js';
 
 const EXITS = [[0, 18.6], [-2.5, 18.6], [2.5, 18.6], [-13, 16.5], [-12.5, 17.5]];
 
@@ -178,6 +179,22 @@ export function createCrowd(ctx) {
           mb.object.rotation.set(0, mb.yawNow, 0);
           mb.object.visible = true;
           mb.object.userData.rig.mixer.update(dt);
+          // Arms: now and then a fist up for the chant, a word to a neighbour, a shrug;
+          // some stand with hands on hips or behind the back.
+          mb.gest ??= createGestures(mb.object.userData.rig.object);
+          if (!moving && !cheering && !(mb.lean > 0)) {
+            mb.gT = (mb.gT ?? Math.random() * 6) - dt;
+            if (mb.gT <= 0) {
+              mb.gT = 4 + Math.random() * 9;
+              const r = Math.random();
+              const left = Math.random() < 0.35;
+              if (r < 0.22) mb.gest.start('fist', 1.4 + Math.random(), { left });
+              else if (r < 0.5) mb.gest.start('talk', 1.8 + Math.random() * 1.5, { left });
+              else if (r < 0.58) mb.gest.start('shrug', 1.1);
+            }
+            if (mb.rest && !mb.gest.busyExcept(mb.rest)) mb.gest.start(mb.rest, 0.3);
+          } else mb.gest.stop();
+          mb.gest.update(dt, mb.object);
           // Dockers close to the stranger turn their heads to look.
           mb.head ??= createHeadLook(mb.object.userData.rig.object);
           const pp = ctx.game.player.position;
@@ -212,12 +229,25 @@ export function createCrowd(ctx) {
         if (here.length && lines.length) {
           const mb = here[Math.floor(Math.random() * here.length)];
           anchor.position.set(mb.x, 0, mb.z);
+          // The speaker and a couple of neighbours punch the air.
+          for (const o of here) if (Math.hypot(o.x - mb.x, o.z - mb.z) < (o === mb ? 0.1 : 2.6) && (o === mb || Math.random() < 0.6)) o.gest?.start('fist', 1.8 + Math.random() * 0.8, { left: Math.random() < 0.3 });
           ctx.speech.say(anchor, lines[Math.floor(Math.random() * lines.length)], { height: 2.3 });
         }
       }
     },
+    /** Some of the strikers raise a fist (Kearney's speech). */
+    rally(count = 4) {
+      const here = members.filter((mb) => !mb.gone && mb.gest);
+      for (let i = 0; i < count && here.length; i++) here.splice(Math.floor(Math.random() * here.length), 1)[0].gest.start('fist', 1.6 + Math.random(), { left: Math.random() < 0.3 });
+    },
     reset() {
       members.forEach(resetMember);
+      for (const mb of members) {
+        const r = Math.random();
+        mb.rest = r < 0.22 ? 'hips' : r < 0.32 ? 'behindBack' : null;
+        mb.gest?.stop();
+        mb.gT = Math.random() * 6;
+      }
       cheerT = 0;
       chatter = 4 + Math.random() * 4;
     },
