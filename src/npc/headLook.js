@@ -42,6 +42,30 @@ export function createHeadLook(rigObject) {
   const neck = rigObject.getObjectByName('Neck');
   const head = rigObject.getObjectByName('Head');
   const state = { yaw: 0, pitch: 0 };
+  // The look is added on top of the animated pose. When no clip rewrites these
+  // bones (idle without head keys, standing still, stopped mixer) the previous
+  // frame's turn would otherwise stay in the bone and be added again, so heads
+  // kept spinning. Remember each bone's pose before the turn and what we left
+  // there; if nothing changed it since, put the clean pose back first.
+  const bones = [neck, head].filter(Boolean).map((bone) => ({
+    bone,
+    base: bone.quaternion.clone(),
+    left: bone.quaternion.clone(),
+    touched: false,
+  }));
+  function restore() {
+    for (const b of bones) {
+      if (b.touched && b.bone.quaternion.equals(b.left)) b.bone.quaternion.copy(b.base);
+      b.base.copy(b.bone.quaternion);
+      b.touched = false;
+    }
+  }
+  function remember() {
+    for (const b of bones) {
+      b.left.copy(b.bone.quaternion);
+      b.touched = true;
+    }
+  }
 
   /** Rotate a bone by a world-space rotation `_d` (works under any parent). */
   function turn(bone, amountYaw, amountPitch, bodyYaw) {
@@ -64,6 +88,7 @@ export function createHeadLook(rigObject) {
      */
     update(dt, target, root) {
       if (!neck || !head) return;
+      restore();
       let want = { yaw: 0, pitch: 0 };
       if (target) {
         const eye = { x: root.position.x, y: root.position.y + 1.6, z: root.position.z };
@@ -77,6 +102,7 @@ export function createHeadLook(rigObject) {
       turn(neck, state.yaw * 0.4, state.pitch * 0.3, root.rotation.y);
       neck.updateMatrixWorld(true);
       turn(head, state.yaw * 0.6, state.pitch * 0.7, root.rotation.y);
+      remember();
     },
   };
 }

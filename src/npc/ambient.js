@@ -126,7 +126,8 @@ export function createAmbientWalkers(scene, colliders, routes, speech = null) {
 export const PRESENT_SPOTS = [
   [-7.3, -7.85, 0, 'sit'], [15.9, -7.85, 0, 'sit'], [-5.6, 12.05, Math.PI, 'sit'],
   [9.55, 8.3, -Math.PI / 2, 'sit'], [8.05, 13.2, Math.PI / 2, 'sit'],
-  [-15.6, -15.9, 0.9, 'chat'], [-14.8, -15.2, 0.9 + Math.PI, 'chat'],
+  // The chatting pair stands on the riverside walkway (they used to overlap the heritage crane's base).
+  [-6.3, -16.9, 0.9, 'chat'], [-5.5, -16.3, 0.9 + Math.PI, 'chat'],
   [6.5, 14.3, 0, 'queue'],
 ];
 

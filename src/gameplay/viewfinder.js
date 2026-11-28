@@ -64,6 +64,7 @@ export function createViewfinder(game, uiRoot) {
     return { x: size.x - MARGIN - w, y: size.y - MARGIN - (w * 3) / 4, w, h: (w * 3) / 4 };
   }
 
+  let frameNo = 0;
   return {
     /** Call after the main frame was drawn. */
     render(dt) {
@@ -81,21 +82,30 @@ export function createViewfinder(game, uiRoot) {
       const r = rect();
       el.style.width = `${r.w}px`;
       el.style.height = `${r.h}px`;
-      aimAtLens(cam, game.worlds.past.dynamic.tripod.lens);
       const { renderer } = game;
       const { scene } = game.worlds.past;
       const hidden = [];
-      scene.traverse((o) => {
-        if (o.userData.isLabel && o.visible) {
-          o.visible = false;
-          hidden.push(o);
-        }
-      });
       const pr = renderer.getPixelRatio();
-      if (target.width !== Math.round(r.w * pr)) target.setSize(Math.round(r.w * pr), Math.round(r.h * pr));
-      renderer.setRenderTarget(target);
-      renderer.render(scene, cam);
-      renderer.setRenderTarget(null);
+      const resized = target.width !== Math.round(r.w * pr);
+      if (resized) target.setSize(Math.round(r.w * pr), Math.round(r.h * pr));
+      // Performance: the little preview only needs ~20 fps, and it reuses the
+      // shadow map the main view just drew instead of rendering shadows again.
+      frameNo = (frameNo + 1) % 3;
+      if (frameNo === 0 || resized) {
+        aimAtLens(cam, game.worlds.past.dynamic.tripod.lens);
+        scene.traverse((o) => {
+          if (o.userData.isLabel && o.visible) {
+            o.visible = false;
+            hidden.push(o);
+          }
+        });
+        const shadowAuto = renderer.shadowMap.autoUpdate;
+        renderer.shadowMap.autoUpdate = false;
+        renderer.setRenderTarget(target);
+        renderer.render(scene, cam);
+        renderer.setRenderTarget(null);
+        renderer.shadowMap.autoUpdate = shadowAuto;
+      }
       quad.material.uniforms.uTime.value = (quad.material.uniforms.uTime.value + 0.37) % 100;
       const autoClear = renderer.autoClear;
       renderer.autoClear = false;

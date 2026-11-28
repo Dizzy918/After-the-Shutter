@@ -77,8 +77,9 @@ export function createWater(parent, o) {
   const d = o.maxZ - o.minZ;
   const geo = new THREE.PlaneGeometry(w, d);
   const water = new Water(geo, {
-    textureWidth: o.size ?? 1024,
-    textureHeight: o.size ?? 1024,
+    // The reflection is rippled and distorted, so a smaller mirror looks the same.
+    textureWidth: o.size ?? 512,
+    textureHeight: o.size ?? 512,
     waterNormals: normals,
     sunDirection: new THREE.Vector3(...o.sunDir).normalize(),
     sunColor: o.sun,
@@ -91,6 +92,15 @@ export function createWater(parent, o) {
   water.position.set((o.minX + o.maxX) / 2, o.y, (o.minZ + o.maxZ) / 2);
   water.material.uniforms.size.value = o.waveScale ?? 1.2; // wave size (bigger = finer ripples)
   water.name = 'thames';
+  // Performance: the mirror re-renders the whole scene. Refresh it every third
+  // frame (the ripples hide the lag) instead of every frame.
+  {
+    const mirror = water.onBeforeRender;
+    let frame = 0;
+    water.onBeforeRender = function (...args) {
+      if (frame++ % 3 === 0) mirror.apply(this, args);
+    };
+  }
   water.userData.isWater = true;
   parent.add(water);
   return {

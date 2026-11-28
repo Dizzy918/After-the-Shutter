@@ -66,3 +66,16 @@ test('showEnding hides the baseline only for replacesBaseline endings', () => {
   present.showEnding(null);
   assert.equal(present.groups.baseline_flats.visible, true);
 });
+
+test('people who stand around today are not placed inside solid things', async () => {
+  const { PRESENT_SPOTS } = await import('../src/npc/ambient.js');
+  const fresh = createPresentWorld({ data });
+  const solid = fresh.colliders.boxes.filter((c) => c.enabled && c.blocksMovement && c.tag !== 'ambient');
+  for (const [x, z, , what] of PRESENT_SPOTS) {
+    if (what !== 'chat') continue; // sitters and the queue stand at furniture on purpose
+    for (const c of solid) {
+      const inside = x > c.minX && x < c.maxX && z > c.minZ && z < c.maxZ;
+      assert.ok(!inside, `${what} spot ${x}, ${z} is inside ${c.tag}`);
+    }
+  }
+});

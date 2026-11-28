@@ -271,7 +271,7 @@ For each ending: the **caption** (shown on arrival in the present, ~6 s, 3 short
 
 **7. The Docks Never Closed** (`docks_never_closed`)
 - Caption: *The lorry ended up in the Thames. → The strike won the day. → The docks never closed.*
-- Plaque: "LIMEHOUSE DOCK — In continuous operation since 1802."
+- Plaque: "LIMEHOUSE DOCK — Still working, a hundred years after the strike that saved it."
 - Dressing: **no luxury flats and no skyscrapers.** Instead a bright, busy **modern working port**: container stacks, a working modern crane, hi-vis dock workers, a cargo ship at the quay. (Swap the baseline set rather than adding to it.)
 
 **8. STRIKE OVER** (`strike_over`)

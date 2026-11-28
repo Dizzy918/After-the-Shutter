@@ -38,7 +38,9 @@ export class Colliders {
   }
 
   /** @returns {BoxCollider} */
-  addBox({ minX, maxX, minZ, maxZ, minY = 0, maxY = 3, invisible = false, blocksCamera = false, blocksSight, blocksMovement = true, tag = null }) {
+  // Solid things taller than ~head height (kiosks, sheds, stacks) also keep the
+  // follow camera out, so it never ends up inside them; set blocksCamera to override.
+  addBox({ minX, maxX, minZ, maxZ, minY = 0, maxY = 3, invisible = false, blocksMovement = true, blocksCamera = blocksMovement && maxY >= 2.2, blocksSight, tag = null }) {
     const c = {
       kind: 'box', minX, maxX, minZ, maxZ, minY, maxY,
       invisible,

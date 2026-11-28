@@ -178,6 +178,25 @@ export function createPost(renderer, camera) {
   outline.visibleEdgeColor.set(0xffe2a8);
   outline.hiddenEdgeColor.set(0x8a6830);
   outline.enabled = false;
+  // Performance: OutlinePass draws the whole scene a second time into a depth
+  // buffer only to colour hidden edges differently. Skip that pass (the buffer
+  // stays cleared to "far", so every outline counts as visible): one full scene
+  // render saved on every frame something usable is near.
+  {
+    const render = outline.render.bind(outline);
+    outline.render = (renderer, ...rest) => {
+      const draw = renderer.render;
+      renderer.render = function (scene, cam) {
+        if (scene.overrideMaterial === outline.depthMaterial) return undefined;
+        return draw.call(this, scene, cam);
+      };
+      try {
+        return render(renderer, ...rest);
+      } finally {
+        renderer.render = draw;
+      }
+    };
+  }
   composer.addPass(outline);
   const sanitize = new ShaderPass(SanitizeShader);
   composer.addPass(sanitize);

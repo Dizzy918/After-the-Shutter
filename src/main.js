@@ -288,6 +288,8 @@ window.addEventListener('resize', onResize);
 const quality = createQuality(game, onResize);
 game.quality = quality;
 
+renderer.shadowMap.autoUpdate = false; // updated every other frame in frame()
+let shadowFrame = 0;
 const timer = new THREE.Timer();
 timer.connect(document); // no giant delta after the tab was hidden
 function frame(timestamp) {
@@ -315,6 +317,8 @@ function frame(timestamp) {
   game.speech.update(dt);
   game.audio?.update?.(realDt);
   // The title art is opaque: don't spend a full 3D frame on the scene hidden behind it.
+  // Performance: refresh the sun/moon shadow map every other frame (half the shadow draws).
+  renderer.shadowMap.needsUpdate = (shadowFrame++ & 1) === 0;
   if (!game.ui.title.coversScene) game.post.render(game.scene, camera, timestamp / 1000);
   // Time-travel shards on top of the world (and the frame grab they start from).
   game.shatter.update(dt);

@@ -67,7 +67,7 @@
       "name": "The Docks Never Closed",
       "condition": "lorry_released || whistle_blown",
       "caption": ["The lorry ended up in the Thames.", "The strike won the day.", "The docks never closed. Sorry, no luxury flats."],
-      "plaque": { "title": "LIMEHOUSE DOCK", "text": "In continuous operation since 1802.", "position": [4, 0, -15] },
+      "plaque": { "title": "LIMEHOUSE DOCK", "text": "Still working, a hundred years after the strike that saved it.", "position": [4, 0, -15] },
       "hint": "That lorry is parked awfully close to the water.",
       "dressing": ["working_port"],
       "replacesBaseline": true

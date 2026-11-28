@@ -11,6 +11,7 @@ import { createWater } from './water.js';
 import * as L from './layout.js';
 import { createPastLighting } from './lighting.js';
 import { buildLampHaze } from './lampHaze.js';
+import { bakeStatic } from './bake.js';
 import { createVapour } from './vapour.js';
 import { createLife } from './life.js';
 import { buildCharacterPlaceholders } from '../npc/placeholders.js';
@@ -26,6 +27,17 @@ export function createPastWorld(game) {
   const strip = skylineStrip(game.assets, 'assets/images/skyline_1926.png', { z: -92, width: 180, aspect: 1024 / 409, y: -3, tint: 0x6a7480, opacity: 0.7 });
   if (strip) past.root.add(strip);
   addPastSigns(past.root, game.assets);
+  // Performance: fold every flat-coloured static prop into one vertex-coloured mesh
+  // (before the animated extras below are added). Moving things keep their parts.
+  {
+    const d = past.dynamic;
+    const wheels = d.lorry.userData.wheels ?? [];
+    for (const w of wheels) bakeStatic(w, { name: 'lorry-wheel:baked' });
+    bakeStatic(d.lorry, { keep: new Set(wheels), name: 'lorry:baked' });
+    bakeStatic(d.tripod.group, { name: 'photographer_camera:baked' });
+    const keep = new Set([d.lorry, d.craneLoad, d.doors.group, d.tripod.group, d.barrel, ...d.smallCrates]);
+    bakeStatic(past.root, { keep, name: 'past:baked' });
+  }
   // The night river: dark, slow, reflecting the gas lamps and lit windows.
   const water = createWater(past.root, {
     y: L.QUAY.waterY, minX: -120, maxX: 120, minZ: -160, maxZ: L.QUAY.z - 0.6,
