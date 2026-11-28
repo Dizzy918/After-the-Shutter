@@ -151,7 +151,7 @@ export function createPresentWorld(game) {
       scrollTextures(scrolling, dt);
       water?.update(dt);
       booth.update(dt);
-      walkers.update(dt);
+      walkers.update(dt, game.player?.position ?? null);
       for (const g of active) g.userData.update?.(dt);
       plaque?.update(dt);
     },

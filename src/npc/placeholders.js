@@ -10,6 +10,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { makeLabel } from './label.js';
 import { STAND_HEIGHTS } from '../world/layout.js';
 import { riggedModel, posedGeometry } from '../core/models.js';
+import { SKIN_TONES, HAIR_COLOURS } from './ambient.js';
 
 /**
  * Real models per role (MANIFEST.md: recolour by material name). Used when the
@@ -231,7 +232,10 @@ const CAP_COLOURS = [0x2a2620, 0x3a342c, 0x22252a, 0x4a4036];
  * @returns {THREE.Object3D | null}
  */
 function docker(i, rnd) {
-  const rig = riggedModel('human', DOCKER_OUTFITS[i % DOCKER_OUTFITS.length]);
+  // Limehouse in 1926: dockers from everywhere — vary skin and hair too.
+  const skin = SKIN_TONES[Math.floor(Math.pow(rnd(), 1.5) * SKIN_TONES.length)];
+  const hair = HAIR_COLOURS[Math.floor(rnd() * 7)];
+  const rig = riggedModel('human', { ...DOCKER_OUTFITS[i % DOCKER_OUTFITS.length], Skin: skin, Hair: hair });
   if (!rig) return null;
   const root = new THREE.Group();
   root.name = `docker_${i}`;
