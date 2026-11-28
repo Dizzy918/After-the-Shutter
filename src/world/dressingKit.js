@@ -3,7 +3,11 @@
 // teammate's image when it exists (ASSETS.md §3), otherwise text drawn on a canvas.
 import * as THREE from 'three';
 import { HUMAN_HEIGHT, HUMAN_RADIUS } from '../npc/placeholders.js';
-import { posedGeometry, vertexColourMaterial } from '../core/models.js';
+import { posedGeometry, vertexColourMaterial, riggedModel } from '../core/models.js';
+import { attachToHead } from '../npc/placeholders.js';
+import { createGestures } from '../npc/gestures.js';
+import { createHeadLook } from '../npc/headLook.js';
+import { presentOutfit } from '../npc/ambient.js';
 
 /** Posed model geometry, cached (statues and standing people share them). */
 const poseCache = new Map();
@@ -136,8 +140,76 @@ export function box(mat, w, h, d, x = 0, y = h / 2, z = 0) {
   return m;
 }
 
-export function plinth(w, h, d) {
-  return box(kitMats.stone, w, h, d);
+/** Portland-stone look for plinths (the concrete-render texture), loaded once in the browser. */
+let stoneLoaded = false;
+function stoneTexture() {
+  if (stoneLoaded || typeof document === 'undefined') return;
+  stoneLoaded = true;
+  const t = new THREE.TextureLoader().load('./assets/textures/render_concrete.jpg');
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  kitMats.stone.map = t;
+  kitMats.stone.color.set(0xe8e2d4);
+  kitMats.stone.needsUpdate = true;
+}
+
+/** Carved capitals on stone: dark cut letters with a light lower edge. */
+function inscriptionTexture(text) {
+  const c = canvas2d(1024, 192);
+  if (!c) return null;
+  const g = c.getContext('2d');
+  g.clearRect(0, 0, c.width, c.height);
+  let size = 92;
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const font = () => `600 ${size}px 'Playfair Display', Georgia, serif`;
+  g.font = font();
+  const spaced = text.toUpperCase().split('').join(String.fromCharCode(8202));
+  while (g.measureText(spaced).width > c.width * 0.92 && size > 30) {
+    size -= 4;
+    g.font = font();
+  }
+  g.fillStyle = 'rgba(255,250,240,0.55)';
+  g.fillText(spaced, c.width / 2 + 1, c.height / 2 + 3);
+  g.fillStyle = 'rgba(40,36,30,0.85)';
+  g.fillText(spaced, c.width / 2, c.height / 2);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/**
+ * A stone pedestal: two steps, the die, a moulded cornice, and (optionally) a
+ * name carved on the front. Origin at its centre (callers set y = h / 2).
+ * @param {{ text?: string, yaw?: number }} [o] yaw turns the carved face (+Z) towards the viewer
+ */
+export function plinth(w, h, d, o = {}) {
+  stoneTexture();
+  const g = new THREE.Group();
+  const m = kitMats.stone;
+  const y0 = -h / 2;
+  if (h < 1.1) {
+    // Low block: a slab with a chamfer-ish cap.
+    g.add(box(m, w, h - 0.1, d, 0, y0 + (h - 0.1) / 2), box(m, w + 0.14, 0.1, d + 0.14, 0, y0 + h - 0.05));
+    g.rotation.y = o.yaw ?? 0;
+    return g;
+  }
+  const die = h - 0.75;
+  g.add(
+    box(m, w + 0.5, 0.25, d + 0.5, 0, y0 + 0.125),
+    box(m, w + 0.24, 0.2, d + 0.24, 0, y0 + 0.35),
+    box(m, w, die, d, 0, y0 + 0.45 + die / 2),
+    box(m, w + 0.16, 0.08, d + 0.16, 0, y0 + 0.45 + die + 0.04),
+    box(m, w + 0.3, 0.22, d + 0.3, 0, y0 + h - 0.11),
+  );
+  const tex = o.text ? inscriptionTexture(o.text) : null;
+  if (tex) {
+    const plate = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.86, (w * 0.86 * 192) / 1024), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.9, depthWrite: false }));
+    plate.position.set(0, y0 + 0.45 + die * 0.55, d / 2 + 0.006);
+    g.add(plate);
+  }
+  g.rotation.y = o.yaw ?? 0;
+  return g;
 }
 
 /**
@@ -201,30 +273,52 @@ export function statueHorse(scale = 2.2) {
 }
 
 /**
- * Simple people standing at points (tourists, office workers, a school group).
+ * People in the present-day dressing: real animated people (idle, glancing at
+ * you, now and then talking with their hands) when the models exist, else
+ * grey-box figures. Each child of the returned group is one person (callers
+ * may move, tilt or decorate them).
  * @param {number[][]} spots [[x, z, facingYaw?], …]
- * @param {number[]} colours cycled
- * @param {{ scale?: number, goggles?: boolean, cameras?: boolean, hiVis?: boolean }} [o]
+ * @param {number[]} colours cycled (their tops)
+ * @param {{ scale?: number, goggles?: boolean, cameras?: boolean, hiVis?: boolean, clip?: string, talk?: boolean }} [o]
+ *   clip: 'idle' (default), 'sit' (held seated), 'cheer'
  */
 export function people(spots, colours, o = {}) {
   const g = new THREE.Group();
+  const live = [];
   spots.forEach(([x, z, yaw = 0], i) => {
     const p = new THREE.Group();
     const colour = colours[i % colours.length];
-    const model = posed(i % 2 ? 'human' : 'human_female_casual', { Shirt: colour, Pants: i % 3 ? 0x2b3a55 : 0x3a3a3a }, 'idle', (i % 4) * 0.7);
-    if (model) {
-      const m = new THREE.Mesh(model, vertexColourMaterial);
-      m.castShadow = true;
-      p.add(m);
-      if (o.goggles) p.add(box(kitMats.brass, 0.22, 0.06, 0.07, 0, 1.66, 0.1));
-      if (o.cameras) p.add(box(kitMats.black, 0.14, 0.1, 0.08, 0.06, 1.35, 0.24));
-      if (o.hiVis) p.add(box(matFor(0xff8a1e), 0.44, 0.45, 0.3, 0, 1.15, 0));
+    const outfit = presentOutfit(300 + i * 13 + colours.length);
+    const model = i % 2 ? 'human' : 'human_female_casual';
+    const rig = riggedModel(model, { ...outfit.colours, Shirt: o.hiVis ? 0xff8a1e : colour, Pants: i % 3 ? 0x2b3a55 : 0x3a3a3a });
+    if (rig) {
+      rig.object.scale.multiplyScalar(outfit.scale);
+      rig.object.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+      p.add(rig.object);
+      if (o.goggles) attachToHead(p, rig, Object.assign(box(kitMats.brass, 0.22, 0.06, 0.07, 0, 1.66, 0.1), { castShadow: false }));
+      if (o.cameras) p.add(box(kitMats.black, 0.14, 0.1, 0.08, 0.06, 1.25, 0.2));
+      const clipName = o.clip ?? 'idle';
+      const clip = rig.clips.find((c) => c.name === clipName) ?? rig.clips.find((c) => c.name === 'idle');
+      if (clip) {
+        const a = rig.mixer.clipAction(clip).play();
+        a.time = clipName === 'sit' ? clip.duration * 0.5 : Math.random() * clip.duration;
+        if (clipName === 'sit') a.timeScale = 0;
+        else a.timeScale = 0.85 + Math.random() * 0.3;
+      }
+      live.push({ p, rig, gest: createGestures(rig.object), head: createHeadLook(rig.object), next: 1 + Math.random() * 5 });
     } else {
-      const body = new THREE.Mesh(personGeo, matFor(colour));
-      body.castShadow = true;
-      const head = new THREE.Mesh(headGeo, kitMats.skin);
-      head.position.y = HUMAN_HEIGHT - 0.12;
-      p.add(body, head);
+      const posedGeo = posed(model, { Shirt: colour, Pants: i % 3 ? 0x2b3a55 : 0x3a3a3a }, 'idle', (i % 4) * 0.7);
+      if (posedGeo) {
+        const m = new THREE.Mesh(posedGeo, vertexColourMaterial);
+        m.castShadow = true;
+        p.add(m);
+      } else {
+        const body = new THREE.Mesh(personGeo, matFor(colour));
+        body.castShadow = true;
+        const head = new THREE.Mesh(headGeo, kitMats.skin);
+        head.position.y = HUMAN_HEIGHT - 0.12;
+        p.add(body, head);
+      }
       if (o.goggles) p.add(box(kitMats.brass, 0.34, 0.08, 0.1, 0, HUMAN_HEIGHT - 0.05, 0.22));
       if (o.cameras) p.add(box(kitMats.black, 0.16, 0.11, 0.08, 0.08, 1.45, 0.34));
       if (o.hiVis) p.add(box(matFor(0xff8a1e), 0.64, 0.5, 0.64, 0, 1.1, 0));
@@ -235,6 +329,22 @@ export function people(spots, colours, o = {}) {
     p.userData.phase = i * 0.7;
     g.add(p);
   });
+  if (live.length) {
+    /** Called every frame by the present world for active dressing (with the player's position). */
+    g.userData.tick = (dt, player) => {
+      for (const l of live) {
+        l.rig.mixer.update(dt);
+        l.next -= dt;
+        if (l.next <= 0) {
+          l.next = 3 + Math.random() * 6;
+          if (o.talk !== false && o.clip !== 'cheer' && Math.random() < 0.5) l.gest.start(Math.random() < 0.6 ? 'talk' : 'explain', 1.8 + Math.random() * 1.6, { left: Math.random() < 0.4 });
+        }
+        l.gest.update(dt, l.p);
+        const near = player && Math.hypot(player.x - l.p.position.x, player.z - l.p.position.z) < 4.5;
+        l.head.update(dt, near ? { x: player.x, y: 1.6, z: player.z } : null, l.p);
+      }
+    };
+  }
   return g;
 }
 

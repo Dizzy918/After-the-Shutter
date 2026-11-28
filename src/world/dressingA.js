@@ -60,7 +60,7 @@ export const DRESSING_A = {
   hartigan_statue(ctx) {
     const g = group('hartigan_statue');
     const [x, z] = [0, 8.6];
-    const base = plinth(2, 1.4, 2);
+    const base = plinth(2, 1.4, 2, { text: ctx.name?.('gang'), yaw: Math.PI });
     base.position.set(x, 0.7, z);
     const s = statuePerson({ cap: true, armUp: true, scale: 1.5 });
     s.position.set(x, 1.4, z);
@@ -183,12 +183,12 @@ export const DRESSING_A = {
   horse_statue(ctx) {
     const g = group('horse_statue');
     const [x, z] = [1, -3.6];
-    const base = plinth(3.6, 1.4, 2.2);
+    const facing = yawTo(x, z, 7, -9);
+    const base = plinth(2.2, 1.4, 3.6, { text: ctx.name?.('horse'), yaw: facing });
     base.position.set(x, 0.7, z);
-    base.rotation.y = 0.4;
     const horse = statueHorse(1.6);
     horse.position.set(x, 1.4, z);
-    horse.rotation.y = yawTo(x, z, 7, -9);
+    horse.rotation.y = facing;
     const dog = box(kitMats.bronze, 0.3, 0.35, 0.65, x - 1.4, 1.58, z + 0.4);
     g.add(base, horse, dog);
     solid(ctx, 'horse_statue', x - 1.9, x + 1.9, z - 1.4, z + 1.4, 5);
@@ -213,7 +213,7 @@ export const DRESSING_A = {
   pemberton_statue(ctx) {
     const g = group('pemberton_statue');
     const [x, z] = [6, -9.6];
-    const base = plinth(1.8, 1.3, 1.8);
+    const base = plinth(1.8, 1.3, 1.8, { text: ctx.name?.('driver'), yaw: Math.PI });
     base.position.set(x, 0.65, z);
     const s = statuePerson({ armUp: true, scale: 1.5 });
     s.position.set(x, 1.3, z);

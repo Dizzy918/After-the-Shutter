@@ -106,8 +106,9 @@ export const DRESSING_B = {
       s.rotation.y = yaw;
       g.add(s);
     }
-    const slumped = people([[-7, -7.45, 0], [15.5, -7.45, 0], [-6, 11.95, Math.PI]], OFFICE);
-    slumped.children.forEach((p) => { p.rotation.x = 0.35; p.position.y = -0.35; });
+    // Exhausted office workers asleep on the benches.
+    const slumped = people([[-6.55, -7.85, 0], [15.1, -7.85, 0], [-6.45, 12.05, Math.PI]], OFFICE, { clip: 'sit', talk: false });
+    slumped.children.forEach((p) => { if (!p.children.some((c) => c.isSkinnedMesh || c.getObjectByName?.('Head'))) { p.rotation.x = 0.35; p.position.y = -0.35; } else p.children[0].rotation.x = 0.25; });
     g.add(slumped);
     return g;
   },
@@ -130,8 +131,9 @@ export const DRESSING_B = {
       g.add(box(kitMats.white, 1.3, 0.06, 0.7, x, 0.74, z), box(kitMats.steel, 0.06, 0.72, 0.6, x - 0.55, 0.36, z), box(kitMats.steel, 0.06, 0.72, 0.6, x + 0.55, 0.36, z));
       g.add(box(kitMats.black, 0.36, 0.02, 0.26, x, 0.78, z - 0.08));
     }
-    const workers = people(spots.map(([x, z]) => [x, z + 0.65, Math.PI]), OFFICE);
-    workers.children.forEach((p) => { p.position.y = -0.35; p.rotation.x = 0.2; });
+    const workers = people(spots.map(([x, z]) => [x, z + 0.62, Math.PI]), OFFICE, { clip: 'sit', talk: false });
+    workers.children.forEach((p) => { if (!p.getObjectByName('Head')) { p.position.y = -0.35; p.rotation.x = 0.2; } });
+    for (const [x, z] of spots) g.add(box(kitMats.steel, 0.4, 0.45, 0.4, x, 0.225, z + 0.75)); // stools
     g.add(workers);
     solid(ctx, 'outdoor_desks', 0.7, 6.3, 8.6, 11.4, 0.8);
     return g;
@@ -153,9 +155,9 @@ export const DRESSING_B = {
   kearney_statue(ctx) {
     const g = group('kearney_statue');
     const S = L.SPEAKER_CRATES;
-    const low = plinth(1.4, 0.75, 1.4);
+    const low = plinth(1.4, 0.75, 1.4, { yaw: Math.PI / 2 });
     low.position.set(S.x, 0.375, S.z);
-    const high = plinth(1.2, 0.75, 1.2);
+    const high = plinth(1.2, 0.75, 1.2, { yaw: Math.PI / 2 });
     high.position.set(S.x, 1.125, S.z);
     const s = statuePerson({ armUp: true, cap: true, scale: 1.3 });
     s.position.set(S.x, S.h, S.z);
@@ -181,7 +183,7 @@ export const DRESSING_B = {
     const [cx, cz, r] = [6, -2.5, 1.9];
     const navy = new THREE.MeshStandardMaterial({ color: 0x1f2d4d, roughness: 0.8 });
     const helmetGeo = new THREE.CylinderGeometry(0.12, 0.24, 0.32, 10);
-    const ring = people(Array.from({ length: 8 }, () => [0, 0, 0]), [0x1f2d4d]);
+    const ring = people(Array.from({ length: 8 }, () => [0, 0, 0]), [0x1f2d4d], { clip: 'cheer', talk: false });
     ring.children.forEach((p) => {
       const h = new THREE.Mesh(helmetGeo, navy);
       h.position.y = 1.83;

@@ -87,7 +87,8 @@ export function createPresentWorld(game) {
   const warned = new Set();
   /** The photo for this arrival (the crate billboard uses it). */
   let photoTex = null;
-  const dressCtx = { assets: game.assets ?? null, colliders, photoTexture: () => photoTex };
+  const names = Object.fromEntries((game.data?.characters?.characters ?? []).map((c) => [c.id, c.name]));
+  const dressCtx = { assets: game.assets ?? null, colliders, photoTexture: () => photoTex, name: (id) => names[id] ?? '' };
   /** @type {THREE.Group[]} */
   let active = [];
   let plaque = null;
@@ -162,7 +163,11 @@ export function createPresentWorld(game) {
       walkers.update(dt, game.player?.position ?? null);
       life.update(dt);
       sky?.update(dt);
-      for (const g of active) g.userData.update?.(dt);
+      const pp = game.player?.position ?? null;
+      for (const g of active) {
+        g.userData.update?.(dt);
+        g.traverse((o) => o.userData.tick?.(dt, pp)); // animated dressing people
+      }
       plaque?.update(dt);
     },
   };
