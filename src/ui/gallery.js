@@ -23,6 +23,8 @@ export function createGallery(ui, { endings, save }) {
   ui.appendChild(el);
   let open = false;
   let onClose = null;
+  // MANIFEST: the locked slot arrived as .jpg (ASSETS.md says .png); accept either.
+  const lockedArt = ['assets/images/gallery_slot_locked.jpg', 'assets/images/gallery_slot_locked.png'].find(hasAsset) ?? null;
 
   function hide() {
     el.classList.add('hidden');
@@ -62,8 +64,9 @@ export function createGallery(ui, { endings, save }) {
       } else if (isFound && e.id === 'arrested') {
         pic.classList.add('wanted-mini');
         pic.textContent = t('arrest.title');
-      } else if (!isFound && hasAsset('assets/images/gallery_slot_locked.png')) {
-        pic.style.backgroundImage = `url("${assetUrl('assets/images/gallery_slot_locked.png')}")`;
+      } else if (!isFound && lockedArt) {
+        pic.style.backgroundImage = `url("${assetUrl(lockedArt)}")`;
+        pic.classList.add('locked-art');
       } else if (!isFound) {
         pic.textContent = '?';
       }

@@ -23,6 +23,7 @@ _(written at the end of the night)_
   - Props: gas lamps, carts, sacks, barge, the lorry (dimmed for 1926), barrel and small crates (physics), benches, tree planters, café tables/chairs. All static models in a world merge into **one draw call**.
   - Textures T1–T11 on the blockout with world-space UVs (cobbles, brick, timber, granite, crates, paving, clean brick, glass towers, river with slowly drifting water).
   - Post-processing: faded, cold, grainy grade + vignette for 1926; clean grade for the present; a radial "tear" ripple during time travel. A loading bar (with the writer's loading tips) while models download (~1.5 MB).
+  - Batch-02 images wired in as they arrived: title art on the title screen, the ending-card background, the locked gallery slot (`.jpg` accepted as well as `.png`), painted skylines across the river in both times, and the item icons.
   - **Playtester, please check:** frame rate on an ordinary laptop (aim ≥ 30 fps; `?debug` shows FPS); anything floating, sunk into the ground or facing the wrong way; NPC animations (walk/idle/cheer/the sergeant's jig, the horse rearing, the dog); helmets flying when the horse bolts; the photo still shows the scene.
 
 ## Decisions I made

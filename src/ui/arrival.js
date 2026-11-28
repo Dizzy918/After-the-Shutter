@@ -13,6 +13,11 @@ export function createArrival(ui) {
   const caption = el('div', 'caption hidden');
   const clip = el('div', 'clipping hidden');
   const card = el('div', 'ending-card hidden');
+  const cardArt = ['assets/images/ending_card_bg.jpg', 'assets/images/ending_card_bg.png'].find(hasAsset);
+  if (cardArt) {
+    card.style.backgroundImage = `url("${assetUrl(cardArt)}")`;
+    card.classList.add('with-art');
+  }
   ui.append(caption, clip, card);
   /** @type {number[]} */
   let timers = [];

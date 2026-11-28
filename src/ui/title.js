@@ -1,6 +1,7 @@
 // Title screen (Phase 2 minimal: name, Start/Continue, endings count).
 // Phase 8 adds title art, Settings, Credits and the gallery button.
 import { t } from '../core/text.js';
+import { hasAsset, assetUrl } from '../core/assets.js';
 
 /**
  * @param {HTMLElement} ui
@@ -17,6 +18,11 @@ export function createTitle(ui, { onStart, onGallery }) {
       <button class="btn" data-act="gallery"></button>
       <p class="title-progress"></p>
     </div>`;
+  // Title art (ASSETS.md I1): the sky in its upper third is left empty for the name.
+  if (hasAsset('assets/images/title_art.jpg')) {
+    el.style.backgroundImage = `linear-gradient(to bottom, rgba(10, 12, 16, 0.1) 30%, rgba(10, 12, 16, 0.75)), url("${assetUrl('assets/images/title_art.jpg')}")`;
+    el.classList.add('with-art');
+  }
   ui.appendChild(el);
   const start = /** @type {HTMLButtonElement} */ (el.querySelector('[data-act="start"]'));
   const progress = /** @type {HTMLElement} */ (el.querySelector('.title-progress'));
