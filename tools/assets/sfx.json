@@ -1,0 +1,130 @@
+{
+  "footstep_cobble_1": {
+    "out": "public/assets/audio/sfx/footstep_cobble_1.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/footstep00.ogg"
+  },
+  "footstep_cobble_2": {
+    "out": "public/assets/audio/sfx/footstep_cobble_2.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/footstep01.ogg"
+  },
+  "footstep_cobble_3": {
+    "out": "public/assets/audio/sfx/footstep_cobble_3.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/footstep03.ogg"
+  },
+  "footstep_cobble_4": {
+    "out": "public/assets/audio/sfx/footstep_cobble_4.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/footstep07.ogg"
+  },
+  "footstep_paving_1": {
+    "out": "public/assets/audio/sfx/footstep_paving_1.mp3",
+    "src": "incoming/kenney_audio/impact-sounds/Audio/footstep_concrete_000.ogg"
+  },
+  "footstep_paving_2": {
+    "out": "public/assets/audio/sfx/footstep_paving_2.mp3",
+    "src": "incoming/kenney_audio/impact-sounds/Audio/footstep_concrete_001.ogg"
+  },
+  "footstep_paving_3": {
+    "out": "public/assets/audio/sfx/footstep_paving_3.mp3",
+    "src": "incoming/kenney_audio/impact-sounds/Audio/footstep_concrete_002.ogg"
+  },
+  "footstep_paving_4": {
+    "out": "public/assets/audio/sfx/footstep_paving_4.mp3",
+    "src": "incoming/kenney_audio/impact-sounds/Audio/footstep_concrete_003.ogg"
+  },
+  "ui_hover": {
+    "out": "public/assets/audio/sfx/ui_hover.mp3",
+    "src": "incoming/kenney_audio/ui-audio/Audio/rollover6.ogg"
+  },
+  "ui_click": {
+    "out": "public/assets/audio/sfx/ui_click.mp3",
+    "src": "incoming/kenney_audio/ui-audio/Audio/click2.ogg"
+  },
+  "ending_unlock": {
+    "out": "public/assets/audio/sfx/ending_unlock.mp3",
+    "src": "incoming/kenney_audio/interface-sounds/Audio/confirmation_002.ogg"
+  },
+  "pickup": {
+    "out": "public/assets/audio/sfx/pickup.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/handleSmallLeather.ogg"
+  },
+  "drop": {
+    "out": "public/assets/audio/sfx/drop.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/dropLeather.ogg"
+  },
+  "throw": {
+    "out": "public/assets/audio/sfx/throw.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/cloth1.ogg"
+  },
+  "coin_clink": {
+    "out": "public/assets/audio/sfx/coin_clink.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/handleCoins.ogg"
+  },
+  "bottle_clink": {
+    "out": "public/assets/audio/sfx/bottle_clink.mp3",
+    "src": "incoming/kenney_audio/impact-sounds/Audio/impactGlass_light_001.ogg"
+  },
+  "door_unlock": {
+    "out": "public/assets/audio/sfx/door_unlock.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/metalLatch.ogg",
+    "target": -6.0
+  },
+  "door_creak_open": {
+    "out": "public/assets/audio/sfx/door_creak_open.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/doorOpen_2.ogg"
+  },
+  "paper_rustle": {
+    "out": "public/assets/audio/sfx/paper_rustle.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/bookFlip1.ogg"
+  },
+  "clock_tick": {
+    "out": "public/assets/audio/sfx/clock_tick.mp3",
+    "src": "incoming/kenney_audio/interface-sounds/Audio/tick_004.ogg"
+  },
+  "shutter_click": {
+    "out": "public/assets/audio/sfx/shutter_click.mp3",
+    "src": "incoming/kenney_audio/rpg-audio/Audio/metalClick.ogg"
+  },
+  "crate_smash": {
+    "out": "public/assets/audio/sfx/crate_smash.mp3",
+    "src": [
+      "incoming/kenney_audio/impact-sounds/Audio/impactWood_heavy_000.ogg",
+      "incoming/kenney_audio/impact-sounds/Audio/impactPlank_medium_000.ogg",
+      "incoming/kenney_audio/impact-sounds/Audio/impactWood_heavy_002.ogg"
+    ],
+    "delays_ms": [
+      0,
+      35,
+      90
+    ]
+  },
+  "flash_pop": {
+    "out": "public/assets/audio/sfx/flash_pop.mp3",
+    "src": "incoming/kenney_audio/sci-fi-sounds/Audio/lowFrequency_explosion_001.ogg",
+    "af": "lowpass=f=2500,afade=t=out:st=0.25:d=0.6"
+  },
+  "travel_charge": {
+    "out": "public/assets/audio/sfx/travel_charge.mp3",
+    "src": [
+      "incoming/kenney_audio/sci-fi-sounds/Audio/forceField_000.ogg",
+      "incoming/kenney_audio/sci-fi-sounds/Audio/forceField_001.ogg",
+      "incoming/kenney_audio/sci-fi-sounds/Audio/forceField_002.ogg"
+    ],
+    "delays_ms": [
+      0,
+      950,
+      1900
+    ],
+    "af": "afade=t=in:st=0:d=2.6,afade=t=out:st=2.75:d=0.1"
+  },
+  "travel_whoosh": {
+    "out": "public/assets/audio/sfx/travel_whoosh.mp3",
+    "src": "incoming/kenney_audio/sci-fi-sounds/Audio/thrusterFire_000.ogg",
+    "af": "atrim=0:2.2,afade=t=in:st=0:d=0.15,afade=t=out:st=0.6:d=1.6"
+  },
+  "sting_ending": {
+    "out": "public/assets/audio/music/sting_ending.mp3",
+    "src": "incoming/kenney_audio/music-jingles/Audio/Sax jingles/jingles_SAX07.ogg",
+    "stereo": true,
+    "af": "apad=pad_dur=2.2,aecho=0.8:0.85:180|370|560|820|1100:0.5|0.38|0.28|0.2|0.12,afade=t=out:st=2.7:d=0.9"
+  }
+}

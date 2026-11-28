@@ -13,6 +13,20 @@ What is in `public/assets/`, at a glance. Status: `ready`, `placeholder`, `missi
   - `cheer` is **clapping**. `sit` is an 8 s sit-down-and-stay loop; `stand` gets up from sitting.
   - **Missing:** `dance`, `point`/`wave`. For dance, loop `cheer` and bob the root on Y. For pointing, rotate the right upper-arm bone (`UpperArm.R` or similar) in code.
 
+## Fonts — @font-face
+
+```css
+@font-face { font-family: 'Playfair Display'; src: url('./assets/fonts/PlayfairDisplay-latin.woff2') format('woff2'); font-weight: 400 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Playfair Display'; src: url('./assets/fonts/PlayfairDisplay-Italic-latin.woff2') format('woff2'); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('./assets/fonts/Inter-latin.woff2') format('woff2'); font-weight: 400 700; font-style: normal; font-display: swap; }
+```
+
+The paths are relative to `index.html`. From `src/ui/styles.css`, Vite resolves `/assets/...` too, but `./assets/...` matches `assetUrl()`. Keep the `OFL-*.txt` files next to the fonts (licence requirement).
+
+## Sound: what is still missing
+
+Not in the repo yet (the game skips missing sounds silently): `amb_1926_loop`, `amb_present_loop`, `crowd_cheer`, `crowd_gasp`, `crowd_scatter`, `whistle_police`, `horse_whinny`, `horse_gallop_loop`, `dog_bark`, `dog_run_loop`, `crane_chain`, `lorry_roll`, `splash_big`, `gulp`, `music_1926_loop`, `music_present_loop` (`music_title` can reuse 1926). The teammate is downloading these from Pixabay/Freesound.
+
 | File | What it is | Size | Tris | Animations / length (images: pixel size) | Status | Notes for the builder |
 |---|---|---|---|---|---|---|
 | models/human.glb | Man, long-sleeve shirt + trousers (Quaternius) | 118 KB | 2.0k | idle 4.2 s, walk 1.0, run 0.9, interact 0.9, cheer 1.7, sit 8.3, stand 0.8, jump 1.0 | ready | 1.75 m. Recolour `Shirt`, `Pants`, `Skin`, `Hair` (also `Eyes`). Default for dockers, constables, traveller, Alfie (scale 0.75) |
@@ -82,6 +96,35 @@ What is in `public/assets/`, at a glance. Status: `ready`, `placeholder`, `missi
 | audio/voice/vo_tom_lunch.mp3 | Voice line (ASSETS.md §4.3) | 39 KB | — | 3.3 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
 | audio/voice/vo_whitlock_countdown.mp3 | Voice line (ASSETS.md §4.3) | 49 KB | — | 4.1 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
 | audio/voice/vo_whitlock_holdstill.mp3 | Voice line (ASSETS.md §4.3) | 21 KB | — | 1.7 s | ready | Mono 96 kbps, peak −3 dBFS. Voice is a first guess; accent check pending |
+| audio/sfx/footstep_cobble_1.mp3 | footstep_cobble_1 (footstep00) | 4 KB | — | 0.24 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/footstep_cobble_2.mp3 | footstep_cobble_2 (footstep01) | 4 KB | — | 0.25 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/footstep_cobble_3.mp3 | footstep_cobble_3 (footstep03) | 4 KB | — | 0.27 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/footstep_cobble_4.mp3 | footstep_cobble_4 (footstep07) | 3 KB | — | 0.21 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/footstep_paving_1.mp3 | footstep_paving_1 (footstep_concrete_000) | 2 KB | — | 0.10 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/footstep_paving_2.mp3 | footstep_paving_2 (footstep_concrete_001) | 2 KB | — | 0.10 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/footstep_paving_3.mp3 | footstep_paving_3 (footstep_concrete_002) | 2 KB | — | 0.11 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/footstep_paving_4.mp3 | footstep_paving_4 (footstep_concrete_003) | 2 KB | — | 0.11 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/ui_hover.mp3 | ui_hover (rollover6) | 2 KB | — | 0.15 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/ui_click.mp3 | ui_click (click2) | 1 KB | — | 0.05 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/ending_unlock.mp3 | ending_unlock (confirmation_002) | 8 KB | — | 0.53 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/pickup.mp3 | pickup (handleSmallLeather) | 3 KB | — | 0.18 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/drop.mp3 | drop (dropLeather) | 5 KB | — | 0.30 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/throw.mp3 | throw (cloth1) | 8 KB | — | 0.55 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/coin_clink.mp3 | coin_clink (handleCoins) | 10 KB | — | 0.73 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/bottle_clink.mp3 | bottle_clink (impactGlass_light_001) | 3 KB | — | 0.16 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/door_unlock.mp3 | door_unlock (metalLatch) | 3 KB | — | 0.20 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/door_creak_open.mp3 | door_creak_open (doorOpen_2) | 20 KB | — | 1.39 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/paper_rustle.mp3 | paper_rustle (bookFlip1) | 9 KB | — | 0.65 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/clock_tick.mp3 | clock_tick (tick_004) | 1 KB | — | 0.06 s | ready | Kenney CC0. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/shutter_click.mp3 | shutter_click (metalClick) | 5 KB | — | 0.35 s | ready | Mechanical metal click; a real camera shutter would be better. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/crate_smash.mp3 | crate_smash (impactWood_heavy_000, impactPlank_medium_000, impactWood_heavy_002) | 6 KB | — | 0.42 s | placeholder | Stand-in: 3 Kenney wood impacts layered; short (0.4 s). Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/flash_pop.mp3 | flash_pop (lowFrequency_explosion_001) | 10 KB | — | 0.66 s | placeholder | Stand-in: low-pass thump from a sci-fi explosion. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/travel_charge.mp3 | travel_charge (forceField_000, forceField_001, forceField_002) | 36 KB | — | 2.59 s | placeholder | Stand-in: sci-fi force-field hum swelling up over 2.6 s. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/travel_whoosh.mp3 | travel_whoosh (thrusterFire_000) | 30 KB | — | 2.15 s | placeholder | Stand-in: rocket-thruster whoosh, fades over 2 s. Mono 112 kbps, peak −3 dBFS |
+| audio/music/sting_ending.mp3 | sting_ending (jingles_SAX07) | 44 KB | — | 2.75 s | placeholder | Stand-in: 1.7 s sax jingle + echo tail (spec wants 3–5 s). Stereo 128 kbps, peak −3 dBFS |
+| fonts/PlayfairDisplay-latin.woff2 | Playfair Display, variable weight 400–900 (titles, captions) | 37 KB | — | — | ready | Latin subset only (English + common accents). See the @font-face snippet above |
+| fonts/PlayfairDisplay-Italic-latin.woff2 | Playfair Display Italic, 400–900 | 37 KB | — | — | ready | Latin subset only (English + common accents). See the @font-face snippet above |
+| fonts/Inter-latin.woff2 | Inter, variable weight 400–700 (HUD, numbers) | 47 KB | — | — | ready | Latin subset only (English + common accents). See the @font-face snippet above |
 | textures/cobbles_wet_1926.jpg | T1 wet granite cobbles (1926 street) | 135 KB | — | — | ready | 1024², seamless |
 | textures/brick_soot_1926.jpg | T2 soot-stained London stock brick | 176 KB | — | — | ready | 1024², seamless |
 | textures/brick_red_1926.jpg | T3 weathered red brick (pub) | 131 KB | — | — | ready | 1024², seamless |

@@ -179,6 +179,9 @@ Fill this in as assets are added. The Credits screen and README are generated fr
 | `images/*` batch 02 (I1, I5, I6, I11, I12, I25 ×6) | Higgsfield (`gpt_image_2_6`), generated in Claude chat | team (AI-generated) | team-generated, Higgsfield trial | assets session |
 | `images/*` batch 03 (I3, I4, I7–I10, I13–I24) | Higgsfield (`gpt_image_2_6`), generated in Claude chat | team (AI-generated) | team-generated, Higgsfield trial | assets session |
 | `audio/voice/vo_*.mp3` (14) | Higgsfield (`text2speech_v2`, ElevenLabs preset voices), generated in Claude chat | team (AI-generated) | team-generated, Higgsfield trial | assets session |
+| `audio/sfx/*` (26 files: footsteps, UI, items, doors, crate, flash, travel) + `audio/music/sting_ending.mp3` | https://kenney.nl/assets (RPG Audio, Impact Sounds, Interface Sounds, UI Audio, Sci-fi Sounds, Music Jingles) | Kenney | CC0 1.0 | assets session |
+| `fonts/PlayfairDisplay-latin.woff2`, `fonts/PlayfairDisplay-Italic-latin.woff2` | https://fonts.google.com/specimen/Playfair+Display | The Playfair Display Project Authors | SIL OFL 1.1 (`fonts/OFL-PlayfairDisplay.txt`) | assets session |
+| `fonts/Inter-latin.woff2` | https://fonts.google.com/specimen/Inter | The Inter Project Authors | SIL OFL 1.1 (`fonts/OFL-Inter.txt`) | assets session |
 | `models/human.glb` ("Man in Long Sleeves") | https://poly.pizza/m/DLptRuewTn | Quaternius | CC0 1.0 | assets session |
 | `models/human_suit.glb` ("Man in Suit") | https://poly.pizza/m/mQnGoME1ez | Quaternius | CC0 1.0 | assets session |
 | `models/human_female.glb` ("Woman in Dress") | https://poly.pizza/m/zMyPlQXBzq | Quaternius | CC0 1.0 | assets session |
