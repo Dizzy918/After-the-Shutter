@@ -8,9 +8,10 @@ import { createRunClock } from './clock.js';
 import { resolveEnding, posedInFrame, extraEndings, echoDressings } from '../gameplay/endings.js';
 import { POSE_MARK } from '../world/layout.js';
 import { t } from './text.js';
+import { travelFx, TRAVEL_OUT as TRAVEL_OUT_FX, TRAVEL_BACK as TRAVEL_BACK_FX } from '../world/travelFx.js';
+const TRAVEL_FX = { out: TRAVEL_OUT_FX, back: TRAVEL_BACK_FX };
 
 /** Travel flash timing (seconds): fade to white, hold, fade back. */
-const TRAVEL = { fadeIn: 0.35, hold: 0.2, fadeOut: 0.9 };
 const SHUTTER = { flashIn: 0.06, hold: 0.55 };
 const BOOTH_REACH = 2.4;
 const BOOTH_HINT_AFTER = 20;
@@ -123,12 +124,6 @@ export function createStateMachine(game) {
     });
   }
 
-  function travelAlpha(t) {
-    if (t < TRAVEL.fadeIn) return t / TRAVEL.fadeIn;
-    if (t < TRAVEL.fadeIn + TRAVEL.hold) return 1;
-    return 1 - (t - TRAVEL.fadeIn - TRAVEL.hold) / TRAVEL.fadeOut;
-  }
-  const TRAVEL_TOTAL = TRAVEL.fadeIn + TRAVEL.hold + TRAVEL.fadeOut;
 
   function foundCount() {
     const found = game.save.get('endings');
@@ -191,14 +186,16 @@ export function createStateMachine(game) {
         this.t = 0;
         this.swapped = false;
         game.audio?.sfx('travel_charge');
-        game.audio?.sfx('travel_whoosh', { delay: TRAVEL.fadeIn * 0.6 });
+        game.audio?.sfx('travel_whoosh', { delay: TRAVEL_FX.out.charge * 0.85 });
         game.ui.prompt.hide();
       },
       update(dt) {
         this.t += dt;
-        game.ui.flash.set(travelAlpha(this.t));
-        game.post?.setTear(Math.sqrt(travelAlpha(this.t)));
-        if (!this.swapped && this.t >= TRAVEL.fadeIn) {
+        const fx = travelFx(this.t, 'out');
+        game.ui.flash.set(fx.flash);
+        game.post?.setTravel?.(fx);
+        game.cameraRig.setFovKick?.(fx.fov);
+        if (!this.swapped && fx.swap) {
           this.swapped = true;
           // The past resets completely at the start of every run.
           game.worlds.past.reset();
@@ -210,11 +207,12 @@ export function createStateMachine(game) {
           game.cameraRig.follow(0, game.player.position, true);
         }
         if (this.swapped) game.world.update(dt);
-        if (this.t >= TRAVEL_TOTAL) go('PAST');
+        if (fx.done) go('PAST');
       },
       exit() {
         game.ui.flash.set(0);
-        game.post?.setTear(0);
+        game.post?.setTravel?.(null);
+        game.cameraRig.setFovKick?.(0);
       },
     },
 
@@ -306,7 +304,7 @@ export function createStateMachine(game) {
       swapped: false,
       params: {},
       enter(params = {}) {
-        this.t = TRAVEL.fadeIn; // arrives already covered by the shutter flash (or the arrest fade)
+        this.t = 0; // arrives already covered by the shutter flash (or the arrest fade)
         this.swapped = false;
         this.params = params;
         this.colour = params.fromBlack ? '#000' : '#fffdf6';
@@ -314,20 +312,26 @@ export function createStateMachine(game) {
       },
       update(dt) {
         this.t += dt;
-        game.ui.flash.set(travelAlpha(this.t), this.colour);
-        if (!this.params.fromBlack) game.post?.setTear(Math.sqrt(travelAlpha(this.t)));
-        if (!this.swapped && this.t >= TRAVEL.fadeIn + TRAVEL.hold / 2) {
+        const fx = travelFx(this.t, 'back');
+        game.ui.flash.set(fx.flash, this.colour);
+        // After an arrest it's a plain fade from black; otherwise the photo comes to life.
+        if (!this.params.fromBlack) {
+          game.post?.setTravel?.(fx);
+          game.cameraRig.setFovKick?.(fx.fov);
+        }
+        if (!this.swapped && fx.swap) {
           this.swapped = true;
           useWorld('present');
           showEnding(this.params);
           placePlayerAtBoothExit();
         }
         if (this.swapped) game.world.update(dt);
-        if (this.t >= TRAVEL_TOTAL) go('PRESENT_CHANGED', this.params);
+        if (fx.done) go('PRESENT_CHANGED', this.params);
       },
       exit() {
         game.ui.flash.set(0);
-        game.post?.setTear(0);
+        game.post?.setTravel?.(null);
+        game.cameraRig.setFovKick?.(0);
       },
     },
 

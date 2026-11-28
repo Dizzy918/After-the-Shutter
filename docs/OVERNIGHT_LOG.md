@@ -21,6 +21,7 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 - **5 — The traveller acts: done.** Every interaction is now acted out: the traveller turns to face what they're using, then holds out the gin/coin/key/notes, reaches for latches, ropes and the handbrake, hauls the crane lever with both hands, slips a hand into a pocket, bows down to pick things up and sets them down, winds up and throws the ball, puts the whistle to their lips, and strikes a hands-on-hips pose on the chalk X.
 - **8 — Smoother traveller: done.** A touch more weight: slightly softer starts and stops, the body leans into turns and forward when accelerating or sprinting, it slows while turning round instead of sliding sideways, the run stride matches the speed, and the head turns to look at whatever you could use. The goggles now ride on the head and the coat skirt and satchel on the hips, so they follow bows, leans and head turns. All 12 endings re-checked by real play after items 3, 5 and 8.
 - **4 — Variety: done.** Everyone now varies in skin tone, hair and build (the 1926 dockers too — Limehouse drew dockers from everywhere). Today's passers-by get seeded random everyday outfits (the office worker wears a suit), and the present has people who stay put: sitting on the benches and at the café tables (now and then sipping a drink), two chatting with their hands by the railing, one queueing at the coffee kiosk. They glance at you when you walk past.
+- **11 — Time-travel transition: done.** Travelling to 1926 is now a ~2.5 s cinematic: the present "charges" — the view pulls in, smears towards the centre, splits into colour fringes and drains to sepia — then burns to white, and 1926 develops out of an over-exposed sepia print, landing slightly wide and settling. Coming back, the shutter flash's white develops into today from sepia into full colour, as if the photograph comes to life. After an arrest it stays a plain fade from black. The 60-second clock only starts once you've arrived. All 12 endings re-checked.
 
 ### New text keys for the writer (round 2)
 - `hud.viewfinder` — label under the photographer's viewfinder inset (placeholder: "Through the lens").
@@ -30,6 +31,7 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 
 ### Decisions I made (round 2)
 - R2-1: Slow-motion beats also slow the 60 s clock for that moment (≤1 s of real time).
+- R2-3: Time travel takes ~2.5 s each way (was ~1.5 s): long enough to feel like a journey, short enough not to slow replays. Timings are in `world/travelFx.js`.
 - R2-2: The present's materials are realistic CC0 textures instead of the teammate's stylised T7–T9 (the director asked for realism over the toy look). Reversible in `world/materials.js`.
 
 ## Morning summary

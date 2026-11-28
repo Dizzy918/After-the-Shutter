@@ -55,6 +55,10 @@ const GradeShader = {
     uVignette: { value: 0 },
     uGrain: { value: 0 },
     uTear: { value: 0 },
+    uAberr: { value: 0 },
+    uSepia: { value: 0 },
+    uRadial: { value: 0 },
+    uExpose: { value: 0 },
     uAspect: { value: 1 },
   },
   vertexShader: /* glsl */ `
@@ -62,7 +66,7 @@ const GradeShader = {
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
-    uniform float uTime, uSat, uLift, uVignette, uGrain, uTear, uAspect;
+    uniform float uTime, uSat, uLift, uVignette, uGrain, uTear, uAspect, uAberr, uSepia, uRadial, uExpose;
     uniform vec3 uTint;
     varying vec2 vUv;
     float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -76,9 +80,22 @@ const GradeShader = {
         float ripple = sin(r * 38.0 - uTime * 18.0) * 0.012 * uTear;
         uv = 0.5 + c * (1.0 - 0.28 * uTear * smoothstep(0.0, 0.9, r)) + normalize(c + 1e-5) * ripple;
       }
-      vec3 col = texture2D(tDiffuse, uv).rgb;
+      // Colour fringes (time travel): red and blue pulled apart radially.
+      vec2 ab = (uv - 0.5) * uAberr * 4.0;
+      vec3 col = uAberr > 0.0001
+        ? vec3(texture2D(tDiffuse, uv + ab).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - ab).b)
+        : texture2D(tDiffuse, uv).rgb;
+      // Radial smear towards the centre (the rush of travel).
+      if (uRadial > 0.001) {
+        vec3 acc = col;
+        for (int i = 1; i < 10; i++) acc += texture2D(tDiffuse, 0.5 + (uv - 0.5) * (1.0 - float(i) * 0.022 * uRadial)).rgb;
+        col = acc / 10.0;
+      }
       float l = dot(col, vec3(0.299, 0.587, 0.114));
       col = mix(vec3(l), col, uSat) * uTint + uLift;
+      // A photograph: sepia, then over-exposed towards white.
+      col = mix(col, vec3(l * 1.08 + 0.04, l * 0.9 + 0.02, l * 0.66), uSepia);
+      col = 1.0 - (1.0 - col) * (1.0 - uExpose);
       col *= 1.0 - uVignette * smoothstep(0.32, 0.95, r);
       col += (hash(vUv * 731.0 + fract(uTime * 7.31)) - 0.5) * uGrain;
       gl_FragColor = vec4(col, 1.0);
@@ -120,6 +137,14 @@ export function createPost(renderer, camera) {
     /** 0..1 radial distortion (time travel). */
     setTear(v) {
       u.uTear.value = Math.max(0, Math.min(1, v));
+    },
+    /** Time-travel look (world/travelFx.js); pass null to clear. */
+    setTravel(fx) {
+      u.uTear.value = fx ? Math.max(0, Math.min(1, fx.tear)) : 0;
+      u.uAberr.value = fx?.aberr ?? 0;
+      u.uSepia.value = fx?.sepia ?? 0;
+      u.uRadial.value = fx?.radial ?? 0;
+      u.uExpose.value = fx?.expose ?? 0;
     },
     /** Low-quality mode: render straight to the canvas. */
     setEnabled(on) {

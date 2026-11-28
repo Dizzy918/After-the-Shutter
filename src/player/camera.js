@@ -36,6 +36,8 @@ export function createFollowCamera(game) {
   let stride = 0;
   let time = 0;
   let fov = BASE_FOV;
+  /** Extra degrees of field of view (the time-travel pull). */
+  let fovKick = 0;
   let roll = 0;
   /** A "look at this!" moment (§ butterfly-effect beats): the view eases to a point and back. */
   let beat = null;
@@ -126,8 +128,8 @@ export function createFollowCamera(game) {
     camera.rotation.set(-viewPitch + swayPitch, viewYaw + swayYaw, roll);
     const wantFov = speed > 5 ? SPRINT_FOV : BASE_FOV;
     fov += (wantFov - fov) * (1 - Math.exp(-4 * dt));
-    if (Math.abs(camera.fov - fov) > 0.01) {
-      camera.fov = fov;
+    if (Math.abs(camera.fov - fov - fovKick) > 0.01) {
+      camera.fov = fov + fovKick;
       camera.updateProjectionMatrix();
     }
     // Shake (crate smash, lorry splash): decaying jitter, scaled by how close it was.
@@ -172,6 +174,12 @@ export function createFollowCamera(game) {
      * @param {number} seconds
      * @param {{ x: number, z: number }} [at] where it happened
      */
+    /** Add degrees to the field of view right away (time travel). */
+    setFovKick(v) {
+      fovKick = v;
+      camera.fov = fov + fovKick;
+      camera.updateProjectionMatrix();
+    },
     shake(amount, seconds, at) {
       const d = at ? Math.hypot(camera.position.x - at.x, camera.position.z - at.z) : 0;
       const a = amount * Math.max(0, 1 - d / 30);
