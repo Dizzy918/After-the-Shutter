@@ -114,29 +114,48 @@ body {
   pointer-events: none !important;
 }
 
-/* 60-second timer, top centre */
+/* 60-second timer, top centre: a brass pocket stopwatch (ui/watch.js) and the digits */
 .hud-timer {
   position: absolute;
-  top: 18px;
+  top: 10px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 4px 18px;
-  border-radius: 8px;
-  background: rgba(10, 12, 16, 0.55);
-  font: 700 40px/1.1 'Inter', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none !important;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+}
+.hud-timer .watch {
+  width: 96px;
+  height: 96px;
+}
+.hud-timer .digits {
+  margin-top: -4px;
+  padding: 1px 10px;
+  border-radius: 6px;
+  background: rgba(10, 12, 16, 0.5);
+  font: 700 20px/1.2 'Inter', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   letter-spacing: 0.04em;
   color: #f2ead8;
-  pointer-events: none !important;
   font-variant-numeric: tabular-nums;
 }
-.hud-timer.urgent {
+.hud-timer.urgent .digits {
   color: #ff8a6a;
-  animation: pulse 1s ease-in-out infinite;
 }
-@keyframes pulse {
-  50% {
-    transform: translateX(-50%) scale(1.08);
-  }
+.hud-timer.urgent .watch {
+  animation: watch-tremble 1s ease-in-out infinite;
+}
+@keyframes watch-tremble {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  10% { transform: rotate(-4deg) scale(1.06); }
+  20% { transform: rotate(4deg) scale(1.06); }
+  30% { transform: rotate(-2deg) scale(1.02); }
+  40% { transform: rotate(0deg) scale(1); }
+}
+@media (max-width: 700px) {
+  .hud-timer .watch { width: 72px; height: 72px; }
+  .hud-timer .digits { font-size: 16px; }
 }
 
 /* Interaction prompt, bottom centre */

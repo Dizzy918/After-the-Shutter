@@ -4,12 +4,16 @@
 import { formatTimer } from '../core/clock.js';
 import { hasAsset, assetUrl, iconPath } from '../core/assets.js';
 import { t } from '../core/text.js';
+import { drawWatch } from './watch.js';
 
 /** @param {HTMLElement} ui */
 export function createHud(ui) {
   const timer = document.createElement('div');
   timer.className = 'hud-timer hidden';
+  timer.innerHTML = '<canvas class="watch" width="192" height="192"></canvas><span class="digits"></span>';
   ui.appendChild(timer);
+  const watch = /** @type {HTMLCanvasElement} */ (timer.querySelector('.watch'));
+  const digits = /** @type {HTMLElement} */ (timer.querySelector('.digits'));
 
   const inv = document.createElement('div');
   inv.className = 'hud-inventory hidden';
@@ -36,9 +40,10 @@ export function createHud(ui) {
         return;
       }
       timer.classList.remove('hidden');
+      drawWatch(watch, secondsLeft);
       const text = formatTimer(secondsLeft);
       if (text !== lastText) {
-        timer.textContent = text;
+        digits.textContent = text;
         lastText = text;
         timer.classList.toggle('urgent', secondsLeft <= 10);
       }
