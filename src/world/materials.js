@@ -62,6 +62,75 @@ export function createPastMaterials() {
  * sky, muted paint. Textures with a normal (and sometimes roughness) map are
  * CC0 from ambientCG (docs/ASSETS.md §6). Tiles are real sizes in metres.
  */
+let paintTex = null;
+/**
+ * Weathered paint on old steel (tiling, world-UV 2 m): mottled fading, darker
+ * drips running down, rust freckles and a seam with rivets every 0.5 m.
+ */
+function paintedSteel(mat) {
+  if (typeof document === 'undefined') return mat;
+  if (!paintTex) {
+    const S = 512;
+    const c = document.createElement('canvas');
+    c.width = c.height = S;
+    const g = c.getContext('2d');
+    let seed = 11;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    g.fillStyle = '#e8e4e0';
+    g.fillRect(0, 0, S, S);
+    // Draw with wrap-around so the tile has no seams.
+    const wrap = (fn) => { for (const dx of [-S, 0, S]) for (const dy of [-S, 0, S]) fn(dx, dy); };
+    for (let i = 0; i < 60; i++) {
+      const x = rnd() * S, y = rnd() * S, r = 30 + rnd() * 90, a = 0.05 + rnd() * 0.08;
+      const light = rnd() < 0.5;
+      wrap((dx, dy) => {
+        const grd = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+        grd.addColorStop(0, light ? `rgba(255,250,240,${a})` : `rgba(60,40,35,${a})`);
+        grd.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grd;
+        g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
+      });
+    }
+    for (let i = 0; i < 40; i++) {
+      const x = rnd() * S, y = rnd() * S, len = 40 + rnd() * 160, w = 1 + rnd() * 3;
+      wrap((dx, dy) => {
+        const grd = g.createLinearGradient(0, y + dy, 0, y + dy + len);
+        grd.addColorStop(0, 'rgba(70,40,30,0.28)');
+        grd.addColorStop(1, 'rgba(70,40,30,0)');
+        g.fillStyle = grd;
+        g.fillRect(x + dx, y + dy, w, len);
+      });
+    }
+    for (let i = 0; i < 90; i++) {
+      const x = rnd() * S, y = rnd() * S, r = 1 + rnd() * 4;
+      g.fillStyle = `rgba(${120 + rnd() * 40 | 0},${60 + rnd() * 20 | 0},30,${0.35 + rnd() * 0.4})`;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    // A horizontal plate seam with rivets.
+    g.fillStyle = 'rgba(40,25,20,0.35)';
+    g.fillRect(0, S / 2 - 2, S, 3);
+    for (let x = S / 16; x < S; x += S / 4) {
+      for (const y of [S / 2 - 12, S / 2 + 10]) {
+        const grd = g.createRadialGradient(x - 1, y - 1, 0, x, y, 6);
+        grd.addColorStop(0, 'rgba(255,240,230,0.5)');
+        grd.addColorStop(0.6, 'rgba(120,70,60,0.4)');
+        grd.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = grd;
+        g.fillRect(x - 6, y - 6, 12, 12);
+      }
+    }
+    paintTex = new THREE.CanvasTexture(c);
+    paintTex.colorSpace = THREE.SRGBColorSpace;
+    paintTex.wrapS = paintTex.wrapT = THREE.RepeatWrapping;
+    paintTex.anisotropy = 4;
+  }
+  mat.map = paintTex;
+  mat.userData.tile = 2;
+  return mat;
+}
+
 let glassTex = null;
 /** Reflection gradient for window panes (lighter sky at the top, darker street below, one soft streak). */
 function glassTexture() {
@@ -96,7 +165,7 @@ export function createPresentMaterials() {
     water: tex(std(0x2c4f5c, 0.12, 0.25), 'water_thames.jpg', 10, 0x7a9ea8, 0.015),
     steel: std(0x6e757b, 0.4, 0.8),
     railGlass: std(0xcfe2e6, 0.05, 0.1, { transparent: true, opacity: 0.28, depthWrite: false }),
-    craneRed: std(0x7e2a22, 0.55, 0.3), // heritage crane in old oxide red
+    craneRed: paintedSteel(std(0x8a2e24, 0.6, 0.3)), // heritage crane in old oxide red, weathered
     gold: std(0xb8963a, 0.3, 0.9),
     brickClean: tex(std(0x7a4a3a, 0.85), 'brick_warehouse_modern.jpg', 1.3, 0xd8ccc4, 0, pbr('brick_warehouse_modern', { rough: 'brick_warehouse_modern_rough.jpg' })),
     stock: tex(std(0xc0a070, 0.85), 'brick_stock_modern.jpg', 2.4, 0xaca79e, 0, pbr('brick_stock_modern', { rough: 'brick_stock_modern_rough.jpg' })),
