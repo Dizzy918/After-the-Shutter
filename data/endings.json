@@ -97,7 +97,7 @@
       "priority": 10,
       "name": "The Dancing Sergeant",
       "condition": "sergeant_drunk",
-      "caption": ["Sergeant Hobbs drank the gin.", "The photo showed him dancing with the strikers.", "London's police have been the friendliest in the world ever since."],
+      "caption": ["Sergeant Hobbs drank the gin.", "The photo showed him dancing with the strikers.", "Now London's police are the friendliest in the world."],
       "plaque": { "title": "THE HOBBS JIG", "text": "Danced by the Metropolitan Police on this wharf every day at 3pm since 1926.", "position": [7, 0, -6] },
       "hint": "The sergeant looks like he needs a drink.",
       "dressing": ["dancing_police", "police_tea_stand", "bunting"]
