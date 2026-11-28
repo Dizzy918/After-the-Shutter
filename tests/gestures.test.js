@@ -28,3 +28,10 @@ test('turning round slows the traveller, small corrections do not', async () => 
   assert.ok(Math.abs(turnSlowdown(Math.PI) - 0.4) < 1e-9);
   assert.ok(turnSlowdown(Math.PI / 2) < 1 && turnSlowdown(Math.PI / 2) > 0.4);
 });
+
+test('the rally fist curls the fingers and keeps the arm raised', async () => {
+  const { gestureAngles, FIST_CURL } = await import('../src/npc/gestures.js');
+  const a = gestureAngles('fist', 0, 1, 0);
+  assert.equal(a.FingersR[0], FIST_CURL);
+  assert.ok(a.UpperArmR[0] < -2.5);
+});

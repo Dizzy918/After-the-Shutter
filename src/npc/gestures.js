@@ -10,15 +10,16 @@ import * as THREE from 'three';
  * name → { pose: {bone: [x,y,z]}, beat: {bone: [x,y,z]}, rate (Hz), mirror (also do the left arm) }
  * Bones: UpperArm, LowerArm (per side), Head, Torso, Abdomen.
  */
+export const FIST_CURL = -1.5;
 export const GESTURES = {
   // Talking with one hand: forearm up in front, small beats on the words.
   talk: { pose: { UpperArmR: [-0.5, 0, -0.1], LowerArmR: [-1.25, 0, 0], Head: [0.04, 0, 0] }, beat: { LowerArmR: [0.22, 0, 0.08], Head: [0.05, 0, 0] }, rate: 2.2 },
   // Both hands open, explaining.
   explain: { pose: { UpperArmR: [-0.35, 0, -0.2], LowerArmR: [-1.1, 0.25, 0], UpperArmL: [-0.3, 0, 0.18], LowerArmL: [-1.0, -0.2, 0] }, beat: { LowerArmR: [0.2, 0, 0], LowerArmL: [-0.18, 0, 0], Head: [0.05, 0, 0] }, rate: 1.8 },
   // Kearney on the crate: right fist raised high, left hand out to the crowd.
-  orate: { pose: { UpperArmR: [-2.35, 0, -0.3], LowerArmR: [-0.55, 0, 0], UpperArmL: [-0.7, 0, 0.35], LowerArmL: [-0.5, -0.2, 0], Torso: [-0.06, 0, 0] }, beat: { UpperArmR: [0.32, 0, 0], LowerArmR: [0.2, 0, 0], Head: [0.06, 0, 0] }, rate: 1.25 },
+  orate: { pose: { UpperArmR: [-2.35, 0, -0.3], LowerArmR: [-0.55, 0, 0], FingersR: [FIST_CURL, 0, 0], UpperArmL: [-0.7, 0, 0.35], LowerArmL: [-0.5, -0.2, 0], Torso: [-0.06, 0, 0] }, beat: { UpperArmR: [0.32, 0, 0], LowerArmR: [0.2, 0, 0], Head: [0.06, 0, 0] }, rate: 1.25 },
   // A striker's chant: fist punched up in time.
-  fist: { pose: { UpperArmR: [-2.65, 0, -0.22], LowerArmR: [-0.65, 0, 0] }, beat: { UpperArmR: [0.32, 0, 0], LowerArmR: [0.25, 0, 0] }, rate: 2.0 },
+  fist: { pose: { UpperArmR: [-2.75, 0, -0.3], LowerArmR: [-0.85, 0, 0], FingersR: [FIST_CURL, 0, 0] }, beat: { UpperArmR: [0.32, 0, 0], LowerArmR: [0.25, 0, 0] }, rate: 2.0 },
   // Pointing at something ahead (police at a suspect).
   point: { pose: { UpperArmR: [-1.5, 0.1, -0.05], LowerArmR: [-0.12, 0, 0], Head: [0.05, 0, 0] }, beat: { UpperArmR: [0.06, 0, 0] }, rate: 3 },
   // Shrug: elbows bent, palms out.
@@ -95,7 +96,7 @@ const Y = new THREE.Vector3(0, 1, 0);
  */
 export function createGestures(rigObject) {
   const bones = {};
-  for (const n of ['UpperArmR', 'LowerArmR', 'UpperArmL', 'LowerArmL', 'Head', 'Torso', 'Abdomen']) bones[n] = rigObject.getObjectByName(n) ?? null;
+  for (const n of ['UpperArmR', 'LowerArmR', 'UpperArmL', 'LowerArmL', 'FingersR', 'FingersL', 'Head', 'Torso', 'Abdomen']) bones[n] = rigObject.getObjectByName(n) ?? null;
   const ok = bones.UpperArmR && bones.LowerArmR && bones.UpperArmL && bones.LowerArmL;
   // Bones the current clip doesn't key keep whatever we set last frame, so
   // remember each bone's rotation before and after our turn, and undo ours

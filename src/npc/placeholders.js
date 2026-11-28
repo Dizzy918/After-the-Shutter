@@ -77,6 +77,10 @@ export function attachToHead(root, rig, hat) {
   }
   root.updateMatrixWorld(true);
   head.attach(hat);
+  // Placed for the original (bigger) head: pull it in towards the smaller one.
+  const k = rig.object.userData.headShrink ?? 1;
+  hat.position.multiplyScalar(k);
+  hat.scale.multiplyScalar(k);
   rig.mixer.stopAllAction();
 }
 
@@ -102,7 +106,7 @@ const capsuleGeo = new THREE.CapsuleGeometry(HUMAN_RADIUS, HUMAN_HEIGHT - HUMAN_
 capsuleGeo.translate(0, HUMAN_HEIGHT / 2, 0);
 const noseGeo = new THREE.BoxGeometry(0.12, 0.08, 0.14);
 const helmetGeo = new THREE.CylinderGeometry(0.12, 0.24, 0.32, 10);
-const capGeo = new THREE.CylinderGeometry(0.2, 0.22, 0.08, 10);
+const capGeo = flatCapGeometry();
 const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 });
 const noseMat = mat(0xd8c0a0);
 const helmetMat = mat(0x141c30);
@@ -304,13 +308,33 @@ function buildCrowd(crowd, colliders) {
   return { mesh, members };
 }
 
+/**
+ * A 1920s flat cap: a soft, low crown that slopes to the front and a short
+ * stiff peak, instead of a flat disc. Built at the placeholder size (scaled
+ * 0.68 in x/z onto the model's head); centred like the old cylinder.
+ */
+function flatCapGeometry() {
+  const crown = new THREE.SphereGeometry(0.21, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+  crown.scale(1, 0.42, 1.05);
+  crown.rotateX(0.12); // lower at the front
+  crown.translate(0, -0.035, -0.01);
+  const band = new THREE.CylinderGeometry(0.205, 0.205, 0.03, 14, 1, true);
+  band.translate(0, -0.03, -0.01);
+  const peak = new THREE.CylinderGeometry(0.2, 0.2, 0.014, 14, 1, false, -Math.PI / 2, Math.PI);
+  peak.scale(0.95, 1, 0.75);
+  peak.rotateX(0.22);
+  peak.translate(0, -0.035, 0.07);
+  for (const g of [crown, band, peak]) g.deleteAttribute('uv');
+  return mergeGeometries([crown, band, peak], false);
+}
+
 /** A docker in a flat cap, frozen in the idle pose (one geometry for the instanced crowd). */
 function crowdGeometry() {
   const geo = posedGeometry('human', { Shirt: 0x9a948a, Pants: 0x55504a, Hair: 0x3a2a1a }, 'idle', 0.3);
   if (!geo) return null;
   geo.computeBoundingBox();
-  const cap = new THREE.CylinderGeometry(0.13, 0.135, 0.06, 10);
-  cap.translate(0, geo.boundingBox.max.y - 0.04, 0.025);
+  const cap = flatCapGeometry().scale(0.68 * 0.92, 0.92, 0.68 * 0.92);
+  cap.translate(0, geo.boundingBox.max.y - 0.045, 0.02);
   cap.deleteAttribute('uv');
   const c = new THREE.Color(0x2a2620);
   const col = new Float32Array(cap.attributes.position.count * 3);

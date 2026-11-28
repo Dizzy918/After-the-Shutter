@@ -123,6 +123,7 @@ export function riggedModel(name, colours = {}) {
   const gltf = loaded.get(name);
   if (!gltf) return null;
   const object = cloneSkinned(gltf.scene);
+  if (name.startsWith('human')) refineProportions(object);
   const skinned = [];
   object.traverse((o) => {
     if (o.isSkinnedMesh) skinned.push(o);
@@ -141,6 +142,18 @@ export function riggedModel(name, colours = {}) {
     for (const m of skinned) m.removeFromParent();
   }
   return { object, mixer: new THREE.AnimationMixer(object), clips: gltf.animations };
+}
+
+/**
+ * The Quaternius humans are stylised: oversized mitten hands and a large head.
+ * Scale those bones towards real proportions (the clips key no scale, so this
+ * sticks). Hats, goggles and anything else attached later follow the bones.
+ */
+export const HUMAN_BONE_SCALE = { PalmL: 0.74, PalmR: 0.74, Head: 0.9, Neck: 0.94, FootL: 0.88, FootR: 0.88 };
+function refineProportions(object) {
+  for (const [bone, k] of Object.entries(HUMAN_BONE_SCALE)) object.getObjectByName(bone)?.scale.multiplyScalar(k);
+  // Things placed on the head in the original proportions shrink with it (see attachToHead).
+  object.userData.headShrink = HUMAN_BONE_SCALE.Head * HUMAN_BONE_SCALE.Neck;
 }
 
 /**
