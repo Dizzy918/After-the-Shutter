@@ -212,8 +212,31 @@ export function createAudio(assets, camera, volumes = {}) {
     if (unlocked) crossfade('amb', 'ambName', files.has(name) ? name : null, sfxGain, 0.6);
   }
 
+  /** A soft two-note bell (synthesised): "you changed something". */
+  function chime() {
+    if (!unlocked) return;
+    const ctx = listener.context;
+    const t0 = ctx.currentTime + 0.02;
+    for (const [freq, at] of [[880, 0], [1318.5, 0.11]]) {
+      for (const [mult, amp] of [[1, 0.22], [2.01, 0.07], [3.02, 0.03]]) {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.value = freq * mult;
+        g.gain.setValueAtTime(0, t0 + at);
+        g.gain.linearRampToValueAtTime(amp, t0 + at + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + at + 1.4 / mult);
+        o.connect(g);
+        g.connect(sfxGain);
+        o.start(t0 + at);
+        o.stop(t0 + at + 1.5);
+      }
+    }
+  }
+
   return {
     unlock,
+    chime,
     get unlocked() {
       return unlocked;
     },

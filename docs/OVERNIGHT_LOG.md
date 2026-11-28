@@ -27,6 +27,7 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 - **19 — Sky, sun, reflections, soft and contact shadows: done.** Today has a physically based sky (three's Sky shader) with the sun exactly where the shadow-casting light is, a slow layer of fair-weather cloud, and reflections (glass towers, water, metal) taken from that same sky. Shadows are soft-edged in both times, and ambient occlusion adds contact shadows in corners, under benches and around feet (both times). AO is the first thing the automatic quality step-down drops on slow machines (it renders the scene a second time). All 12 endings re-checked after items 16, 17 and 19.
 - **21 — Grounding detail today: done.** A red-asphalt cycle lane with dashed white edges and painted bike symbols along the river walk (where the cyclist rides), black City-style litter bins with a gold band by the benches, Sheffield-stand bike racks with two parked bikes, steel bollards where the street meets the plaza, manhole covers, and a green houseboat moored below the quay with plant pots on its roof.
 - **22 — Statues and ending crowds: done.** Statues now stand on proper Portland-stone pedestals (two steps, die, moulded cornice) with the subject's name carved on the front (the name comes from characters.json, so no new wording — e.g. DUCHESS under the horse). Every ending crowd is now made of live animated people instead of frozen poses: they idle out of step, glance at you as you pass and talk with their hands; the exhausted office workers actually sit asleep on the benches, the outdoor-desk workers sit on stools, the hi-vis workers wear orange, and the police in the Hobbs Jig really dance.
+- **24 — Feedback when you change something: done.** Every change you cause in 1926 (any flag: an interaction or a chain reaction like the dog chasing the ball) releases a small glowing golden butterfly that flutters up from where it happened, over a golden ripple spreading on the cobbles, with a soft two-note bell chime (synthesised in Web Audio, no file). The butterfly effect, made visible. Purely cosmetic — endings still come only from flags.
 
 ### New text keys for the writer (round 2)
 - `hud.viewfinder` — label under the photographer's viewfinder inset (placeholder: "Through the lens").
@@ -37,6 +38,7 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 
 ### Decisions I made (round 2)
 - R2-1: Slow-motion beats also slow the 60 s clock for that moment (≤1 s of real time).
+- R2-4: Change feedback is a golden butterfly + ripple + chime (thematic) rather than a UI pop-up; it also shows for chain reactions, which hints that something you did had a consequence.
 - R2-3: Time travel takes ~2.5 s each way (was ~1.5 s): long enough to feel like a journey, short enough not to slow replays. Timings are in `world/travelFx.js`.
 - R2-2: The present's materials are realistic CC0 textures instead of the teammate's stylised T7–T9 (the director asked for realism over the toy look). Reversible in `world/materials.js`.
 

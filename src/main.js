@@ -32,6 +32,7 @@ import { createPastCast } from './npc/cast.js';
 import { createSpeech } from './ui/speech.js';
 import { createPhotographer } from './gameplay/photo.js';
 import { createViewfinder } from './gameplay/viewfinder.js';
+import { createButterflies } from './world/butterfly.js';
 import { createArrival } from './ui/arrival.js';
 import { createPlaqueCard } from './ui/plaqueCard.js';
 import { createGallery } from './ui/gallery.js';
@@ -146,13 +147,30 @@ game.worlds.past.update = (dt) => {
   scrollTextures(game.worlds.past.scrolling, dt);
   game.worlds.past.water?.update(dt);
   game.worlds.past.life.update(dt);
+  game.butterflies.update(dt);
   game.worlds.past.vapour.update(dt, camera.position, breathers());
   game.physics.update(dt, game.player.position, game.player.velocity);
   game.cast.update(dt);
 };
 
+// The butterfly effect, made visible: every change you cause in 1926 releases a
+// golden butterfly where it happened, with a soft chime (world/butterfly.js).
+game.butterflies = createButterflies(game.worlds.past.scene, game.audio);
+{
+  const flagSource = {};
+  for (const i of game.data.interactions.interactions) if (i.setsFlag) flagSource[i.setsFlag] ??= i.id;
+  game.flags.on((name, value) => {
+    if (!value || name === 'arrested' || game.machine.name !== 'PAST') return;
+    const at = flagSource[name] ? game.interactions.targetOf(flagSource[name]) : null;
+    const p = game.player.position;
+    const f = game.player.facing;
+    game.butterflies.trigger(at ? { x: at.x, y: 1.1, z: at.z } : { x: p.x + Math.sin(f) * 1.2, y: 1.2, z: p.z + Math.cos(f) * 1.2 });
+  });
+}
+
 // Everything that belongs to a run is rebuilt when the past resets (rule 3).
 game.worlds.past.onReset(() => {
+  game.butterflies?.clear();
   game.flags.reset();
   game.inventory.reset();
   game.worldItems.reset();
