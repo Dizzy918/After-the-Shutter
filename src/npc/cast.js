@@ -27,6 +27,8 @@ const CROWD_SPOT_FOR_DRIVER = [6.5, -3.4];
 /**
  * @param {any} game needs worlds.past, data, physics, speech, player, flags
  */
+const LABEL_RANGE = 12; // metres
+
 export function createPastCast(game) {
   const world = game.worlds.past;
   const npcs = {};
@@ -177,6 +179,12 @@ export function createPastCast(game) {
       }
       for (const b of behaviours) b.update(dt);
       for (const n of Object.values(npcs)) n.update(dt);
+      // Name labels only near the player: less clutter, fewer draw calls.
+      const p = game.player.position;
+      for (const n of Object.values(npcs)) {
+        const label = n.label ?? (n.label = n.object.children.find((c) => c.userData.isLabel) ?? false);
+        if (label) label.visible = Math.hypot(n.position.x - p.x, n.position.z - p.z) < LABEL_RANGE;
+      }
       ctx.particles.update(dt);
     },
     reset() {
