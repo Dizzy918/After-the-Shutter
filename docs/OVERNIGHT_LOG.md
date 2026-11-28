@@ -59,6 +59,10 @@ _(written at the end of the night)_
 - **Stretch 3 — police view cones as an accessibility option: done** (branch `stretch-view-cones`, merged). Settings → "Show where police can see" draws a faint red cone in front of each officer who can currently see (not when drunk/knocked down); saved like the other settings; never shows in the 1926 photo.
 - **Stretch 4 — more interactions/endings: skipped** (needs new writing and design from the writer/director).
 
+- **Stretch 5 — gamepad: done** (branch `stretch-gamepad`, merged). Left stick move, right stick look, A interact, X use, B drop, Y gossip, LB/RB sprint, Start pause; in menus the D-pad moves between buttons and A presses. Tested with a simulated pad (no real pad here) — **playtester, please try a real controller**.
+- **Stretch 6 — trailer: skipped** (video generation belongs to the assets teammate; I don't generate assets).
+- README controls updated (gamepad, G for gossip, settings).
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.

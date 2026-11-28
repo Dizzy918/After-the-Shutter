@@ -20,6 +20,10 @@ Made in 33 hours for a hackathon on the theme **the butterfly effect**.
 | Q | Drop held item |
 | Esc | Pause |
 
+**Gamepad** (standard layout): left stick move, right stick look, A interact, X use item, B drop, Y ask for gossip (in front of the landlady), LB/RB sprint, Start pause. In menus: D-pad to choose, A to press.
+
+**G** asks the landlady for gossip (hints for endings you haven't found). Settings has volume, mouse sensitivity, invert Y, and "Show where police can see".
+
 ## Built with
 
 Three.js, Vite, cannon-es. 2D art and voices generated with Higgsfield. 3D models and sounds from free libraries — see `docs/ASSETS.md` for full credits and licences.

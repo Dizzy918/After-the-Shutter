@@ -248,6 +248,7 @@ function frame(timestamp) {
   renderer.info.reset();
   if (game.cinematic.active) {
     // Intro/outro: render the particle stage instead of the game.
+    if (game.input.padAnyPressed()) game.cinematic.skip();
     game.cinematic.update(dt);
     game.cinematic.render(renderer);
     game.debug.update(dt);
@@ -255,6 +256,7 @@ function frame(timestamp) {
     return;
   }
   quality.update(raw); // measured on the game only, not the light cinematic
+  game.input.pollGamepad(dt, !game.machine.playable || game.machine.name === 'PAUSED');
   game.machine.update(dt);
   game.speech.update(dt);
   game.post.render(game.scene, camera, timestamp / 1000);
