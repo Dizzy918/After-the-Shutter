@@ -7,6 +7,23 @@ const W = 640;
 const H = 480;
 const FOV = 46;
 
+const _lensPos = new THREE.Vector3();
+const _lensQuat = new THREE.Quaternion();
+const _fwd = new THREE.Vector3();
+const _at = new THREE.Vector3();
+
+/** Point a camera out of the tripod's lens (the photo and the viewfinder use the same view). */
+export function aimAtLens(cam, lens) {
+  lens.updateWorldMatrix(true, false);
+  lens.getWorldPosition(_lensPos);
+  lens.getWorldQuaternion(_lensQuat);
+  _fwd.set(0, 0, 1).applyQuaternion(_lensQuat);
+  cam.position.copy(_lensPos).addScaledVector(_fwd, 0.15);
+  cam.lookAt(_at.copy(cam.position).add(_fwd));
+}
+
+export const PHOTO_FOV = FOV;
+
 /** @param {any} game needs renderer, worlds.past (scene, dynamic.tripod) */
 export function createPhotographer(game) {
   const cam = new THREE.PerspectiveCamera(FOV, 4 / 3, 0.1, 300);
@@ -14,21 +31,12 @@ export function createPhotographer(game) {
   out.width = W;
   out.height = H;
   const ctx = out.getContext('2d', { willReadFrequently: true });
-  const lensPos = new THREE.Vector3();
-  const lensQuat = new THREE.Quaternion();
-  const forward = new THREE.Vector3();
 
   /** @returns {string | null} JPEG data URL, or null if anything goes wrong */
   function capture() {
     try {
       const { scene, dynamic } = game.worlds.past;
-      const lens = dynamic.tripod.lens;
-      lens.updateWorldMatrix(true, false);
-      lens.getWorldPosition(lensPos);
-      lens.getWorldQuaternion(lensQuat);
-      forward.set(0, 0, 1).applyQuaternion(lensQuat);
-      cam.position.copy(lensPos).addScaledVector(forward, 0.15);
-      cam.lookAt(cam.position.clone().add(forward));
+      aimAtLens(cam, dynamic.tripod.lens);
 
       // Hide grey-box name labels and debug helpers for the shot.
       const hidden = [];

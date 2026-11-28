@@ -13,6 +13,7 @@
     "quit": "Quit to title"
   },
   "hud": {
+    "viewfinder": "Through the lens",
     "coin": "{count} coin",
     "noCoin": "No coin",
     "emptyHands": "Empty hands",

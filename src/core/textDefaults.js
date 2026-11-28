@@ -25,6 +25,7 @@ export const TEXT_DEFAULTS = {
     boothWaiting: 'The booth is waiting in the alley.',
   },
   hud: {
+    viewfinder: 'Through the lens',
     emptyHands: 'Empty hands',
     drop: 'Q — Drop',
     coin: '{count} coin',

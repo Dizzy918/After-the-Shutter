@@ -31,6 +31,7 @@ import { createArrest } from './gameplay/arrest.js';
 import { createPastCast } from './npc/cast.js';
 import { createSpeech } from './ui/speech.js';
 import { createPhotographer } from './gameplay/photo.js';
+import { createViewfinder } from './gameplay/viewfinder.js';
 import { createArrival } from './ui/arrival.js';
 import { createPlaqueCard } from './ui/plaqueCard.js';
 import { createGallery } from './ui/gallery.js';
@@ -114,6 +115,7 @@ game.cast = createPastCast(game);
 game.arrest = createArrest(game);
 game.arrest.setCones(!!save.get('settings').viewCones); // accessibility setting (§14.3)
 game.photo = createPhotographer(game);
+game.viewfinder = createViewfinder(game, uiRoot);
 game.onTheft = () => {
   const officer = game.arrest.witness();
   if (officer) game.machine.arrest(officer);
@@ -284,6 +286,7 @@ function frame(timestamp) {
   game.speech.update(dt);
   // The title art is opaque: don't spend a full 3D frame on the scene hidden behind it.
   if (!game.ui.title.coversScene) game.post.render(game.scene, camera, timestamp / 1000);
+  game.viewfinder.render(realDt);
   lockHint.update();
   game.debug.update(dt);
   game.input.endFrame();
