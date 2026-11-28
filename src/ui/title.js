@@ -3,6 +3,9 @@
 import { t } from '../core/text.js';
 import { hasAsset, assetUrl } from '../core/assets.js';
 
+const LOGO = 'assets/images/logo.png';
+const LOGO_ALT = 'assets/images/logo_alt.png';
+
 /**
  * @param {HTMLElement} ui
  * @param {{ onStart: () => void, onGallery: () => void, onSettings?: () => void, onCredits?: () => void }} handlers
@@ -38,7 +41,20 @@ export function createTitle(ui, { onStart, onGallery, onSettings, onCredits }) {
   return {
     /** @param {{ canContinue: boolean, found: number, total: number }} info */
     show({ canContinue, found, total }) {
-      el.querySelector('h1').textContent = t('title.name');
+      const h1 = el.querySelector('h1');
+      // The logo art (ASSETS.md I2) when it exists; the name stays as its alt text.
+      // logo_alt (one line) on narrow screens, where the main logo's iris can read like an "o".
+      const narrow = window.innerWidth < 700;
+      const logo = (narrow ? [LOGO_ALT, LOGO] : [LOGO, LOGO_ALT]).find(hasAsset);
+      if (logo) {
+        const img = document.createElement('img');
+        img.className = 'title-logo';
+        img.src = assetUrl(logo);
+        img.alt = t('title.name');
+        h1.replaceChildren(img);
+      } else {
+        h1.textContent = t('title.name');
+      }
       el.querySelector('.tagline').textContent = t('title.tagline');
       start.textContent = canContinue ? t('title.continue') : t('title.start');
       progress.textContent = t('title.endings', { found, total });

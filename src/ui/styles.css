@@ -830,3 +830,12 @@ body {
   padding-left: 14px;
   border-left: 1px solid rgba(242, 234, 216, 0.3);
 }
+
+/* Logo art on the title (cream with an amber outline, made for dark skies) */
+.title-logo {
+  display: block;
+  width: min(620px, 86vw);
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
+}

@@ -72,6 +72,8 @@ Render does not auto-deploy on push yet; every deploy below was triggered by han
 
 - **Teammate code merged:** Dizzy918 pushed "Add particle intro and outro cinematic" (src/cinematic/, plays on every load, skippable; the outro plays before Credits). It conflicted with my gamepad change in `main.js`; I kept both (the gamepad also skips the cinematic). Re-verified afterwards: all 12 endings by real play, intro → title, no console errors. `?nointro` turns the intro off.
 
+- **Logo (03:24 batch) wired in:** `logo.png` replaces the text title on the title screen (the name stays as its alt text); narrow screens (< 700 px) use `logo_alt.png`, as MANIFEST.md suggests.
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.
