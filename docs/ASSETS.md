@@ -179,6 +179,15 @@ Fill this in as assets are added. The Credits screen and README are generated fr
 | `images/*` batch 02 (I1, I5, I6, I11, I12, I25 ×6) | Higgsfield (`gpt_image_2_6`), generated in Claude chat | team (AI-generated) | team-generated, Higgsfield trial | assets session |
 | `images/*` batch 03 (I3, I4, I7–I10, I13–I24) | Higgsfield (`gpt_image_2_6`), generated in Claude chat | team (AI-generated) | team-generated, Higgsfield trial | assets session |
 | `audio/voice/vo_*.mp3` (14) | Higgsfield (`text2speech_v2`, ElevenLabs preset voices), generated in Claude chat | team (AI-generated) | team-generated, Higgsfield trial | assets session |
+| `audio/sfx/whistle_police.mp3` ("police whistle nearby good detail and echo India") | https://freesound.org/people/kyles/sounds/451464/ | kyles | CC0 1.0 | assets session |
+| `audio/sfx/dog_bark.mp3` ("Single Dog Bark") | https://freesound.org/people/kwahmah_02/sounds/277058/ | kwahmah_02 | CC0 1.0 | assets session |
+| `audio/sfx/horse_whinny.mp3` ("horse neigh shortened") | https://freesound.org/people/shadoWisp/sounds/269571/ | shadoWisp | CC0 1.0 | assets session |
+| `audio/sfx/splash_big.mp3` ("Big Water Splash") | https://freesound.org/people/qubodup/sounds/442773/ | qubodup | CC0 1.0 | assets session |
+| `audio/sfx/crowd_cheer.mp3` ("Short Crowd Cheer") | https://freesound.org/people/qubodup/sounds/182571/ | qubodup | CC0 1.0 | assets session |
+| `audio/sfx/crowd_gasp.mp3` ("Crowd shock") | https://freesound.org/people/deleted_user_2104797/sounds/324898/ | (deleted Freesound user) | CC0 1.0 | assets session |
+| `audio/sfx/crowd_scatter.mp3` ("Crowd shock" + "Running" layered) | https://freesound.org/people/deleted_user_2104797/sounds/324898/ + https://freesound.org/people/kasjura/sounds/612143/ | (deleted Freesound user), kasjura | CC0 1.0 | assets session |
+| `audio/music/music_1926_loop.mp3` ("Moil" (dark jazz)) | https://opengameart.org/content/moil | Ruskerdax | CC0 1.0 | assets session |
+| `audio/music/music_present_loop.mp3` ("Feel Good Island" (CC0 option of CC0/OGA-BY dual licence)) | https://opengameart.org/content/feel-good-island | HaelDB | CC0 1.0 | assets session |
 | `audio/sfx/*` (26 files: footsteps, UI, items, doors, crate, flash, travel) + `audio/music/sting_ending.mp3` | https://kenney.nl/assets (RPG Audio, Impact Sounds, Interface Sounds, UI Audio, Sci-fi Sounds, Music Jingles) | Kenney | CC0 1.0 | assets session |
 | `fonts/PlayfairDisplay-latin.woff2`, `fonts/PlayfairDisplay-Italic-latin.woff2` | https://fonts.google.com/specimen/Playfair+Display | The Playfair Display Project Authors | SIL OFL 1.1 (`fonts/OFL-PlayfairDisplay.txt`) | assets session |
 | `fonts/Inter-latin.woff2` | https://fonts.google.com/specimen/Inter | The Inter Project Authors | SIL OFL 1.1 (`fonts/OFL-Inter.txt`) | assets session |

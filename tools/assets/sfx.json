@@ -126,5 +126,57 @@
     "src": "incoming/kenney_audio/music-jingles/Audio/Sax jingles/jingles_SAX07.ogg",
     "stereo": true,
     "af": "apad=pad_dur=2.2,aecho=0.8:0.85:180|370|560|820|1100:0.5|0.38|0.28|0.2|0.12,afade=t=out:st=2.7:d=0.9"
+  },
+  "whistle_police": {
+    "out": "public/assets/audio/sfx/whistle_police.mp3",
+    "src": "incoming/audio_dl/fs_451464.mp3"
+  },
+  "dog_bark": {
+    "out": "public/assets/audio/sfx/dog_bark.mp3",
+    "src": "incoming/audio_dl/fs_277058.mp3"
+  },
+  "horse_whinny": {
+    "out": "public/assets/audio/sfx/horse_whinny.mp3",
+    "src": "incoming/audio_dl/fs_269571.mp3"
+  },
+  "splash_big": {
+    "out": "public/assets/audio/sfx/splash_big.mp3",
+    "src": "incoming/audio_dl/fs_442773.mp3"
+  },
+  "crowd_cheer": {
+    "out": "public/assets/audio/sfx/crowd_cheer.mp3",
+    "src": "incoming/audio_dl/fs_182571.mp3",
+    "af": "afade=t=out:st=5.5:d=2"
+  },
+  "crowd_gasp": {
+    "out": "public/assets/audio/sfx/crowd_gasp.mp3",
+    "src": "incoming/audio_dl/fs_324898.mp3",
+    "af": "afade=t=out:st=2.6:d=1"
+  },
+  "crowd_scatter": {
+    "out": "public/assets/audio/sfx/crowd_scatter.mp3",
+    "src": [
+      "incoming/audio_dl/fs_324898.mp3",
+      "incoming/audio_dl/fs_612143.mp3"
+    ],
+    "delays_ms": [
+      0,
+      350
+    ],
+    "af": "atrim=0:4.2,afade=t=out:st=3.0:d=1.2"
+  },
+  "music_1926_loop": {
+    "out": "public/assets/audio/music/music_1926_loop.mp3",
+    "src": "incoming/audio_dl/oga_ruskerdax_-_moil.mp3",
+    "stereo": true,
+    "lufs": -18,
+    "af": "afade=t=in:st=0:d=0.5,areverse,silenceremove=start_periods=1:start_threshold=-50dB,afade=t=in:st=0:d=1.5,areverse"
+  },
+  "music_present_loop": {
+    "out": "public/assets/audio/music/music_present_loop.mp3",
+    "src": "incoming/audio_dl/oga_island_0.ogg",
+    "stereo": true,
+    "lufs": -18,
+    "af": "afade=t=in:st=0:d=0.5,areverse,silenceremove=start_periods=1:start_threshold=-50dB,afade=t=in:st=0:d=1.5,areverse"
   }
 }

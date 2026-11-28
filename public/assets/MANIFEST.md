@@ -25,7 +25,7 @@ The paths are relative to `index.html`. From `src/ui/styles.css`, Vite resolves 
 
 ## Sound: what is still missing
 
-Not in the repo yet (the game skips missing sounds silently): `amb_1926_loop`, `amb_present_loop`, `crowd_cheer`, `crowd_gasp`, `crowd_scatter`, `whistle_police`, `horse_whinny`, `horse_gallop_loop`, `dog_bark`, `dog_run_loop`, `crane_chain`, `lorry_roll`, `splash_big`, `gulp`, `music_1926_loop`, `music_present_loop` (`music_title` can reuse 1926). The teammate is downloading these from Pixabay/Freesound.
+Not in the repo yet (the game skips missing sounds silently): `amb_1926_loop`, `amb_present_loop` (optional; the code generates ambience), `horse_gallop_loop`, `dog_run_loop`, `crane_chain`, `lorry_roll`, `gulp`. `music_title` is not needed: the code falls back to `music_1926_loop`.
 
 | File | What it is | Size | Tris | Animations / length (images: pixel size) | Status | Notes for the builder |
 |---|---|---|---|---|---|---|
@@ -126,6 +126,15 @@ Not in the repo yet (the game skips missing sounds silently): `amb_1926_loop`, `
 | fonts/PlayfairDisplay-latin.woff2 | Playfair Display, variable weight 400–900 (titles, captions) | 37 KB | — | — | ready | Latin subset only (English + common accents). See the @font-face snippet above |
 | fonts/PlayfairDisplay-Italic-latin.woff2 | Playfair Display Italic, 400–900 | 37 KB | — | — | ready | Latin subset only (English + common accents). See the @font-face snippet above |
 | fonts/Inter-latin.woff2 | Inter, variable weight 400–700 (HUD, numbers) | 47 KB | — | — | ready | Latin subset only (English + common accents). See the @font-face snippet above |
+| audio/sfx/whistle_police.mp3 | whistle_police ("police whistle nearby good detail and echo India", kyles) | 35 KB | — | 2.5 s | ready | Modern pea-whistle blast with street echo. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/dog_bark.mp3 | dog_bark ("Single Dog Bark", kwahmah_02) | 3 KB | — | 0.2 s | ready | One short bark (0.2 s); play twice for a double bark. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/horse_whinny.mp3 | horse_whinny ("horse neigh shortened", shadoWisp) | 16 KB | — | 1.2 s | ready | CC0 from Freesound. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/splash_big.mp3 | splash_big ("Big Water Splash", qubodup) | 30 KB | — | 2.1 s | ready | CC0 from Freesound. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/crowd_cheer.mp3 | crowd_cheer ("Short Crowd Cheer", qubodup) | 100 KB | — | 7.3 s | ready | CC0 from Freesound. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/crowd_gasp.mp3 | crowd_gasp ("Crowd shock", (deleted Freesound user)) | 34 KB | — | 2.5 s | ready | CC0 from Freesound. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/crowd_scatter.mp3 | crowd_scatter ("Crowd shock" + "Running" layered, (deleted Freesound user), kasjura) | 53 KB | — | 3.8 s | placeholder | Stand-in: crowd 'shock' murmur + running feet layered. Mono 112 kbps, peak −3 dBFS |
+| audio/music/music_1926_loop.mp3 | music_1926_loop ("Moil" (dark jazz), Ruskerdax) | 2781 KB | — | 178.0 s | ready | Dark slow jazz (Rhodes, sax, bass). Full track with soft 1.5 s fade at both ends; loops with a small dip. −18 LUFS. Stereo 128 kbps |
+| audio/music/music_present_loop.mp3 | music_present_loop ("Feel Good Island" (CC0 option of CC0/OGA-BY dual licence), HaelDB) | 1691 KB | — | 108.2 s | ready | Happy piano/marimba, slightly comic. Full track, soft fades at both ends. −18 LUFS. Stereo 128 kbps |
 | textures/cobbles_wet_1926.jpg | T1 wet granite cobbles (1926 street) | 135 KB | — | — | ready | 1024², seamless |
 | textures/brick_soot_1926.jpg | T2 soot-stained London stock brick | 176 KB | — | — | ready | 1024², seamless |
 | textures/brick_red_1926.jpg | T3 weathered red brick (pub) | 131 KB | — | — | ready | 1024², seamless |
