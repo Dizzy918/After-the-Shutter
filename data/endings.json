@@ -8,7 +8,7 @@
       "condition": "arrested",
       "caption": ["You were arrested in 1926.", "You vanished from your cell that same night.", "A hundred years later, they're still looking."],
       "plaque": { "title": "THE LIMEHOUSE MYSTERY MAN", "text": "Arrested on this wharf, 7 May 1926. Escaped a locked cell without trace. Identity unknown.", "position": [-10.5, 0, 6] },
-      "hint": "The police are watching. Mostly.",
+      "hint": "Every constable wants an arrest before teatime.",
       "dressing": ["museum_waxwork"]
     },
     {
@@ -17,7 +17,7 @@
       "name": "The Empire",
       "condition": "gang_has_key",
       "caption": ["You gave Con Hartigan the key.", "He emptied the warehouse, then bought the docks.", "Then he bought London."],
-      "plaque": { "title": "CORNELIUS HARTIGAN, 1889–1971", "text": "Founder of Hartigan Holdings. \"Never waste an open door.\"", "position": [0, 0, 6] },
+      "plaque": { "title": "CORNELIUS HARTIGAN, 1889–1971", "text": "Founder of Hartigan Holdings, owner of most of what you can see. \"Never waste an open door.\"", "position": [0, 0, 6] },
       "hint": "Some men only need a key and a reason.",
       "dressing": ["hartigan_tower", "hartigan_statue", "hartigan_signs"]
     },
@@ -27,7 +27,7 @@
       "name": "The Crate",
       "condition": "crate_dropped",
       "caption": ["The crate ruined the most important photo of 1926.", "It became a national joke. Then an icon.", "Then a skyscraper."],
-      "plaque": { "title": "THE CRATE (2009)", "text": "Inspired by the famous 'Crate of '26' photograph, taken on this spot.", "position": [-4.5, 0, 6] },
+      "plaque": { "title": "THE CRATE (2009)", "text": "Inspired by the famous \"Crate of '26\" photograph, taken on this spot.", "position": [-4.5, 0, 6] },
       "hint": "Big Tom has been holding that crate for a long time.",
       "dressing": ["crate_tower", "crate_billboard", "crate_replica"]
     },
@@ -36,8 +36,8 @@
       "priority": 4,
       "name": "Gin Scandal",
       "condition": "doors_unlocked && camera_turned",
-      "caption": ["The photo caught Marlowe's smuggled gin.", "He was ruined by Monday.", "The dockers took over his business."],
-      "plaque": { "title": "DOCKERS' GIN", "text": "Owned by its workers since 1926. Established on the day of the photograph.", "position": [-10.5, 0, 5] },
+      "caption": ["The photo caught Marlowe's smuggled gin.", "He was ruined by Monday.", "Now the dockers make the gin."],
+      "plaque": { "title": "DOCKERS' GIN", "text": "Owned by its workers since 1926. Founded the day a photograph caught the boss smuggling.", "position": [-10.5, 0, 5] },
       "hint": "What is Marlowe hiding, and who should see it?",
       "dressing": ["gin_distillery"]
     },
@@ -47,7 +47,7 @@
       "name": "The Bolting Horse",
       "condition": "horse_untied && dog_chased_ball",
       "caption": ["The dog chased the ball.", "The horse bolted through the police line.", "The strike won, and London never forgot Duchess."],
-      "plaque": { "title": "DUCHESS, 1918–1941", "text": "The horse who broke the line.", "position": [1, 0, -1] },
+      "plaque": { "title": "DUCHESS, 1918–1941", "text": "The horse who broke the line. And Biscuit, the dog who started it.", "position": [1, 0, -1] },
       "hint": "A horse can do a lot with a little encouragement.",
       "dressing": ["horse_statue", "horse_wharf_signs"]
     },
@@ -57,7 +57,7 @@
       "name": "Prime Minister Pemberton",
       "condition": "driver_joined",
       "caption": ["The Hon. Rupert Pemberton read a docker's speech.", "He joined the strike that day.", "Twenty years later, he was Prime Minister."],
-      "plaque": { "title": "RT HON RUPERT PEMBERTON, Prime Minister 1946–1955", "text": "\"I came here to break a strike. I left to join one.\"", "position": [6, 0, -12] },
+      "plaque": { "title": "RUPERT PEMBERTON, PRIME MINISTER 1946–55", "text": "\"I came here to break a strike. I left to join one.\"", "position": [6, 0, -12] },
       "hint": "The driver has never heard the other side of the story.",
       "dressing": ["pemberton_statue", "pemberton_banners", "pemberton_pub_sign"]
     },
@@ -66,7 +66,7 @@
       "priority": 7,
       "name": "The Docks Never Closed",
       "condition": "lorry_released || whistle_blown",
-      "caption": ["The lorry ended up in the Thames.", "The strike won the day.", "The docks never closed."],
+      "caption": ["The lorry ended up in the Thames.", "The strike won the day.", "The docks never closed. Sorry, no luxury flats."],
       "plaque": { "title": "LIMEHOUSE DOCK", "text": "In continuous operation since 1802.", "position": [4, 0, -15] },
       "hint": "That lorry is parked awfully close to the water.",
       "dressing": ["working_port"],
@@ -78,7 +78,7 @@
       "name": "STRIKE OVER",
       "condition": "headline_shouted",
       "caption": ["Alfie shouted \"STRIKE OVER!\"", "The crowd went home and the strike collapsed.", "Weekends were never invented."],
-      "plaque": { "title": "OPEN 7 DAYS. OPEN 24 HOURS. OPEN ALWAYS.", "text": "Limehouse Business Council", "position": [8, 0, 6] },
+      "plaque": { "title": "OPEN 7 DAYS. OPEN 24 HOURS. OPEN ALWAYS.", "text": "Limehouse Business Council. Rest is a privilege, not a right.", "position": [8, 0, 6] },
       "hint": "Alfie will shout anything for the right price.",
       "dressing": ["open_247_signs", "no_weekend_billboard", "outdoor_desks"]
     },
@@ -118,8 +118,8 @@
       "name": "Nothing Changed… Almost",
       "condition": "true",
       "caption": ["Nothing changed.", "Almost."],
-      "plaque": { "title": "", "text": "This crane is home to Reginald.", "position": [-11, 0, -11.5] },
-      "hint": "Look up.",
+      "plaque": { "title": "HERITAGE CRANE", "text": "Restored 2011. Home to Reginald.", "position": [-11, 0, -11.5] },
+      "hint": "Change nothing. Then look up.",
       "dressing": ["pigeon_in_cap"]
     }
   ]

@@ -51,7 +51,20 @@ prompt ≤ 28 chars · blocked ≤ 32 chars · bark ≤ 12 words · caption beat
 
 ## Alternative captions (for the writer to pick)
 
-- _(to come with task 3)_
+Endings written 28 Nov. Picked versions are in `data/endings.json`; the options not chosen are kept here in case the in-game read changes our mind.
+
+- **gin_scandal, beat 3:** ✔ "Now the dockers make the gin." · "The dockers took over. The gin got much better." · "The dockers took over his business."
+- **docks_never_closed, beat 3:** ✔ "The docks never closed. Sorry, no luxury flats." · "The docks never closed. Limehouse still smells of tar." · "The docks never closed."
+- **arrested, hint:** ✔ "Every constable wants an arrest before teatime." · "Light fingers. Heavy boots. Bad timing." · "The police are watching. Mostly."
+- **nothing_changed:** ✔ plaque "HERITAGE CRANE / Restored 2011. Home to Reginald.", hint "Change nothing. Then look up." · old: empty title, "This crane is home to Reginald.", hint "Look up."
+
+Other ending edits (28 Nov, writer may veto):
+- prime_minister plaque title shortened to "RUPERT PEMBERTON, PRIME MINISTER 1946–55" (it was 49 chars; the limit is 45).
+- empire plaque adds "owner of most of what you can see".
+- the_crate plaque: nested single quotes replaced with "Crate of '26".
+- gin_scandal plaque: "Founded the day a photograph caught the boss smuggling."
+- bolting_horse plaque adds "And Biscuit, the dog who started it." (a dog sculpture stands at the statue's feet).
+- strike_over plaque adds "Rest is a privilege, not a right." (aimed at the bosses).
 
 ## Requests for the director
 
