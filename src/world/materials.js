@@ -41,6 +41,7 @@ export function createPastMaterials() {
     iron: std(0x23272c, 0.5, 0.6),
     paintGreen: std(0x2f4a3a, 0.6),
     paintRed: std(0x8a2a22, 0.6),
+    tyre: std(0x141416, 0.88),
     paintSign: std(0x8a8270, 0.9),
     brass: std(0x9a7a3a, 0.35, 0.8),
     sacks: std(0x9a8f78, 1),
@@ -212,6 +213,29 @@ export function createPresentMaterials() {
 }
 
 /**
+ * Specular anti-aliasing for wet, normal-mapped ground: where the normal varies
+ * a lot inside one pixel (distant cobbles, mortar edges), widen the highlight
+ * instead of letting single pixels flare. Without it the near-mirror gaps
+ * sparkle like fireflies and bloom turns them into gold orbs.
+ * @param {THREE.MeshStandardMaterial} mat
+ */
+function specularAA(mat) {
+  mat.onBeforeCompile = (sh) => {
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <normal_fragment_maps>',
+      `#include <normal_fragment_maps>
+      {
+        vec3 dn = fwidth(normal);
+        float k = min(0.2, dot(dn, dn) * 3.0);
+        roughnessFactor = sqrt(clamp(roughnessFactor * roughnessFactor + k, 0.0, 1.0));
+        roughnessFactor = max(roughnessFactor, 0.2);
+      }`,
+    );
+  };
+  mat.customProgramCacheKey = () => 'specAA';
+}
+
+/**
  * Load the textures for every material that has one and whose file exists.
  * No-op under Node (tests). Returns the scrolling materials (water) for update().
  * @param {Record<string, THREE.Material>} mats
@@ -234,7 +258,10 @@ export function applyTextures(mats, assets) {
       mat.bumpMap = map;
       mat.bumpScale = info.bump;
     }
-    if (info.wet) mat.roughnessMap = map;
+    if (info.wet) {
+      mat.roughnessMap = map;
+      specularAA(mat);
+    }
     // Extra PBR maps (normal, roughness) next to the colour texture.
     const extra = (file, colour = false) => {
       const t = loader.load(assets.url(`assets/textures/${file}`));

@@ -176,18 +176,95 @@ function buildSmallTargets(b, colliders) {
   b.boxAt('chalk', mx, 0.007, mz, 0.95, 0.012, 0.08, -Math.PI / 4);
 }
 
+/**
+ * Period livery for the CC-BY lorry (its own colours are toy-bright): a
+ * Brunswick-green box body with a cream sign panel and gold coach line, a
+ * black canvas roof, black chassis and wings, brass lamps, dull nickel.
+ */
+const LORRY_PAINT = {
+  __desat: 0.25,
+  __tint: 0x9a9890,
+  mat19: 0x2a4636, // box body
+  mat4: 0x1d3328, // panels and trim
+  mat3: 0x7a6440, // sign-writing (dull gold)
+  mat24: 0x1e2428, // window glass (the model's is a bright translucent white)
+  mat5: 0xa8843a, // coach line
+  mat8: 0x34312d, // canvas roof
+  mat18: 0x8a6a30, // lamps
+  mat15: 0x5a5c5c, // bumpers, radiator shell
+  mat16: 0x1a1b1c, // chassis, wings
+  mat20: 0x4a3524, // timber
+};
+/** Wheel centres in the fitted model (found from its tyre vertices); x = tyre centre. */
+const LORRY_WHEELS = [
+  { x: 0.87, y: 0.5, z: 2.15, r: 0.5 },
+  { x: -0.87, y: 0.5, z: 2.15, r: 0.5 },
+  { x: 0.9, y: 0.52, z: -1.67, r: 0.52 },
+  { x: -0.88, y: 0.52, z: -1.67, r: 0.52 },
+];
+const LORRY_SPARE = { x: -0.93, y: 1.61, z: -1.77, r: 0.46 };
+
+/**
+ * Drop the model's own (octagonal, stretched) wheels: every triangle whose
+ * centre sits inside a wheel's disc on the outside of the chassis.
+ * @param {THREE.BufferGeometry} geo indexed
+ */
+function stripWheels(geo, wheels) {
+  const P = geo.attributes.position;
+  const idx = geo.index.array;
+  const keep = [];
+  const c = new THREE.Vector3();
+  for (let i = 0; i < idx.length; i += 3) {
+    c.set(0, 0, 0);
+    for (let k = 0; k < 3; k++) c.add(new THREE.Vector3().fromBufferAttribute(P, idx[i + k]));
+    c.multiplyScalar(1 / 3);
+    const inWheel = wheels.some((w) => Math.abs(c.x) > 0.6 && Math.sign(c.x) === Math.sign(w.x) && ((c.y - w.y) / (w.r * 0.98)) ** 2 + ((c.z - w.z) / (w.r * 1.22)) ** 2 < 1);
+    if (!inWheel) keep.push(idx[i], idx[i + 1], idx[i + 2]);
+  }
+  geo.setIndex(keep);
+}
+
+/**
+ * A 1920s artillery wheel, axis along X: solid rubber tyre, painted felloe,
+ * ten wooden spokes, iron hub with a brass cap. Its own group so it can spin.
+ */
+function spokedWheel(mats, r) {
+  const b = new StaticBuilder(mats);
+  b.add('tyre', new THREE.TorusGeometry(r - 0.075, 0.075, 10, 36).rotateY(Math.PI / 2).scale(1.5, 1, 1));
+  b.add('paintRed', new THREE.TorusGeometry(r - 0.16, 0.035, 6, 36).rotateY(Math.PI / 2).scale(1.6, 1, 1));
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    b.beam('paintRed', [0, Math.cos(a) * 0.1, Math.sin(a) * 0.1], [0, Math.cos(a) * (r - 0.17), Math.sin(a) * (r - 0.17)], 0.05, 0.045);
+  }
+  b.cylinder('iron', 0, 0, 0, 0.1, 0.1, 0.22, 14, 0, Math.PI / 2);
+  b.cylinder('brass', 0, 0, 0, 0.055, 0.055, 0.27, 12, 0, Math.PI / 2);
+  return b.build('lorryWheel');
+}
+
 function buildLorry(mats, colliders) {
   const Lr = L.LORRY;
   const b = new StaticBuilder(mats);
   const hl = Lr.length / 2;
   const hw = Lr.width / 2;
-  const model = fittedGeometry('lorry_1920s', Lr.width, 2.9, Lr.length, { __desat: 0.7, __tint: 0x6a7068 });
+  const model = fittedGeometry('lorry_1920s', Lr.width, 2.9, Lr.length, LORRY_PAINT);
   if (model) {
     const g = new THREE.Group();
     g.name = 'lorry';
+    stripWheels(model, [...LORRY_WHEELS, LORRY_SPARE]);
     const mesh = new THREE.Mesh(model, vertexColourMaterial);
     mesh.castShadow = mesh.receiveShadow = true;
     g.add(mesh);
+    // Round spoked wheels in place of the model's octagons; the road wheels spin as it rolls.
+    g.userData.wheels = LORRY_WHEELS.map((w) => {
+      const wheel = spokedWheel(mats, w.r);
+      wheel.position.set(w.x, w.y, w.z);
+      g.add(wheel);
+      return wheel;
+    });
+    const spare = spokedWheel(mats, LORRY_SPARE.r);
+    spare.position.set(LORRY_SPARE.x, LORRY_SPARE.y, LORRY_SPARE.z);
+    g.add(spare);
+    g.userData.wheelRadius = LORRY_WHEELS[0].r;
     g.position.set(Lr.x, 0, Lr.z);
     colliders.addBox({ minX: Lr.x - hw, maxX: Lr.x + hw, minZ: Lr.z - hl, maxZ: Lr.z + hl, maxY: 2.5, blocksCamera: true, tag: 'lorry' });
     return g;

@@ -29,6 +29,7 @@ export function createLorry(ctx) {
       if (!state) return;
       state.t += dt;
       const t = state.t;
+      const z0 = lorry.position.z;
       if (t < ROLL_END) {
         lorry.position.z = LORRY.z - 1.53 * t * t;
       } else if (t < TIP_END) {
@@ -41,6 +42,9 @@ export function createLorry(ctx) {
         lorry.rotation.x += (-0.35 - lorry.rotation.x) * (1 - Math.exp(-2 * dt));
         if (t > SINK_HIDE) lorry.visible = false;
       }
+      // Wheels roll with the lorry (it moves backwards, towards -z).
+      const R = lorry.userData.wheelRadius;
+      if (R) for (const w of lorry.userData.wheels) w.rotation.x += (lorry.position.z - z0) / R;
       if (!state.splashed && t >= TIP_END - 0.25) {
         state.splashed = true;
         ctx.game.audio?.sfx('splash_big', { at: { x: LORRY.x, y: QUAY.waterY, z: QUAY.z - 1.6 }, ref: 12 });
@@ -53,6 +57,7 @@ export function createLorry(ctx) {
     },
     reset() {
       state = null;
+      for (const w of lorry.userData.wheels ?? []) w.rotation.x = 0;
     },
   };
 }

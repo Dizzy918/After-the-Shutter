@@ -105,11 +105,13 @@ export const HUMAN_HEIGHT = 1.75;
 const capsuleGeo = new THREE.CapsuleGeometry(HUMAN_RADIUS, HUMAN_HEIGHT - HUMAN_RADIUS * 2, 4, 10);
 capsuleGeo.translate(0, HUMAN_HEIGHT / 2, 0);
 const noseGeo = new THREE.BoxGeometry(0.12, 0.08, 0.14);
-const helmetGeo = new THREE.CylinderGeometry(0.12, 0.24, 0.32, 10);
+const helmetGeo = custodianHelmetGeometry();
 const capGeo = flatCapGeometry();
 const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.8 });
 const noseMat = mat(0xd8c0a0);
-const helmetMat = mat(0x141c30);
+const helmetMat = new THREE.MeshStandardMaterial({ color: 0x141a2a, roughness: 0.55 });
+const badgeGeo = new THREE.CylinderGeometry(0.034, 0.034, 0.01, 8).rotateX(Math.PI / 2);
+const badgeMat = new THREE.MeshStandardMaterial({ color: 0x9a7a3a, roughness: 0.35, metalness: 0.8 });
 
 /** @param {number} colour @param {{ helmet?: boolean, cap?: number }} [opts] */
 function human(colour, opts = {}) {
@@ -122,6 +124,11 @@ function human(colour, opts = {}) {
   body.add(capsule, nose);
   if (opts.helmet) {
     const h = new THREE.Mesh(helmetGeo, helmetMat);
+    const badge = new THREE.Mesh(badgeGeo, badgeMat);
+    badge.position.set(0, -0.045, 0.226);
+    badge.rotation.x = -0.12;
+    badge.scale.set(1, 1.2, 1);
+    h.add(badge);
     h.position.y = HUMAN_HEIGHT + 0.08;
     h.castShadow = true;
     body.add(h);
@@ -197,11 +204,18 @@ export function buildCharacterPlaceholders(game) {
     }
   }
 
-  police.positions.forEach(([x, y, z], i) => {
+  police.positions.forEach(([x0, y, z0], i) => {
     const obj = human(COLOURS.constable, { helmet: true });
     useModel(obj, 'constable');
+    // A real cordon is never ruler-straight: each man a little forward or back,
+    // turned a touch, a slightly different height (deterministic per slot).
+    const j = (k) => Math.sin((i + 1) * 12.9898 + k * 78.233) * 0.5;
+    const x = x0 + j(1) * 0.25;
+    const z = z0 + j(2) * 0.4;
     obj.position.set(x, y, z);
     face(obj, police.facing);
+    obj.rotation.y += j(3) * 0.22;
+    obj.scale.multiplyScalar(1 + j(4) * 0.07);
     obj.name = `constable_${i}`;
     root.add(obj);
     byId[obj.name] = obj;
@@ -313,6 +327,22 @@ function buildCrowd(crowd, colliders) {
  * stiff peak, instead of a flat disc. Built at the placeholder size (scaled
  * 0.68 in x/z onto the model's head); centred like the old cylinder.
  */
+/**
+ * A Metropolitan custodian helmet (same footprint as the old cone, centred,
+ * y -0.16…0.23): a narrow rim, near-straight sides, a high rounded dome and a
+ * small rose boss on top. The brass star plate is a child mesh.
+ */
+function custodianHelmetGeometry() {
+  const profile = [
+    [0.2, -0.155], [0.248, -0.16], [0.248, -0.148], [0.226, -0.14], [0.222, -0.06], [0.214, 0], [0.2, 0.06],
+    [0.18, 0.11], [0.15, 0.15], [0.11, 0.178], [0.06, 0.192], [0.035, 0.195], [0.036, 0.215], [0.026, 0.228], [0.001, 0.232],
+  ].map(([r, y]) => new THREE.Vector2(r, y));
+  const geo = new THREE.LatheGeometry(profile, 22);
+  geo.scale(1, 1, 1.08); // a little longer front to back, like the real thing
+  geo.deleteAttribute('uv');
+  return geo;
+}
+
 function flatCapGeometry() {
   const crown = new THREE.SphereGeometry(0.21, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2);
   crown.scale(1, 0.42, 1.05);

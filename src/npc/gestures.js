@@ -25,7 +25,7 @@ export const GESTURES = {
   // Shrug: elbows bent, palms out.
   shrug: { pose: { UpperArmR: [-0.15, 0, -0.32], LowerArmR: [-1.25, 0.5, 0], UpperArmL: [-0.15, 0, 0.32], LowerArmL: [-1.25, -0.5, 0], Head: [0, 0, 0.08] }, beat: {}, rate: 0 },
   // An officer standing easy: hands clasped behind the back.
-  behindBack: { pose: { UpperArmR: [0.42, 0, 0.12], LowerArmR: [0, 0, 1.45], UpperArmL: [0.42, 0, -0.12], LowerArmL: [0, 0, -1.45] }, beat: {}, rate: 0 },
+  behindBack: { pose: { UpperArmR: [0.5, 0, -0.12], LowerArmR: [0.15, 0, 1.2], UpperArmL: [0.5, 0, 0.12], LowerArmL: [0.15, 0, -1.2] }, beat: {}, rate: 0 },
   // Hands on hips (Mrs Doyle in her doorway, a docker waiting).
   hips: { pose: { UpperArmR: [0.05, 0, -0.55], LowerArmR: [-0.2, 0, 1.6], UpperArmL: [0.05, 0, 0.55], LowerArmL: [-0.2, 0, -1.6] }, beat: {}, rate: 0 },
   // Drinking: bottle hand to the mouth.

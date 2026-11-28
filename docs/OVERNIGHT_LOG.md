@@ -3,7 +3,7 @@
 Live: https://after-the-shutter.onrender.com (add `?debug` for the debug panel).
 Render does not auto-deploy on push yet; every deploy below was triggered by hand.
 
-## Morning summary — round 2 (Sat 05:40, kept up to date)
+## Morning summary — round 2 (Sat, kept up to date)
 
 **The whole upgrade list is done and live** (items 1–29, with 7 done as a safe proportion refinement), plus free realism passes since. All 12 endings still reach by real play (last checked 05:40), the 86 unit tests pass, and there are no GitHub issues.
 
@@ -54,6 +54,7 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 - **After the list — name labels:** Every NPC within 5 m showed a big glowing name label, so a crowd became a wall of signs. Now only one name shows: the nearest character within 5 m in front of the camera (or right beside you). It fades in and out, is about a quarter smaller and sits below the bloom threshold, so it reads as a caption rather than a neon sign.
 - **After the list — the traveller's goggles:** They were a glowing orange block on the head. They are now real goggles pushed up on the forehead: two brass-rimmed round lenses of smoked glass, a bridge and a leather strap round the head, sized to the refined head.
 - **After the list — heritage crane paint:** Today's red heritage crane was a flat colour. It now has weathered oxide paint drawn in code (mottled fading, rust drips and freckles, a riveted plate seam) mapped in world space. Also: README controls now list R / Back for "go back again", and README credits are regenerated from the licence log (adds ambientCG and the derived normal maps).
+- **After the list — 1926 street (Sat morning):** (1) The wet cobbles no longer glitter with gold "firefly" dots: wet ground now widens its highlight where the stone relief is too fine for a pixel (specular anti-aliasing), so lamp reflections are smooth streaks while the street still reads as rain-wet. (2) The lorry's octagonal, stretched wheels are replaced by round 1920s artillery wheels (solid rubber tyres, red-painted wooden spokes, iron hubs with brass caps, spare on the side) that turn as it rolls into the river; it is repainted in a period livery (dark green body, black canvas roof and wings, dull gold sign-writing, dark glass instead of blank white windows). (3) The six constables no longer stand ruler-straight and identical: each is a little forward or back, turned slightly and a slightly different height. (4) Their helmets are now proper domed custodian helmets with a rose boss and a brass star plate (they were flowerpot cones), and "hands behind the back" now clasps at the small of the back instead of sticking out past both hips. All 12 endings re-checked by real play.
 - Fix: three r187 dropped `PCFSoftShadowMap` (it silently fell back to hard PCF), so shadows now use PCF with a soft radius on the sun.
 
 ### New text keys for the writer (round 2)
