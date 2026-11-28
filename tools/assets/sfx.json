@@ -178,5 +178,49 @@
     "stereo": true,
     "lufs": -18,
     "af": "afade=t=in:st=0:d=0.5,areverse,silenceremove=start_periods=1:start_threshold=-50dB,afade=t=in:st=0:d=1.5,areverse"
+  },
+  "horse_gallop_loop": {
+    "out": "public/assets/audio/sfx/horse_gallop_loop.mp3",
+    "src": "incoming/audio_dl/fs_197212.mp3",
+    "trim": false
+  },
+  "dog_run_loop": {
+    "out": "public/assets/audio/sfx/dog_run_loop.mp3",
+    "src": [
+      "incoming/audio_dl/fs_208654.mp3",
+      "incoming/audio_dl/fs_511319.mp3"
+    ],
+    "trim": false,
+    "af": "atrim=0:3.6,afade=t=in:st=0:d=0.05,afade=t=out:st=3.55:d=0.05"
+  },
+  "crane_chain": {
+    "out": "public/assets/audio/sfx/crane_chain.mp3",
+    "src": [
+      "incoming/audio_dl/fs_235960.mp3",
+      "incoming/kenney_audio/impact-sounds/Audio/impactMetal_heavy_000.ogg"
+    ],
+    "delays_ms": [
+      0,
+      1700
+    ],
+    "af": "atrim=0:2.6,afade=t=out:st=1.75:d=0.85"
+  },
+  "lorry_roll": {
+    "out": "public/assets/audio/sfx/lorry_roll.mp3",
+    "src": [
+      "incoming/audio_dl/fs_251661.mp3",
+      "incoming/kenney_audio/rpg-audio/Audio/creak2.ogg",
+      "incoming/kenney_audio/rpg-audio/Audio/creak1.ogg"
+    ],
+    "delays_ms": [
+      0,
+      400,
+      2600
+    ],
+    "af": "atrim=0:5,afade=t=in:st=0:d=0.4,afade=t=out:st=3.8:d=1.2"
+  },
+  "gulp": {
+    "out": "public/assets/audio/sfx/gulp.mp3",
+    "src": "incoming/audio_dl/fs_320139.mp3"
   }
 }

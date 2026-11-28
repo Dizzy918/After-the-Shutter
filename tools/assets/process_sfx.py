@@ -10,7 +10,8 @@ sfx.json maps output name -> spec:
     "af": "afade=t=out:st=1:d=1",                    # optional extra filter (after mix)
     "stereo": false,                                  # music/stings keep 2 channels
     "target": -3.0,                                   # optional peak target before MP3 encoding (lower it for sharp transients)
-    "lufs": -18 }                                     # music/ambience: normalise integrated loudness instead of peak
+    "lufs": -18,                                      # music/ambience: normalise integrated loudness instead of peak
+    "trim": true }                                    # false for seamless loops (no silence trimming)
 Every result: silence trimmed at both ends (-50 dB, 20 ms kept), peak -3 dBFS,
 44.1 kHz MP3 (mono 112 kbps, or stereo 128 kbps).
 """
@@ -46,7 +47,8 @@ def build(name, spec):
         chains.append(f"[{i}:a]aresample=44100,aformat=channel_layouts={'stereo' if ch == 2 else 'mono'},adelay={d}:all=1[s{i}]")
     mix = "".join(f"[s{i}]" for i in range(len(srcs)))
     graph = ";".join(chains) + f";{mix}amix=inputs={len(srcs)}:normalize=0[m]"
-    post = ",".join(x for x in [spec.get("af"), TRIM, "areverse", TRIM, "areverse"] if x)
+    trim = [TRIM, "areverse", TRIM, "areverse"] if spec.get("trim", True) else []   # loops: keep exact length
+    post = ",".join(x for x in [spec.get("af"), *trim] if x) or "anull"
     graph += f";[m]{post}[o]"
     with tempfile.TemporaryDirectory() as td:
         wav = Path(td) / "t.wav"

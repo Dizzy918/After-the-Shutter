@@ -25,7 +25,7 @@ The paths are relative to `index.html`. From `src/ui/styles.css`, Vite resolves 
 
 ## Sound: what is still missing
 
-Not in the repo yet (the game skips missing sounds silently): `amb_1926_loop`, `amb_present_loop` (optional; the code generates ambience), `horse_gallop_loop`, `dog_run_loop`, `crane_chain`, `lorry_roll`, `gulp`. `music_title` is not needed: the code falls back to `music_1926_loop`.
+Every sound the code plays is now in the repo. Not added on purpose: `amb_1926_loop`, `amb_present_loop` (the code generates ambience) and `music_title` (the code falls back to `music_1926_loop`).
 
 | File | What it is | Size | Tris | Animations / length (images: pixel size) | Status | Notes for the builder |
 |---|---|---|---|---|---|---|
@@ -135,6 +135,11 @@ Not in the repo yet (the game skips missing sounds silently): `amb_1926_loop`, `
 | audio/sfx/crowd_scatter.mp3 | crowd_scatter ("Crowd shock" + "Running" layered, (deleted Freesound user), kasjura) | 53 KB | — | 3.8 s | placeholder | Stand-in: crowd 'shock' murmur + running feet layered. Mono 112 kbps, peak −3 dBFS |
 | audio/music/music_1926_loop.mp3 | music_1926_loop ("Moil" (dark jazz), Ruskerdax) | 2781 KB | — | 178.0 s | ready | Dark slow jazz (Rhodes, sax, bass). Full track with soft 1.5 s fade at both ends; loops with a small dip. −18 LUFS. Stereo 128 kbps |
 | audio/music/music_present_loop.mp3 | music_present_loop ("Feel Good Island" (CC0 option of CC0/OGA-BY dual licence), HaelDB) | 1691 KB | — | 108.2 s | ready | Happy piano/marimba, slightly comic. Full track, soft fades at both ends. −18 LUFS. Stereo 128 kbps |
+| audio/sfx/horse_gallop_loop.mp3 | horse_gallop_loop ("Horse Gallop - Loopable") | 40 KB | — | 2.9 s | ready | Loopable gallop, untrimmed. MP3 encoder padding can leave a tiny gap when looping: set `loopStart`≈0.03 / `loopEnd`≈duration−0.03 if audible. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/dog_run_loop.mp3 | dog_run_loop ("dogskitter" + "Dog Panting" layered) | 50 KB | — | 3.6 s | ready | Paws + panting layered, 3.6 s with 50 ms edge fades. MP3 encoder padding can leave a tiny gap when looping: set `loopStart`≈0.03 / `loopEnd`≈duration−0.03 if audible. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/crane_chain.mp3 | crane_chain ("Chains Rattling" + Kenney metal clank) | 34 KB | — | 2.5 s | ready | Chain rattle, ends in a heavy clank at ~1.7 s. Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/lorry_roll.mp3 | lorry_roll ("Tires on Gravel Road 1" + Kenney creaks) | 68 KB | — | 5.0 s | placeholder | Stand-in: trailer tyres on gravel + wooden creaks, 5 s. No engine (it rolls by itself). Mono 112 kbps, peak −3 dBFS |
+| audio/sfx/gulp.mp3 | gulp ("Drink Sip and Swallow") | 30 KB | — | 2.2 s | ready | Sip and swallow (no 'ahh'). Mono 112 kbps, peak −3 dBFS |
 | textures/cobbles_wet_1926.jpg | T1 wet granite cobbles (1926 street) | 135 KB | — | — | ready | 1024², seamless |
 | textures/brick_soot_1926.jpg | T2 soot-stained London stock brick | 176 KB | — | — | ready | 1024², seamless |
 | textures/brick_red_1926.jpg | T3 weathered red brick (pub) | 131 KB | — | — | ready | 1024², seamless |

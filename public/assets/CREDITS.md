@@ -25,6 +25,12 @@ Generated from the licence log (docs/ASSETS.md §6). **The CC-BY lines must appe
 - kwahmah_02 (Freesound)
 - shadoWisp (Freesound)
 - kasjura (Freesound)
+- HebronTheatre (Freesound)
+- luckylittleraven (Freesound)
+- onehugeeye (Freesound)
+- mffm (Freesound)
+- OBXJohn (Freesound)
+- OwlStorm (Freesound)
 - Ruskerdax (OpenGameArt)
 - HaelDB (OpenGameArt)
 
