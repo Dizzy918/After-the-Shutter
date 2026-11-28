@@ -33,7 +33,8 @@ function buildGround(b, colliders) {
   b.box('cobbles', -30, 30, -1, 0, L.QUAY.z, 45);
   // Granite quay: coping stones and the wall face down to the water.
   b.box('granite', -30, 30, -2.8, 0.08, L.QUAY.z - 0.6, L.QUAY.z + 0.4);
-  b.box('water', -120, 120, -4, L.QUAY.waterY, -160, L.QUAY.z - 0.6);
+  // Just under the reflective surface (world/water.js); visible on its own in low quality.
+  b.box('water', -120, 120, -4, L.QUAY.waterY - 0.08, -160, L.QUAY.z - 0.6);
   // Invisible wall at the quay (the lorry ignores colliders when it rolls).
   colliders.addBox({ minX: -30, maxX: 30, minZ: L.QUAY.z - 3, maxZ: L.QUAY.z + 0.2, maxY: 3, invisible: true, tag: 'quay' });
 }

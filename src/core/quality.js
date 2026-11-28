@@ -9,12 +9,16 @@ const MIN_FPS = 35;
  * @param {() => void} onResize re-applies sizes after a pixel-ratio change
  */
 export function createQuality(game, onResize) {
-  let level = 3;
+  let level = 4;
   let time = 0;
   let frames = 0;
   let skip = 2; // ignore the first measurements (shader compiles, loading)
 
   const steps = [
+    () => {
+      // Reflective water renders the scene twice: the first thing to go.
+      for (const w of Object.values(game.worlds)) w.water?.setEnabled(false);
+    },
     () => {
       game.renderer.setPixelRatio(1);
       onResize();
@@ -55,7 +59,7 @@ export function createQuality(game, onResize) {
         return;
       }
       if (fps < MIN_FPS) {
-        steps[3 - level]();
+        steps[4 - level]();
         level--;
         console.info(`[quality] ${fps.toFixed(0)} fps → lowered quality to level ${level}`);
       }

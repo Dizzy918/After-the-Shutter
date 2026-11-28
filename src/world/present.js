@@ -7,6 +7,7 @@ import { Colliders } from './colliders.js';
 import { createPresentMaterials, applyTextures, scrollTextures } from './materials.js';
 import { fittedGeometry } from '../core/models.js';
 import { skylineStrip } from './skyline.js';
+import { createWater } from './water.js';
 import { addPresentSigns } from './signs.js';
 import { buildCraneStatic } from './crane.js';
 import { windowGrid, hash } from './facade.js';
@@ -52,6 +53,11 @@ export function createPresentWorld(game) {
   const strip = skylineStrip(game.assets ?? null, 'assets/images/skyline_present.png', { z: -135, width: 300, aspect: 1024 / 377, y: -4, fog: true });
   if (strip) scene.add(strip);
   addPresentSigns(scene, game.assets ?? null);
+  // The bright, reflective river of today.
+  const water = createWater(scene, {
+    y: L.QUAY.waterY, minX: -120, maxX: 120, minZ: -160, maxZ: L.QUAY.z - 0.6,
+    colour: 0x1d4c5e, sun: 0xfff0d8, sunDir: [0.36, 0.76, 0.52], distortion: 0.45, waveScale: 3,
+  });
 
   // Groups that endings can hide or swap (names match data/endings.json → dressing).
   const groups = {
@@ -140,8 +146,10 @@ export function createPresentWorld(game) {
         colliders.addCircle({ x: px, z: pz, r: 0.12, maxY: 1.5, tag: 'plaque' });
       }
     },
+    water,
     update(dt) {
       scrollTextures(scrolling, dt);
+      water?.update(dt);
       booth.update(dt);
       walkers.update(dt);
       for (const g of active) g.userData.update?.(dt);
@@ -155,7 +163,7 @@ function buildGroundAndRiver(b, colliders) {
   b.box('paving', -30, 30, -1, 0, Q.z, 45);
   b.box('deck', -30, 30, 0, 0.04, Q.z, Q.z + 2.6); // riverside walkway
   b.box('stone', -30, 30, -2.8, 0.1, Q.z - 0.6, Q.z + 0.15);
-  b.box('water', -120, 120, -4, Q.waterY, -160, Q.z - 0.6);
+  b.box('water', -120, 120, -4, Q.waterY - 0.08, -160, Q.z - 0.6);
   colliders.addBox({ minX: -30, maxX: 30, minZ: Q.z - 3, maxZ: Q.z + 0.2, maxY: 3, invisible: true, tag: 'quay' });
   // Glass and steel railing along the river.
   const rz = Q.z + 0.12;

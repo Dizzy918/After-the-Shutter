@@ -129,6 +129,7 @@ game.onTheft = () => {
 game.worlds.past.update = (dt) => {
   game.arrest.update();
   scrollTextures(game.worlds.past.scrolling, dt);
+  game.worlds.past.water?.update(dt);
   game.physics.update(dt, game.player.position, game.player.velocity);
   game.cast.update(dt);
 };
