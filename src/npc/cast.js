@@ -28,7 +28,7 @@ const CROWD_SPOT_FOR_DRIVER = [6.5, -3.4];
 /**
  * @param {any} game needs worlds.past, data, physics, speech, player, flags
  */
-const LABEL_RANGE = 12; // metres
+const LABEL_RANGE = 5; // metres (director: "only within a few metres")
 
 export function createPastCast(game) {
   const world = game.worlds.past;

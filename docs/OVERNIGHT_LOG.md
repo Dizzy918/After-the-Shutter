@@ -97,10 +97,10 @@ Render does not auto-deploy on push yet; every deploy below was triggered by han
 
 _(each with the default I'm using until you answer)_
 
-3. **Code from someone else.** CLAUDE.md says only this machine writes code, but Dizzy918 pushed the cinematic (src/cinematic/) to `main`. I merged it and it works. Default: keep it and treat src/cinematic/ as theirs. If more code is coming from others, please tell them to `git pull --rebase` first and run `npm test` + `npm run build` before pushing.
+3. **Answered:** the director will ask everyone to `git pull --rebase`, `npm test` and `npm run build` before pushing. (Original question:) **Code from someone else.** CLAUDE.md says only this machine writes code, but Dizzy918 pushed the cinematic (src/cinematic/) to `main`. I merged it and it works. Default: keep it and treat src/cinematic/ as theirs. If more code is coming from others, please tell them to `git pull --rebase` first and run `npm test` + `npm run build` before pushing.
 
-1. **Team names for the Credits screen.** `credits.team` in `data/text.json` still says "Name — Role" ×4 (the writer's placeholder). Default: left as is — please have the writer fill in real names/roles.
-2. **NPC name labels** (floating name + role over each 1926 character). They help first-time players know who's who, but look a bit "debug". Default: keep them. Say the word and I'll hide them (or show them only within a few metres).
+1. ~~Team names for the Credits screen~~ **Answered:** the writer fills in `credits.team` when he wakes up.
+2. ~~NPC name labels~~ **Answered:** show them only within a few metres → now 5 m.
 
 ## New text keys for the writer
 
