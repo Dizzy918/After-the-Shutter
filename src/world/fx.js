@@ -68,6 +68,31 @@ export const GRADES = {
   present: { ao: 0.9, bloom: [0.22, 0.4, 0.92], exposure: 0.9, sat: 0.94, tint: [1.02, 1.0, 0.97], lift: 0.01, vignette: 0.26, grain: 0.02 },
 };
 
+/**
+ * Before bloom: a plain copy that also zeroes NaN and clamps extreme HDR values.
+ * On AMD Radeon (Linux, ANGLE/GL) bloom reading the multisampled scene buffer
+ * straight after the render turned the whole 1926 view black; with this pass
+ * in between it renders correctly, and a stray bad pixel can never be blurred
+ * by bloom across the frame on other GPUs either.
+ */
+const SanitizeShader = {
+  uniforms: { tDiffuse: { value: null } },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    varying vec2 vUv;
+    void main() {
+      vec4 c = texture2D(tDiffuse, vUv);
+      // NaN fails every comparison, so this zeroes it; Inf and huge values are clamped.
+      c.rgb = vec3(c.r >= 0.0 ? c.r : 0.0, c.g >= 0.0 ? c.g : 0.0, c.b >= 0.0 ? c.b : 0.0);
+      c.rgb = min(c.rgb, vec3(64.0));
+      c.a = c.a >= 0.0 ? min(c.a, 1.0) : 1.0;
+      gl_FragColor = c;
+    }`,
+};
+
 const GradeShader = {
   uniforms: {
     tDiffuse: { value: null },
@@ -152,6 +177,8 @@ export function createPost(renderer, camera) {
   outline.hiddenEdgeColor.set(0x8a6830);
   outline.enabled = false;
   composer.addPass(outline);
+  const sanitize = new ShaderPass(SanitizeShader);
+  composer.addPass(sanitize);
   // Bloom in linear HDR, before tone mapping: only really bright things glow (lamps, windows, sun glints).
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.8, 0.5, 0.7);
   composer.addPass(bloom);
@@ -204,6 +231,8 @@ export function createPost(renderer, camera) {
     get enabled() {
       return enabled;
     },
+    /** Debug console access to the individual passes. */
+    passes: { renderPass, ao, outline, sanitize, bloom, grade },
     setSize(w, h) {
       composer.setPixelRatio(renderer.getPixelRatio());
       composer.setSize(w, h);
