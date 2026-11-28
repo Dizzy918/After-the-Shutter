@@ -19,8 +19,9 @@ Made in 33 hours for a hackathon on the theme **the butterfly effect**.
 | F | Use held item |
 | Q | Drop held item |
 | Esc | Pause |
+| R | Go back again (on the ending screen: straight into a new run) |
 
-**Gamepad** (standard layout): left stick move, right stick look, A interact, X use item, B drop, Y ask for gossip (in front of the landlady), LB/RB sprint, Start pause. In menus: D-pad to choose, A to press.
+**Gamepad** (standard layout): left stick move, right stick look, A interact, X use item, B drop, Y ask for gossip (in front of the landlady), LB/RB sprint, Start pause, Back/Select go back again from the ending screen. In menus: D-pad to choose, A to press.
 
 **G** asks the landlady for gossip (hints for endings you haven't found). Settings has volume, mouse sensitivity, invert Y, and "Show where police can see".
 
@@ -42,6 +43,8 @@ Asset licences (from the licence log in `docs/ASSETS.md` §6):
 - The Playfair Display Project Authors — SIL OFL 1.1 (`fonts/OFL-PlayfairDisplay.txt`): fonts/PlayfairDisplay-latin.woff2
 - The Inter Project Authors — SIL OFL 1.1 (`fonts/OFL-Inter.txt`): fonts/Inter-latin.woff2
 - Quaternius — CC0 1.0: Man in Long Sleeves, Man in Suit, Woman in Dress, Woman Casual, Horse, Shiba Inu, Crate, Barrel, Bags, Cart, Boat, Container Red, Bench, Table Round Small, Chair
+- ambientCG (Lennart Demes) — CC0 1.0: textures
+- team (derived) — same as T1–T6: textures/{cobbles_wet_1926,granite_quay,brick_soot_1926,brick_red_1926,timber_dock,crate_wood}_normal.jpg
 
 The Credits screen in the game (title → Credits) lists the same.
 
