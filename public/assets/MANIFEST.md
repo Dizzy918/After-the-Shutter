@@ -38,6 +38,17 @@ What is in `public/assets/`, at a glance. Status: `ready`, `placeholder`, `missi
 | models/cafe_chair.glb | Wooden chair (Quaternius) | 4 KB | 216 | — | ready | 0.9 m tall; faces +Z. Place 2–4 around each table |
 | models/bike.glb | Orange road bicycle (CC-BY, jeremy) | 30 KB | 2.5k | — | ready | 1.75 m long; front at +Z. Lean it ~10° or put it against a wall |
 | models/tree_planter.glb | Tree in a large pot (Kenney Nature Kit, two models combined) | 7 KB | 182 | — | ready | 4.3 m tall, pot ≈ 1.2 m wide. Materials `leafsGreen`, `woodBark`, `wood` |
+| images/title_art.jpg | I1 title art: foggy wharf at dusk, traveller in goggles, press camera | 334 KB | — | — | ready | 2048×1158 (16:9). Sky in the upper third is empty for the logo. No text |
+| images/ending_card_bg.jpg | I5 dark art-deco card with brass border | 44 KB | — | — | ready | 1024×579. **JPG, not the `.png` in ASSETS.md §3** (no transparency needed). Use as a CSS background (`background-size: cover`) |
+| images/gallery_slot_locked.jpg | I6 fogged photo frame with a "?" silhouette | 128 KB | — | — | ready | 768×1029 (3:4). **JPG, not `.png`**. It's a full scene (frame on a crate), so crop with `object-fit: cover` |
+| images/skyline_present.png | I11 modern glass towers strip | 578 KB | — | — | ready | 1024×377, transparent, margins cropped. Ground line at the bottom edge |
+| images/skyline_1926.png | I12 1926 warehouses, chimneys, St Paul's-like dome in fog | 437 KB | — | — | ready | 1024×409, transparent, margins cropped. Smoke at the top left is semi-transparent |
+| images/icon_ball.png | I25 leather ball icon | 88 KB | — | — | ready | 256², transparent; name matches `iconPath(itemId)` |
+| images/icon_notes.png | I25 handwritten notes icon | 86 KB | — | — | ready | 256², transparent (the scribbles are illegible on purpose) |
+| images/icon_whistle.png | I25 brass whistle on a chain | 72 KB | — | — | ready | 256², transparent |
+| images/icon_key.png | I25 iron warehouse key | 34 KB | — | — | ready | 256², transparent |
+| images/icon_gin.png | I25 gin bottle, blank label | 47 KB | — | — | ready | 256², transparent |
+| images/icon_coin.png | I25 old penny (Britannia) | 99 KB | — | — | ready | 256², transparent |
 | textures/cobbles_wet_1926.jpg | T1 wet granite cobbles (1926 street) | 135 KB | — | — | ready | 1024², seamless |
 | textures/brick_soot_1926.jpg | T2 soot-stained London stock brick | 176 KB | — | — | ready | 1024², seamless |
 | textures/brick_red_1926.jpg | T3 weathered red brick (pub) | 131 KB | — | — | ready | 1024², seamless |
