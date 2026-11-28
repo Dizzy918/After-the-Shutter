@@ -62,7 +62,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap; // soft-edged shadows
 
 registerFonts();
 
@@ -230,8 +230,8 @@ game.cinematic = createCinematic(uiRoot, { sfx: (name) => game.audio.sfx(name) }
 // What shiny things reflect: a foggy, lamp-lit night / a bright sky (world/environment.js).
 game.worlds.past.scene.environment = buildEnvironment(renderer, 'past');
 game.worlds.past.scene.environmentIntensity = 0.55;
-game.worlds.present.scene.environment = buildEnvironment(renderer, 'present');
-game.worlds.present.scene.environmentIntensity = 0.7;
+game.worlds.present.scene.environment = game.worlds.present.sky?.environment ?? buildEnvironment(renderer, 'present');
+game.worlds.present.scene.environmentIntensity = 0.6;
 game.post = createPost(renderer, camera);
 game.post.setWorld('present');
 game.post.setSize(window.innerWidth, window.innerHeight);

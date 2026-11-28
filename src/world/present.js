@@ -9,6 +9,7 @@ import { fittedGeometry } from '../core/models.js';
 import { skylineStrip } from './skyline.js';
 import { createWater } from './water.js';
 import { createLife } from './life.js';
+import { createPresentSky } from './sky.js';
 import { addPresentSigns } from './signs.js';
 import { buildCraneStatic } from './crane.js';
 import { windowGrid, hash } from './facade.js';
@@ -76,6 +77,8 @@ export function createPresentWorld(game) {
   colliders.addBox({ minX: L.BOOTH[0] - br, maxX: L.BOOTH[0] + br, minZ: L.BOOTH[1] - br, maxZ: L.BOOTH[1] + br, maxY: 3.6, blocksCamera: true, blocksMovement: false, tag: 'booth' });
 
   const lighting = createPresentLighting(scene);
+  // A real sky with the sun where the shadow light is, drifting clouds, and reflections of it.
+  const sky = typeof document !== 'undefined' ? createPresentSky(scene, game.renderer ?? null, lighting.sun.position) : null;
   const walkers = createAmbientWalkers(scene, colliders, PRESENT_ROUTES, game.speech ?? null);
   const life = createLife('present', scene); // gulls, a river clipper
 
@@ -149,12 +152,14 @@ export function createPresentWorld(game) {
       }
     },
     water,
+    sky,
     update(dt) {
       scrollTextures(scrolling, dt);
       water?.update(dt);
       booth.update(dt);
       walkers.update(dt, game.player?.position ?? null);
       life.update(dt);
+      sky?.update(dt);
       for (const g of active) g.userData.update?.(dt);
       plaque?.update(dt);
     },

@@ -7,6 +7,27 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+
+/**
+ * Ambient occlusion (contact shadows in corners, under benches and feet).
+ * The normal/depth pass skips see-through things — fog sprites, lamp haze,
+ * labels, the sky — so they don't cast AO halos.
+ */
+class AOPass extends GTAOPass {
+  _overrideVisibility() {
+    super._overrideVisibility();
+    const cache = this._visibilityCache;
+    this.scene.traverse((o) => {
+      const m = o.material;
+      if (!o.visible || !(o.isMesh || o.isSprite)) return;
+      if (o.isSprite || (m && (m.transparent || m.depthWrite === false || m.blending === THREE.AdditiveBlending))) {
+        o.visible = false;
+        cache.push(o);
+      }
+    });
+  }
+}
 
 /** @param {HTMLElement} ui */
 export function createFlash(ui) {
@@ -41,8 +62,8 @@ export function createFlash(ui) {
 
 /** Per-world grade. */
 export const GRADES = {
-  past: { bloom: [0.85, 0.55, 0.62], exposure: 1.45, sat: 0.66, tint: [1.05, 0.98, 0.88], lift: 0.025, vignette: 0.5, grain: 0.07 },
-  present: { bloom: [0.22, 0.4, 0.92], exposure: 1.0, sat: 0.94, tint: [1.02, 1.0, 0.97], lift: 0.01, vignette: 0.26, grain: 0.02 },
+  past: { ao: 1.0, bloom: [0.85, 0.55, 0.62], exposure: 1.45, sat: 0.66, tint: [1.05, 0.98, 0.88], lift: 0.025, vignette: 0.5, grain: 0.07 },
+  present: { ao: 0.9, bloom: [0.22, 0.4, 0.92], exposure: 0.9, sat: 0.94, tint: [1.02, 1.0, 0.97], lift: 0.01, vignette: 0.26, grain: 0.02 },
 };
 
 const GradeShader = {
@@ -113,6 +134,12 @@ export function createPost(renderer, camera) {
   const renderPass = new RenderPass(new THREE.Scene(), camera);
   const grade = new ShaderPass(GradeShader);
   composer.addPass(renderPass);
+  const ao = new AOPass(new THREE.Scene(), camera, size.x, size.y);
+  ao.output = GTAOPass.OUTPUT.Default;
+  ao.updateGtaoMaterial({ radius: 0.6, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 12 });
+  ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 12 });
+  composer.addPass(ao);
+  let aoAllowed = true;
   // Bloom in linear HDR, before tone mapping: only really bright things glow (lamps, windows, sun glints).
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.8, 0.5, 0.7);
   composer.addPass(bloom);
@@ -128,6 +155,8 @@ export function createPost(renderer, camera) {
       renderer.toneMappingExposure = g.exposure;
       [bloom.strength, bloom.radius, bloom.threshold] = g.bloom ?? [0, 0, 1];
       bloom.enabled = bloom.strength > 0;
+      ao.blendIntensity = g.ao ?? 0;
+      ao.enabled = aoAllowed && ao.blendIntensity > 0;
       u.uSat.value = g.sat;
       u.uTint.value.set(...g.tint);
       u.uLift.value = g.lift;
@@ -145,6 +174,11 @@ export function createPost(renderer, camera) {
       u.uSepia.value = fx?.sepia ?? 0;
       u.uRadial.value = fx?.radial ?? 0;
       u.uExpose.value = fx?.expose ?? 0;
+    },
+    /** Quality step-down: ambient occlusion off (it renders the scene a second time). */
+    setAO(on) {
+      aoAllowed = on;
+      ao.enabled = on && ao.blendIntensity > 0;
     },
     /** Low-quality mode: render straight to the canvas. */
     setEnabled(on) {
@@ -165,6 +199,8 @@ export function createPost(renderer, camera) {
       }
       renderPass.scene = scene;
       renderPass.camera = cam;
+      ao.scene = scene;
+      ao.camera = cam;
       u.uTime.value = time;
       composer.render();
     },

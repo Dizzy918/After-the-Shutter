@@ -1,5 +1,6 @@
 // Automatic quality: if the game runs below ~35 fps while playing, step down
-// one notch at a time (pixel ratio → post-processing → shadow resolution).
+// one notch at a time (ambient occlusion → water reflections → pixel ratio →
+// post-processing → shadow resolution).
 // Judges play on ordinary laptops (CLAUDE.md performance budget).
 const WINDOW = 4; // seconds per measurement
 const MIN_FPS = 35;
@@ -9,12 +10,14 @@ const MIN_FPS = 35;
  * @param {() => void} onResize re-applies sizes after a pixel-ratio change
  */
 export function createQuality(game, onResize) {
-  let level = 4;
+  let level = 5;
   let time = 0;
   let frames = 0;
   let skip = 2; // ignore the first measurements (shader compiles, loading)
 
   const steps = [
+    // Ambient occlusion renders the scene a second time: drop it first.
+    () => game.post.setAO?.(false),
     () => {
       // Reflective water renders the scene twice: the first thing to go.
       for (const w of Object.values(game.worlds)) w.water?.setEnabled(false);
@@ -59,7 +62,7 @@ export function createQuality(game, onResize) {
         return;
       }
       if (fps < MIN_FPS) {
-        steps[4 - level]();
+        steps[steps.length - level]();
         level--;
         console.info(`[quality] ${fps.toFixed(0)} fps → lowered quality to level ${level}`);
       }
