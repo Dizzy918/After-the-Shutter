@@ -187,7 +187,7 @@
     "title": "Credits",
     "madeFor": "Made in 33 hours for a hackathon on the butterfly effect.",
     "teamHeading": "Team",
-    "team": ["Name — Role", "Name — Role", "Name — Role", "Name — Role"],
+    "team": ["Alex Gerasimov", "Maria Stephanova", "Todor Stoimenov", "Radoslav Slavov"],
     "assetsHeading": "Assets",
     "assetsNote": "3D models, sounds and music from free libraries. 2D art and voices generated with Higgsfield."
   },
