@@ -16,6 +16,9 @@ export function createCraneDrop(ctx) {
 
   return {
     drop() {
+      // Beat: look up at the falling crate, slow-motion as it hits.
+      ctx.game.cameraRig?.lookAt({ x: CRATE_LANDING[0], y: 3.5, z: CRATE_LANDING[1] }, 2.6);
+      ctx.cast.later(0.75, () => (ctx.game.slowMo = 0.9));
       if (state) return;
       state = { v: 0, landed: false };
     },

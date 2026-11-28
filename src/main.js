@@ -244,7 +244,11 @@ function frame(timestamp) {
   requestAnimationFrame(frame);
   timer.update(timestamp);
   const raw = timer.getDelta();
-  const dt = Math.min(raw, 0.05);
+  const realDt = Math.min(raw, 0.05);
+  // Slow motion for a dramatic beat (game.slowMo seconds left), eased back to normal.
+  game.slowMo = Math.max(0, (game.slowMo ?? 0) - realDt);
+  game.timeScale = (game.timeScale ?? 1) + ((game.slowMo > 0 ? 0.35 : 1) - (game.timeScale ?? 1)) * Math.min(1, realDt * 6);
+  const dt = realDt * game.timeScale;
   renderer.info.reset();
   if (game.cinematic.active) {
     // Intro/outro: render the particle stage instead of the game.

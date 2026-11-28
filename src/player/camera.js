@@ -37,6 +37,16 @@ export function createFollowCamera(game) {
   let time = 0;
   let fov = BASE_FOV;
   let roll = 0;
+  /** A "look at this!" moment (§ butterfly-effect beats): the view eases to a point and back. */
+  let beat = null;
+
+  /** Smooth 0→1→0 envelope over a beat's life. */
+  function beatWeight(b) {
+    const ease = (x) => x * x * (3 - 2 * x);
+    const inT = Math.min(1, b.t / 0.45);
+    const outT = Math.min(1, (b.len - b.t) / 0.6);
+    return ease(Math.max(0, Math.min(inT, outT)));
+  }
 
   /** Mouse look; call before the player moves so movement uses this frame's yaw. */
   function look() {
@@ -55,8 +65,27 @@ export function createFollowCamera(game) {
    */
   function follow(dt, target, snap = false) {
     const k = snap ? 1 : 1 - Math.exp(-FOLLOW * dt);
-    const sin = Math.sin(yaw);
-    const cos = Math.cos(yaw);
+    // During a beat the whole camera orbits round the player to frame the event.
+    let viewYaw = yaw;
+    let viewPitch = pitch;
+    if (beat) {
+      beat.t += dt;
+      if (beat.t >= beat.len) beat = null;
+      else {
+        const w = beatWeight(beat);
+        const dx = beat.x - target.x;
+        const dz = beat.z - target.z;
+        const tYaw = Math.atan2(-dx, -dz);
+        const tPitch = THREE.MathUtils.clamp(-Math.atan2(beat.y - (target.y + HEAD_HEIGHT), Math.hypot(dx, dz)) + 0.12, PITCH_MIN, PITCH_MAX);
+        let dy = tYaw - yaw;
+        while (dy > Math.PI) dy -= Math.PI * 2;
+        while (dy < -Math.PI) dy += Math.PI * 2;
+        viewYaw = yaw + dy * w;
+        viewPitch = pitch + (tPitch - pitch) * w;
+      }
+    }
+    const sin = Math.sin(viewYaw);
+    const cos = Math.cos(viewYaw);
     // Shoulder pivot: right of the head. right = (cos, 0, -sin)
     head.set(target.x, target.y + HEAD_HEIGHT, target.z);
     desired.set(head.x + cos * SHOULDER, head.y, head.z - sin * SHOULDER);
@@ -64,8 +93,8 @@ export function createFollowCamera(game) {
     if (snap) pivot.copy(desired);
 
     // Look direction (yaw, pitch) and the ideal camera spot behind the pivot.
-    const cp = Math.cos(pitch);
-    dir.set(-sin * cp, -Math.sin(pitch), -cos * cp);
+    const cp = Math.cos(viewPitch);
+    dir.set(-sin * cp, -Math.sin(viewPitch), -cos * cp);
     desired.copy(pivot).addScaledVector(dir, -DISTANCE);
     if (desired.y < MIN_HEIGHT) desired.y = MIN_HEIGHT;
 
@@ -94,7 +123,7 @@ export function createFollowCamera(game) {
     const swayPitch = Math.sin(time * 0.71 + 1.3) * SWAY * 0.6;
     roll += (THREE.MathUtils.clamp(turnRate * 6, -1, 1) * ROLL - roll) * (1 - Math.exp(-6 * dt));
     turnRate *= Math.exp(-10 * dt);
-    camera.rotation.set(-pitch + swayPitch, yaw + swayYaw, roll);
+    camera.rotation.set(-viewPitch + swayPitch, viewYaw + swayYaw, roll);
     const wantFov = speed > 5 ? SPRINT_FOV : BASE_FOV;
     fov += (wantFov - fov) * (1 - Math.exp(-4 * dt));
     if (Math.abs(camera.fov - fov) > 0.01) {
@@ -124,6 +153,18 @@ export function createFollowCamera(game) {
     },
     setPitch(p) {
       pitch = THREE.MathUtils.clamp(p, PITCH_MIN, PITCH_MAX);
+    },
+    /**
+     * Turn the view towards something that just happened (crate, lorry, horse) for a moment.
+     * @param {{ x: number, y?: number, z: number }} at
+     * @param {number} [seconds]
+     */
+    lookAt(at, seconds = 2.2) {
+      if (beat && beat.t < beat.len * 0.5) return; // don't interrupt one that just started
+      beat = { x: at.x, y: at.y ?? 1.5, z: at.z, t: 0, len: seconds };
+    },
+    get inBeat() {
+      return !!beat;
     },
     /**
      * Shake the camera; weaker the further the event is from the camera.

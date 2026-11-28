@@ -18,6 +18,9 @@ export function createHorse(ctx) {
   function bolt() {
     if (bolting || !npc) return;
     bolting = true;
+    // Beat: the horse rears and breaks free.
+    ctx.game.cameraRig?.lookAt({ x: npc.position.x, y: 1.6, z: npc.position.z }, 2.2);
+    ctx.game.slowMo = 0.7;
     if (npc.collider) npc.collider.enabled = false;
     npc.play('rear', 0.9, 'idle');
     ctx.game.audio?.sfx('horse_whinny');

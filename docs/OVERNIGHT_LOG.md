@@ -9,6 +9,8 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 
 - **1 — Animated crowd: done.** The 16 strikers are now individually animated dockers (idle / walk / run when the horse bolts / cheer / push at the lorry), each out of step with the others, in 8 period outfits with different builds and flat caps (most of them). Caps, helmets and Hartigan's cap now sit on the head bone, so they move with the head.
 - **2 — NPCs glance at you: done.** Everyone within 6 m turns their head (neck + head, clamped, smoothed) to look at the stranger; officers keep watching you the whole time you're in their view cone. Strikers within 3.5 m glance too.
+- **9 — Camera feel: done.** Hand-held camera: footstep bob scaled by speed, slow breathing drift when idle, slight roll into mouse turns, field of view widens a little when sprinting.
+- **10 — Cinematic beats: done.** When the crate falls, the lorry rolls off the quay or the horse bolts, the camera swings round the player to frame it for ~2–3.5 s with a short slow-motion at the impact, then hands control back (you can keep walking; your controls stay relative to your own view). Decision: slow-motion also slows the 60 s clock for that moment (≤1 s of real time).
 
 ## Morning summary
 

@@ -17,6 +17,9 @@ export function createLorry(ctx) {
     },
     /** @param {'handbrake'|'push'} cause */
     roll(cause) {
+      // Beat: watch the lorry go over the edge; slow-motion for the splash.
+      ctx.game.cameraRig?.lookAt({ x: LORRY.x, y: 1, z: QUAY.z - 1 }, 3.6);
+      ctx.cast.later(2.2, () => (ctx.game.slowMo = 1));
       if (state) return;
       state = { t: 0, splashed: false, cause };
       ctx.world.colliders.setEnabled('lorry', false);
