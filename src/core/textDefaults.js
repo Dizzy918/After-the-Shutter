@@ -89,6 +89,23 @@ export const TEXT_DEFAULTS = {
     crateBillboard: "THE CRATE OF '26",
     port: 'LIMEHOUSE DOCK',
   },
+  settings: {
+    title: 'Settings',
+    master: 'Master volume',
+    music: 'Music volume',
+    sfx: 'Effects volume',
+    sensitivity: 'Mouse sensitivity',
+    invertY: 'Invert camera Y',
+    back: 'Back',
+  },
+  credits: {
+    title: 'Credits',
+    madeFor: 'Made for a hackathon on the butterfly effect.',
+    teamHeading: 'Team',
+    team: [],
+    assetsHeading: 'Assets',
+    assetsNote: '',
+  },
   loading: {
     label: 'Loading',
     tips: ['Every run, 1926 starts again from scratch.'],

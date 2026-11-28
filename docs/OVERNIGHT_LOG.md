@@ -32,6 +32,13 @@ _(written at the end of the night)_
   - Audio unlocks on the first click/key. Volumes (master/music/effects) come from the saved settings; the sliders arrive in Phase 8.
   - **Playtester, please check (once sounds are in):** nothing too loud, voice lines match the speech bubbles, no sound keeps playing after travelling.
 
+- **Phase 8 — title, menus, onboarding, polish: done.**
+  - Title: title art, Start/Continue, Endings (n/12), **Settings** (master / music / effects volume, mouse sensitivity, invert Y; saved and applied live), **Credits** (the writer's `credits.*` text + every asset licence, generated from the licence log in ASSETS.md §6, so it updates itself when the assets teammate adds rows).
+  - Pause menu: Resume, Endings, Settings, Quit. Esc closes any open panel first.
+  - Onboarding: first run ever shows the writer's `firstRunHints` as toasts in the first seconds of 1926; the baseline intro plays as captions in the present; the click-to-look hint shows the controls; prompts appear next to everything you can use.
+  - Juice: camera shake on the crate smash and the lorry splash (weaker further away); dust/splinter/splash particles were already in.
+  - **Playtester, please check:** a brand-new player (private window) understands what to do within ~15 s; sliders change volume/sensitivity immediately and survive a reload; Esc in Settings returns to the pause menu, not the game.
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.
@@ -51,6 +58,9 @@ _(written at the end of the night)_
 ## Questions for the director
 
 _(each with the default I'm using until you answer)_
+
+1. **Team names for the Credits screen.** `credits.team` in `data/text.json` still says "Name — Role" ×4 (the writer's placeholder). Default: left as is — please have the writer fill in real names/roles.
+2. **NPC name labels** (floating name + role over each 1926 character). They help first-time players know who's who, but look a bit "debug". Default: keep them. Say the word and I'll hide them (or show them only within a few metres).
 
 ## New text keys for the writer
 

@@ -5,9 +5,9 @@ import { hasAsset, assetUrl } from '../core/assets.js';
 
 /**
  * @param {HTMLElement} ui
- * @param {{ onStart: () => void, onGallery: () => void }} handlers
+ * @param {{ onStart: () => void, onGallery: () => void, onSettings?: () => void, onCredits?: () => void }} handlers
  */
-export function createTitle(ui, { onStart, onGallery }) {
+export function createTitle(ui, { onStart, onGallery, onSettings, onCredits }) {
   const el = document.createElement('div');
   el.className = 'title-screen hidden';
   el.innerHTML = `
@@ -16,6 +16,8 @@ export function createTitle(ui, { onStart, onGallery }) {
       <p class="tagline"></p>
       <button class="btn primary" data-act="start"></button>
       <button class="btn" data-act="gallery"></button>
+      <button class="btn" data-act="settings"></button>
+      <button class="btn" data-act="credits"></button>
       <p class="title-progress"></p>
     </div>`;
   // Title art (ASSETS.md I1): the sky in its upper third is left empty for the name.
@@ -29,6 +31,10 @@ export function createTitle(ui, { onStart, onGallery }) {
   start.addEventListener('click', () => onStart());
   const gallery = /** @type {HTMLButtonElement} */ (el.querySelector('[data-act="gallery"]'));
   gallery.addEventListener('click', () => onGallery());
+  const settingsBtn = /** @type {HTMLButtonElement} */ (el.querySelector('[data-act="settings"]'));
+  const creditsBtn = /** @type {HTMLButtonElement} */ (el.querySelector('[data-act="credits"]'));
+  settingsBtn.addEventListener('click', () => onSettings?.());
+  creditsBtn.addEventListener('click', () => onCredits?.());
   return {
     /** @param {{ canContinue: boolean, found: number, total: number }} info */
     show({ canContinue, found, total }) {
@@ -37,6 +43,8 @@ export function createTitle(ui, { onStart, onGallery }) {
       start.textContent = canContinue ? t('title.continue') : t('title.start');
       progress.textContent = t('title.endings', { found, total });
       gallery.textContent = t('title.endingsMenu');
+      settingsBtn.textContent = t('title.settings');
+      creditsBtn.textContent = t('title.credits');
       el.classList.remove('hidden');
       start.focus({ preventScroll: true });
     },

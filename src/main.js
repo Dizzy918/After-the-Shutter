@@ -34,6 +34,10 @@ import { createArrival } from './ui/arrival.js';
 import { createPlaqueCard } from './ui/plaqueCard.js';
 import { createGallery } from './ui/gallery.js';
 import { createLoading } from './ui/loading.js';
+import { createSettings } from './ui/settings.js';
+import { createCredits } from './ui/credits.js';
+// Licence log for the Credits screen (docs/ASSETS.md §6, owned by the assets teammate).
+import assetsDoc from '../docs/ASSETS.md?raw';
 import { preloadModels } from './core/models.js';
 import { setTextSource, parseTextFile } from './core/text.js';
 import { hasAsset, assetUrl, listAssets } from './core/assets.js';
@@ -141,6 +145,14 @@ Object.assign(game.ui, {
   arrival: createArrival(uiRoot),
   plaqueCard: createPlaqueCard(uiRoot),
   gallery: createGallery(uiRoot, { endings: endings.endings, save }),
+  settings: createSettings(uiRoot, {
+    save,
+    onChange(s) {
+      game.settings = s; // the camera reads sensitivity / invertY live
+      game.audio.setVolumes({ master: s.master, music: s.music, sfx: s.sfx });
+    },
+  }),
+  credits: createCredits(uiRoot, assetsDoc),
   title: createTitle(uiRoot, {
     onStart() {
       game.requestLock();
@@ -148,6 +160,12 @@ Object.assign(game.ui, {
     },
     onGallery() {
       game.ui.gallery.show();
+    },
+    onSettings() {
+      game.ui.settings.show();
+    },
+    onCredits() {
+      game.ui.credits.show();
     },
   }),
   pause: createPause(uiRoot, {
@@ -160,6 +178,9 @@ Object.assign(game.ui, {
     },
     onGallery() {
       game.ui.gallery.show();
+    },
+    onSettings() {
+      game.ui.settings.show();
     },
   }),
 });

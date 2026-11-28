@@ -69,7 +69,16 @@ export function createFollowCamera(game) {
     const t = dist / DISTANCE;
     camera.position.copy(head).lerp(desired, t);
     camera.rotation.set(-pitch, yaw, 0);
+    // Shake (crate smash, lorry splash): decaying jitter, scaled by how close it was.
+    if (shake.t > 0) {
+      shake.t -= dt;
+      const a = shake.amount * Math.max(0, shake.t / shake.len);
+      camera.position.x += (Math.random() - 0.5) * a;
+      camera.position.y += (Math.random() - 0.5) * a;
+      camera.rotation.z = (Math.random() - 0.5) * a * 0.1;
+    }
   }
+  const shake = { t: 0, len: 1, amount: 0 };
 
   return {
     look,
@@ -83,6 +92,20 @@ export function createFollowCamera(game) {
     },
     setPitch(p) {
       pitch = THREE.MathUtils.clamp(p, PITCH_MIN, PITCH_MAX);
+    },
+    /**
+     * Shake the camera; weaker the further the event is from the camera.
+     * @param {number} amount metres of jitter at the source
+     * @param {number} seconds
+     * @param {{ x: number, z: number }} [at] where it happened
+     */
+    shake(amount, seconds, at) {
+      const d = at ? Math.hypot(camera.position.x - at.x, camera.position.z - at.z) : 0;
+      const a = amount * Math.max(0, 1 - d / 30);
+      if (a <= shake.amount * (shake.t / shake.len)) return;
+      shake.amount = a;
+      shake.len = seconds;
+      shake.t = seconds;
     },
   };
 }

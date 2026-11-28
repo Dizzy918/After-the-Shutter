@@ -226,7 +226,11 @@ export function createStateMachine(game) {
         this.countdown = 0;
         clock.reset();
         clock.start();
-        if (!game.save.get('firstRunDone')) game.save.set('firstRunDone', true);
+        if (!game.save.get('firstRunDone')) {
+          game.save.set('firstRunDone', true);
+          // First run ever: the writer's onboarding hints, one after another.
+          t.list('firstRunHints').forEach((line, i) => game.cast?.later(0.8 + i * 3.2, () => game.ui.toasts.show(line, 4)));
+        }
       },
       update(dt) {
         if (this.arrest) {
