@@ -1,4 +1,5 @@
-// Settings: master / music / effects volume, mouse sensitivity, invert Y.
+// Settings: master / music / effects volume, mouse sensitivity, invert Y, and
+// (accessibility, GAME_DESIGN §14.3) showing where the police can see.
 // Saved to localStorage immediately; audio and camera read them live.
 import { t } from '../core/text.js';
 import { createOverlay } from './overlay.js';
@@ -37,15 +38,20 @@ export function createSettings(ui, { save, onChange }) {
     slider(body, 'music', t('settings.music'), s.music, same);
     slider(body, 'sfx', t('settings.sfx'), s.sfx, same);
     slider(body, 'sensitivity', t('settings.sensitivity'), (s.sensitivity - SENS.min) / (SENS.max - SENS.min), (f) => SENS.min + f * (SENS.max - SENS.min));
+    checkbox(body, 'invertY', t('settings.invertY'), s.invertY);
+    checkbox(body, 'viewCones', t('settings.viewCones'), s.viewCones);
+  }, 'settings.title');
+
+  function checkbox(body, key, label, value) {
     const row = document.createElement('label');
     row.className = 'setting-row';
     const name = document.createElement('span');
-    name.textContent = t('settings.invertY');
+    name.textContent = label;
     const box = document.createElement('input');
     box.type = 'checkbox';
-    box.checked = !!s.invertY;
-    box.addEventListener('change', () => set({ invertY: box.checked }));
+    box.checked = !!value;
+    box.addEventListener('change', () => set({ [key]: box.checked }));
     row.append(name, box);
     body.appendChild(row);
-  }, 'settings.title');
+  }
 }

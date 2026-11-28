@@ -56,6 +56,9 @@ _(written at the end of the night)_
 - **Stretch 2 — landlady gossip (hints): done** (branch `stretch-gossip`, merged). Stand in front of Mrs Doyle and the prompt adds **"G — Ask for gossip"**; she tells you the writer's hint (`hint` in endings.json) for an ending you haven't found yet, cycling through them (all of them once you've found everything). It doesn't use up your coin or her gin sale (E still buys gin).
   - **Playtester, please check:** the G prompt appears next to "E — Buy gin", hints change each time, and they're for endings you haven't found.
 
+- **Stretch 3 — police view cones as an accessibility option: done** (branch `stretch-view-cones`, merged). Settings → "Show where police can see" draws a faint red cone in front of each officer who can currently see (not when drunk/knocked down); saved like the other settings; never shows in the 1926 photo.
+- **Stretch 4 — more interactions/endings: skipped** (needs new writing and design from the writer/director).
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.
@@ -90,6 +93,7 @@ Keys the code reads that were **not** in `data/text.json`. I added each one to `
 - `photo.masthead` — "THE EVENING LANTERN — 7 MAY 1926" (top of the newspaper clipping with the photo)
 - `plaque.close` — "Close" (shown as "E — Close" on the plaque card)
 - `hud.gossip` — "Ask for gossip" (the G prompt in front of Mrs Doyle; stretch goal 2)
+- `settings.viewCones` — "Show where police can see" (accessibility checkbox; stretch goal 3)
 - `signs.*` — wording painted on present-day signs in each ending (kept short, ≤ ~8 words each): `museum`, `hartigan`, `hartiganShops` (list of 4 shop names), `dockersGin`, `horseWharf`, `horseWharfPostcode`, `pembertonBanner`, `pembertonArms`, `open247`, `noWeekendDays`, `noWeekendSlogan`, `speechWords`, `policeTea`, `stranger`, `crateBillboard`.
 
 Key-name mismatches with WRITER_HANDOFF.md §5: none outstanding — I switched my code to the writer's names (see Decisions #1). The writer's extra handoff-style duplicates (`ambient.kearneySpeech`, `ambient.alfieCalls`, …) are not read yet; the code reads `ambient.kearney`, `ambient.alfie`, `ambient.crowd`, `ambient.police`, `ambient.present`, `ambient.kearneyImprovised`.

@@ -97,6 +97,7 @@ export const TEXT_DEFAULTS = {
     sfx: 'Effects volume',
     sensitivity: 'Mouse sensitivity',
     invertY: 'Invert camera Y',
+    viewCones: 'Show where police can see',
     back: 'Back',
   },
   credits: {

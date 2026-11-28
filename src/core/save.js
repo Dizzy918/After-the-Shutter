@@ -10,7 +10,7 @@ const DEFAULTS = {
   endings: {},
   /** endingId -> JPEG data URL of the most recent photo */
   photos: {},
-  settings: { master: 0.8, music: 0.6, sfx: 0.8, sensitivity: 0.0022, invertY: false },
+  settings: { master: 0.8, music: 0.6, sfx: 0.8, sensitivity: 0.0022, invertY: false, viewCones: false },
 };
 
 /**

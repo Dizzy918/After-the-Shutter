@@ -110,6 +110,7 @@ game.worldItems = createWorldItems(game);
 game.interactions = createInteractions(game);
 game.cast = createPastCast(game);
 game.arrest = createArrest(game);
+game.arrest.setCones(!!save.get('settings').viewCones); // accessibility setting (§14.3)
 game.photo = createPhotographer(game);
 game.onTheft = () => {
   const officer = game.arrest.witness();
@@ -125,6 +126,7 @@ game.onTheft = () => {
 
 // Per-frame systems of the past.
 game.worlds.past.update = (dt) => {
+  game.arrest.update();
   scrollTextures(game.worlds.past.scrolling, dt);
   game.physics.update(dt, game.player.position, game.player.velocity);
   game.cast.update(dt);
@@ -154,6 +156,7 @@ Object.assign(game.ui, {
     onChange(s) {
       game.settings = s; // the camera reads sensitivity / invertY live
       game.audio.setVolumes({ master: s.master, music: s.music, sfx: s.sfx });
+      game.arrest.setCones(!!s.viewCones);
     },
   }),
   credits: createCredits(uiRoot, assetsDoc),

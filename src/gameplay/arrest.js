@@ -50,9 +50,11 @@ export function createArrest(game) {
     return null;
   }
 
-  function toggleCones() {
+  /** Show/hide the officers' view cones (debug key V, or the accessibility setting). */
+  function setCones(on) {
+    if (!on === !cones) return !!cones;
     if (cones) {
-      for (const c of cones) c.parent?.remove(c);
+      for (const c of cones) c.mesh.parent?.remove(c.mesh);
       cones = null;
       return false;
     }
@@ -64,11 +66,13 @@ export function createArrest(game) {
       const m = new THREE.Mesh(geo, mat);
       m.position.y = 0.06;
       m.renderOrder = 5;
+      m.userData.isLabel = true; // never in the 1926 photograph
       o.npc.object.add(m);
-      return m;
+      return { mesh: m, officer: o };
     });
     return true;
   }
+  const toggleCones = () => setCones(!cones);
 
   game.debugActions = game.debugActions ?? {};
   game.debugActions.KeyV = {
@@ -76,5 +80,14 @@ export function createArrest(game) {
     run: () => game.debug?.say?.(toggleCones() ? 'view cones shown' : 'view cones hidden'),
   };
 
-  return { witness, inViewCone };
+  return {
+    witness,
+    inViewCone,
+    setCones,
+    /** Per frame: a cone shows only while its officer can actually see (not drunk, dancing, knocked down…). */
+    update() {
+      if (!cones) return;
+      for (const c of cones) c.mesh.visible = c.officer.canSee();
+    },
+  };
 }
