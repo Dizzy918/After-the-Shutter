@@ -119,6 +119,29 @@ export function createPlayer(game) {
     tilt.x += (wantX - tilt.x) * k;
     body.rotation.x = tilt.x;
     body.rotation.z = tilt.z;
+    coatSwing(dt, v, turnRate, accel);
+  }
+
+  /**
+   * The coat skirt as a damped pendulum: it trails back with speed, lags
+   * acceleration, swings out in turns, flutters a little when running and
+   * flares as the legs stride.
+   */
+  const swing = { x: 0, z: 0, vx: 0, vz: 0, t: 0 };
+  function coatSwing(dt, v, turnRate, accel) {
+    const pivot = object.userData.coatPivot;
+    if (!pivot || dt <= 0) return;
+    swing.t += dt;
+    const wantX = -Math.min(0.42, v * 0.055) - accel * 0.012 + Math.sin(swing.t * 11) * 0.015 * Math.min(1, v / 4);
+    const wantZ = Math.max(-0.3, Math.min(0.3, turnRate * v * 0.05));
+    // Spring towards the target, with damping (a coat has weight).
+    swing.vx += ((wantX - swing.x) * 60 - swing.vx * 9) * dt;
+    swing.vz += ((wantZ - swing.z) * 60 - swing.vz * 9) * dt;
+    swing.x += swing.vx * dt;
+    swing.z += swing.vz * dt;
+    pivot.rotation.set(swing.x, 0, swing.z);
+    const flare = 1 + Math.min(0.14, v * 0.02);
+    object.userData.coatSkirt.scale.set(flare, 1, flare);
   }
 
   /** Footsteps: one per stride, on cobbles in 1926 and paving today. */
@@ -275,22 +298,56 @@ function buildBody() {
     g.add(coat, face, goggles, satchel);
     return g;
   }
-  // Real model: dark coat (its shirt + a flared skirt), goggles on the forehead, satchel at the hip.
-  const skirt = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.2, 0.29, 0.62, 12, 1, true),
-    new THREE.MeshStandardMaterial({ color: 0x23262d, roughness: 0.75, side: THREE.DoubleSide }),
-  );
-  skirt.position.y = 0.72;
+  // Real model: a long dark overcoat — the model's shirt is the coat's body;
+  // a flared skirt open at the front hangs from a pivot at the waist (it swings
+  // with movement, see coatSwing), a turned-up collar, lapels and buttons ride
+  // on the torso; goggles on the forehead, satchel at the hip.
+  const wool = new THREE.MeshStandardMaterial({ color: 0x262a31, roughness: 0.92, side: THREE.DoubleSide });
+  const profile = [
+    new THREE.Vector2(0.165, 0), new THREE.Vector2(0.19, -0.12), new THREE.Vector2(0.22, -0.3),
+    new THREE.Vector2(0.255, -0.5), new THREE.Vector2(0.29, -0.66), new THREE.Vector2(0.3, -0.68),
+  ];
+  // Open at the front (phi = 0 faces +Z): the panels part below the waist.
+  const skirt = new THREE.Mesh(new THREE.LatheGeometry(profile, 20, 0.2, Math.PI * 2 - 0.4), wool);
+  const pivot = new THREE.Group();
+  pivot.name = 'coatPivot';
+  pivot.position.y = 0.98;
+  // attach() gives the pivot whatever local rotation keeps it upright on the hip
+  // bone; the swing goes on an inner group whose axes match the body's.
+  const swingGroup = new THREE.Group();
+  swingGroup.add(skirt);
+  pivot.add(swingGroup);
+  // Collar, lapels and buttons (torso).
+  const collar = new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(0.105, 0), new THREE.Vector2(0.12, 0.06), new THREE.Vector2(0.135, 0.11)], 16, 0.5, Math.PI * 2 - 1.0), wool);
+  collar.position.set(0, 1.43, -0.01);
+  const lapelMat = new THREE.MeshStandardMaterial({ color: 0x1e2127, roughness: 0.85 });
+  const lapels = [-1, 1].map((side) => {
+    const l = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.26, 0.012), lapelMat);
+    l.position.set(side * 0.055, 1.3, 0.125);
+    l.rotation.set(-0.12, 0, side * 0.32);
+    return l;
+  });
+  const buttonMat = new THREE.MeshStandardMaterial({ color: 0x3a3024, metalness: 0.4, roughness: 0.5 });
+  const buttons = [1.17, 1.07, 0.97].map((y) => {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), buttonMat);
+    b.position.set(0.03, y, 0.128);
+    return b;
+  });
   goggles.scale.set(0.62, 0.8, 0.8);
   goggles.position.set(0, 1.66, 0.09);
-  satchel.position.set(0.24, 0.9, 0);
-  for (const m of [skirt, goggles, satchel]) m.castShadow = true;
+  satchel.position.set(0.23, 0.92, 0.02);
+  satchel.scale.set(0.9, 0.78, 0.8);
+  // Satchel strap across the chest, left shoulder to right hip.
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.78, 0.012), new THREE.MeshStandardMaterial({ color: 0x4a301a, roughness: 0.7 }));
+  strap.position.set(0.04, 1.22, 0.13);
+  strap.rotation.set(-0.1, 0, 0.62);
+  lapels.push(strap); // rides on the torso with the lapels
+  for (const m of [skirt, goggles, satchel, collar, ...lapels]) m.castShadow = true;
   rig.object.traverse((o) => {
     if (o.isMesh) o.castShadow = true;
   });
-  g.add(rig.object, skirt, goggles, satchel);
-  // Goggles ride on the head; coat skirt and satchel on the hips, so they
-  // follow head turns, bows and leans (attached in the idle pose).
+  g.add(rig.object, pivot, goggles, satchel, collar, ...lapels, ...buttons);
+  // Attach in the idle pose so they follow head turns, bows and leans.
   const idle = rig.clips.find((c) => c.name === 'idle');
   if (idle) {
     rig.mixer.clipAction(idle).play();
@@ -299,8 +356,12 @@ function buildBody() {
   g.updateMatrixWorld(true);
   rig.object.getObjectByName('Head')?.attach(goggles);
   const hips = rig.object.getObjectByName('Hips');
-  if (hips) hips.attach(skirt), hips.attach(satchel);
+  if (hips) hips.attach(pivot), hips.attach(satchel);
+  const torso = rig.object.getObjectByName('Torso');
+  if (torso) for (const m of [collar, ...lapels, ...buttons]) torso.attach(m);
   rig.mixer.stopAllAction();
+  g.userData.coatPivot = swingGroup;
+  g.userData.coatSkirt = skirt;
   g.userData.rig = rig;
   return g;
 }
