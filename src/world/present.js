@@ -10,6 +10,7 @@ import { skylineStrip } from './skyline.js';
 import { createWater } from './water.js';
 import { createLife } from './life.js';
 import { createPresentSky } from './sky.js';
+import { buildPresentDetails } from './presentDetails.js';
 import { addPresentSigns } from './signs.js';
 import { buildCraneStatic } from './crane.js';
 import { windowGrid, hash } from './facade.js';
@@ -51,6 +52,7 @@ export function createPresentWorld(game) {
   buildPub(b, colliders);
   for (const bl of L.BUILDINGS) buildShopBlock(b, colliders, bl);
   buildStreetFurniture(b, colliders);
+  buildPresentDetails(b, colliders);
   scene.add(b.build('present-static', { noShadow: ['water', 'railGlass'] }));
   const strip = skylineStrip(game.assets ?? null, 'assets/images/skyline_present.png', { z: -135, width: 300, aspect: 1024 / 377, y: -4, fog: true });
   if (strip) scene.add(strip);

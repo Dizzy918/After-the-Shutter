@@ -93,6 +93,17 @@ export function createPresentMaterials() {
     timber: std(0x7a6048, 0.75),
     planter: std(0x8e8a82, 0.85),
     umbrella: std(0xe6e0d0, 0.8),
+    // Street details (world/presentDetails.js).
+    cycleLane: std(0x6a2e28, 0.9),
+    lineWhite: std(0xb8b6b0, 0.85),
+    binBlack: std(0x16181a, 0.45, 0.4),
+    iron: std(0x2a2c2e, 0.6, 0.6),
+    rubber: std(0x121212, 0.9),
+    bikeRed: std(0x8a2a26, 0.4, 0.5),
+    bikeBlue: std(0x24486e, 0.4, 0.5),
+    boatHull: std(0x23402e, 0.6),
+    boatCabin: std(0xd8ccb0, 0.7),
+    planterTerracotta: std(0x9a5a3e, 0.85),
     // Old names some dressing builders still use: calm versions of the old pastels.
     cream: tex(std(0xddd8cc, 0.9), 'render_concrete.jpg', 2.2, 0xf0ebe0, 0, pbr('render_concrete')),
     mint: std(0x8f9c94, 0.85),
