@@ -171,6 +171,7 @@ export function createInteractions(game) {
       game.worldItems.update(dt);
       if (game.player.locked) {
         game.player.lookAt?.(null);
+        game.highlight?.set(null);
         current = null;
         game.worldItems.highlight(null);
         game.ui.prompt.hide();
@@ -184,6 +185,7 @@ export function createInteractions(game) {
       const look = current?.kind === 'pickup' ? current.e.mesh.position : current ? targetPos(current.i) : null;
       game.player.lookAt?.(look ? { x: look.x, y: current.kind === 'pickup' ? 0.3 : 1.3, z: look.z } : null);
       game.worldItems.highlight(current?.kind === 'pickup' ? current.e : null);
+      game.highlight?.set(current?.enabled ? current : null);
       const input = game.input;
       if (input.wasPressed('KeyE') && current?.enabled) {
         if (current.kind === 'pickup') pickUp(current.e);
@@ -210,6 +212,7 @@ export function createInteractions(game) {
     itemName: (id) => itemsById[id]?.name ?? id,
     hide() {
       current = null;
+      game.highlight?.set(null);
       game.worldItems.highlight(null);
       game.ui.prompt.hide();
     },

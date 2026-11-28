@@ -33,6 +33,7 @@ import { createSpeech } from './ui/speech.js';
 import { createPhotographer } from './gameplay/photo.js';
 import { createViewfinder } from './gameplay/viewfinder.js';
 import { createButterflies } from './world/butterfly.js';
+import { createHighlight } from './gameplay/highlight.js';
 import { createArrival } from './ui/arrival.js';
 import { createPlaqueCard } from './ui/plaqueCard.js';
 import { createGallery } from './ui/gallery.js';
@@ -155,7 +156,8 @@ game.worlds.past.update = (dt) => {
 
 // The butterfly effect, made visible: every change you cause in 1926 releases a
 // golden butterfly where it happened, with a soft chime (world/butterfly.js).
-game.butterflies = createButterflies(game.worlds.past.scene, game.audio);
+game.butterflies = createButterflies(game.worlds.past.scene, { chime: () => game.audio?.chime() }); // audio is created later
+game.highlight = createHighlight(game);
 {
   const flagSource = {};
   for (const i of game.data.interactions.interactions) if (i.setsFlag) flagSource[i.setsFlag] ??= i.id;

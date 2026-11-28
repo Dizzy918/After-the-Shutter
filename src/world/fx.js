@@ -8,6 +8,7 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
 
 /**
  * Ambient occlusion (contact shadows in corners, under benches and feet).
@@ -140,6 +141,16 @@ export function createPost(renderer, camera) {
   ao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 5, rings: 2, samples: 12 });
   composer.addPass(ao);
   let aoAllowed = true;
+  // A warm, slowly pulsing outline on what you can use (gameplay/highlight.js).
+  const outline = new OutlinePass(new THREE.Vector2(size.x, size.y), new THREE.Scene(), camera);
+  outline.edgeStrength = 2.6;
+  outline.edgeGlow = 0.35;
+  outline.edgeThickness = 1.3;
+  outline.pulsePeriod = 2.2;
+  outline.visibleEdgeColor.set(0xffe2a8);
+  outline.hiddenEdgeColor.set(0x8a6830);
+  outline.enabled = false;
+  composer.addPass(outline);
   // Bloom in linear HDR, before tone mapping: only really bright things glow (lamps, windows, sun glints).
   const bloom = new UnrealBloomPass(new THREE.Vector2(size.x / 2, size.y / 2), 0.8, 0.5, 0.7);
   composer.addPass(bloom);
@@ -175,6 +186,11 @@ export function createPost(renderer, camera) {
       u.uRadial.value = fx?.radial ?? 0;
       u.uExpose.value = fx?.expose ?? 0;
     },
+    /** Outline these objects (empty = none). */
+    setOutline(objects) {
+      outline.selectedObjects = objects;
+      outline.enabled = objects.length > 0;
+    },
     /** Quality step-down: ambient occlusion off (it renders the scene a second time). */
     setAO(on) {
       aoAllowed = on;
@@ -201,6 +217,8 @@ export function createPost(renderer, camera) {
       renderPass.camera = cam;
       ao.scene = scene;
       ao.camera = cam;
+      outline.renderScene = scene;
+      outline.renderCamera = cam;
       u.uTime.value = time;
       composer.render();
     },
