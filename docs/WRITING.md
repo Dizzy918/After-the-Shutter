@@ -49,6 +49,9 @@ prompt ≤ 28 chars · blocked ≤ 32 chars · bark ≤ 12 words · caption beat
 - 28 Nov: New barks: `steal_whistle` (Hobbs) "Lovely and quiet. Just how I like it."; `pick_pocket_owner` (Marlowe) "Did someone just… no. Nerves, Silas. Nerves."; `untie_horse` (narration) "Duchess snorts, but doesn't budge." `throw_ball` stays silent.
 - 28 Nov: Prompts, blocked messages and item names reviewed and kept. All are within the limits.
 
+- 28 Nov: `data/text.json` created. It holds the keys the code reads (`src/core/textDefaults.js`) plus every key from the handoff. Where the two disagreed, the code's meaning won: `title.endings` is the progress line "{found} of {total} endings found", and the menu label moved to `title.endingsMenu`; `hud.coin` is "{count} coin". The ambient lists exist under both names (`kearney` = `kearneySpeech`, and so on) and **must be kept identical**.
+- First lines that must match the voice files: `ambient.kearney[0]` = `vo_kearney_speech_1`, `ambient.alfie[0]` = `vo_alfie_headline`, `countdown.photographer` = `vo_whitlock_countdown`.
+
 ## Renames
 
 - 28 Nov: **Evening Courier → Evening Lantern** (a real *Halifax Evening Courier* exists). Changed in characters.json and ASSETS.md I3. Still to do: Alfie's call in `data/text.json` (task 5). GAME_DESIGN.md §4 and §6 still say "Courier"; that's the director's doc, and the data files are what count.
@@ -78,6 +81,11 @@ Other ending edits (28 Nov, writer may veto):
 - **Bark speakers (for the builder, `src/npc/cast.js` → `BARK_SPEAKERS`):** please add `steal_whistle: 'sergeant'` and `pick_pocket_owner: 'owner'`, so those lines appear above Hobbs's and Marlowe's heads. Today they'd fall back to a toast. `untie_horse` should stay a toast (it's narration).
 - **`untie_horse` bark:** "Duchess snorts, but doesn't budge." is only true when she *doesn't* bolt. Please skip that line when untying makes her bolt (the dog is already barking).
 - **Optional:** `itemUses.blow_whistle` has no `bark` key (adding one is structural). The code already supports `use.bark`. If wanted: Hobbs, "That's not my whistle! …Is it?"
+- **text.json, for the builder:**
+  1. `ambient.kearneyImprovised` is new. It holds louder, improvised lines for **after** the notes are taken. Today `cast.js` uses `ambient.kearney` both before and after. Please switch to `kearneyImprovised` once `notesTaken` is true.
+  2. `textDefaults.js` has Alfie saying "fifth day". text.json overrides it with "fourth day", but please fix the fallback too.
+  3. These text.json keys aren't used by code yet: `title.gameTitle/endingsMenu/settings/credits/quit`, `hud.interactKey/useKey/dropKey/read/travel/travelAgain/boothReminder/noItem`, `firstRunHints`, `baselineIntro`, `travel.out/back`, `countdown`, `arrest`, `endingCard`, `gallery`, `settings`, `loading`, `credits`. Please read them from there instead of adding new fallback strings.
+  4. Ambient lists are duplicated (code names + handoff names). If the builder settles on one set of names, tell the writer and the other set gets deleted.
 - GAME_DESIGN.md still says "Evening Courier" (§4, §6). Update it if you want the doc to stay in sync.
 
 ## Open questions

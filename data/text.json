@@ -1,0 +1,189 @@
+{
+  "_comment": "All interface and ambient text. Owned by the writer. Keys are used by code; do not rename them. Keys the code reads today (src/core/textDefaults.js): title.name/tagline/start/continue/endings, pause.*, hints.*, hud.emptyHands/drop/coin/noCoin/pickUp/needs/noMoney, travel.travel/again, ambient.kearney/alfie/crowd/police/present. The other keys follow docs/WRITER_HANDOFF.md and are ready for code that doesn't exist yet. The ambient lists appear twice (code names and handoff names); keep each pair identical.",
+  "title": {
+    "name": "After the Shutter",
+    "gameTitle": "AFTER THE SHUTTER",
+    "tagline": "Sixty seconds in 1926. One photograph. A hundred years of consequences.",
+    "start": "Start",
+    "continue": "Continue",
+    "endings": "{found} of {total} endings found",
+    "endingsMenu": "Endings",
+    "settings": "Settings",
+    "credits": "Credits",
+    "quit": "Quit to title"
+  },
+  "hud": {
+    "coin": "{count} coin",
+    "noCoin": "No coin",
+    "emptyHands": "Empty hands",
+    "noItem": "Empty hands",
+    "drop": "Q — Drop",
+    "pickUp": "Pick up {item}",
+    "needs": "Needs: {item}",
+    "noMoney": "You've no money",
+    "interactKey": "E",
+    "useKey": "F",
+    "dropKey": "Q",
+    "read": "Read",
+    "travel": "Travel",
+    "travelAgain": "Travel again",
+    "boothReminder": "The booth is waiting in the alley."
+  },
+  "hints": {
+    "clickToLook": "Click to look around",
+    "controls": "WASD move · Shift sprint · E interact · Esc pause",
+    "boothWaiting": "The booth is waiting in the alley."
+  },
+  "firstRunHints": [
+    "Sixty seconds. Change something.",
+    "E to interact. F to use. Shift to sprint."
+  ],
+  "baselineIntro": [
+    "Limehouse, today.",
+    "Take a good look. Remember it."
+  ],
+  "travel": {
+    "travel": "Travel",
+    "again": "Travel again",
+    "out": "Limehouse, 7 May 1926",
+    "back": "Limehouse, today"
+  },
+  "countdown": {
+    "photographer": ["Hold still, everyone…", "Three…", "Two…", "One…"]
+  },
+  "arrest": {
+    "title": "ARRESTED",
+    "subtitle": "Some things are best done when nobody's looking."
+  },
+  "endingCard": {
+    "label": "ENDING",
+    "of": "of",
+    "new": "NEW",
+    "found": "Found"
+  },
+  "gallery": {
+    "title": "Endings",
+    "locked": "Not yet discovered",
+    "progress": "{found} of {total} discovered"
+  },
+  "pause": {
+    "title": "Paused",
+    "resume": "Resume",
+    "quit": "Quit to title"
+  },
+  "settings": {
+    "title": "Settings",
+    "master": "Master volume",
+    "music": "Music volume",
+    "sfx": "Effects volume",
+    "sensitivity": "Mouse sensitivity",
+    "invertY": "Invert camera Y",
+    "back": "Back"
+  },
+  "loading": {
+    "label": "Loading",
+    "tips": [
+      "The police can't see behind them.",
+      "One coin. Two ways to spend it.",
+      "Some endings need two things to happen.",
+      "The photograph decides everything. Mind the frame.",
+      "Every run, 1926 starts again from scratch.",
+      "Small things. Big consequences."
+    ]
+  },
+  "ambient": {
+    "kearney": [
+      "Brothers! They say we're holding London to ransom. London's holding us!",
+      "We load their ships. We feed their city.",
+      "Not a penny off the pay, not a minute on the day!",
+      "Nine days, ten days, as long as it takes!",
+      "They've sent posh lads to drive our lorries. Let them try!",
+      "Stand together, and no lorry leaves this wharf!"
+    ],
+    "kearneyImprovised": [
+      "Forget the paper! Look at each other!",
+      "We are the tide, and the tide comes back!",
+      "They can't print what's in here, brothers!",
+      "No notes. No speeches. Just us!",
+      "Every docker here is worth ten of their lorries!"
+    ],
+    "alfie": [
+      "Evening Lantern! Strike enters its fourth day! Read all about it!",
+      "Evening Lantern! Get your Lantern!",
+      "Lorries on the docks! Police on the wharf!",
+      "Big crowds in Limehouse! Read all about it!",
+      "Read it before it happens, guv'nor!"
+    ],
+    "crowd": [
+      "Not a penny off the pay!",
+      "Stand firm, lads!",
+      "Hear, hear!",
+      "Tell 'em, Jack!",
+      "Who's the posh lad in the lorry?",
+      "Mind the coppers' boots."
+    ],
+    "police": [
+      "Steady, lads. Hold the line.",
+      "Nobody move.",
+      "Move along, now.",
+      "Eyes front, Barlow.",
+      "Fog's thick as soup tonight.",
+      "Keep your helmets on, lads."
+    ],
+    "present": [
+      "Have you seen the plaque? Mad story.",
+      "Flat white, oat milk, please.",
+      "Shall we get a coffee?",
+      "My great-gran was from round here, you know.",
+      "Sorry, can't talk, I'm on a call.",
+      "Lovely day for it."
+    ],
+    "kearneySpeech": [
+      "Brothers! They say we're holding London to ransom. London's holding us!",
+      "We load their ships. We feed their city.",
+      "Not a penny off the pay, not a minute on the day!",
+      "Nine days, ten days, as long as it takes!",
+      "They've sent posh lads to drive our lorries. Let them try!",
+      "Stand together, and no lorry leaves this wharf!"
+    ],
+    "alfieCalls": [
+      "Evening Lantern! Strike enters its fourth day! Read all about it!",
+      "Evening Lantern! Get your Lantern!",
+      "Lorries on the docks! Police on the wharf!",
+      "Big crowds in Limehouse! Read all about it!",
+      "Read it before it happens, guv'nor!"
+    ],
+    "crowdChants": [
+      "Not a penny off the pay!",
+      "Stand firm, lads!",
+      "Hear, hear!",
+      "Tell 'em, Jack!",
+      "Who's the posh lad in the lorry?",
+      "Mind the coppers' boots."
+    ],
+    "policeMutters": [
+      "Steady, lads. Hold the line.",
+      "Nobody move.",
+      "Move along, now.",
+      "Eyes front, Barlow.",
+      "Fog's thick as soup tonight.",
+      "Keep your helmets on, lads."
+    ],
+    "presentChatter": [
+      "Have you seen the plaque? Mad story.",
+      "Flat white, oat milk, please.",
+      "Shall we get a coffee?",
+      "My great-gran was from round here, you know.",
+      "Sorry, can't talk, I'm on a call.",
+      "Lovely day for it."
+    ]
+  },
+  "credits": {
+    "title": "Credits",
+    "madeFor": "Made in 33 hours for a hackathon on the butterfly effect.",
+    "teamHeading": "Team",
+    "team": ["Name — Role", "Name — Role", "Name — Role", "Name — Role"],
+    "assetsHeading": "Assets",
+    "assetsNote": "3D models, sounds and music from free libraries. 2D art and voices generated with Higgsfield."
+  }
+}
