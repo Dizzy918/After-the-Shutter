@@ -21,6 +21,23 @@ What is in `public/assets/`, at a glance. Status: `ready`, `placeholder`, `missi
 | models/human_female_casual.glb | Woman, T-shirt + trousers (same rig) | 133 KB | 2.8k | same clips | ready | 1.68 m. Recolour `Shirt`, `Pants`, `Shoes`, `Socks`, `Hair`, `HairBase`, `Skin`. For present-day NPCs |
 | models/horse.glb | Horse (Quaternius) | 172 KB | 2.2k | idle 3.3 s, walk 1.2, gallop 0.6, jump 1.5, eat 6.0, kick 1.0 | ready | 2.44 m long, 2.07 m to the ear tips (shoulder ≈ 1.6 m). Materials `Main`, `Main_Dark`, `Main_Light`, `Hair` (mane), `Muzzle`, `Hooves`, `Eye_Black`, `Eye_White`. Already brown with a dark mane. **No `rear`**: use `jump` (gallop-jump) or `kick` (hind-leg kick) |
 | models/dog.glb | Dog, Shiba Inu (Quaternius) | 152 KB | 2.0k | idle 3.3 s, idle_low 4.0, walk 1.0, run 0.5, bark 1.3, jump 0.9, eat 2.5 | ready | 0.87 m long, 0.65 m to the ear tips. For "scruffy brown", recolour `Main` to brown and `Main_Light` to tan. `bark` is the pack's attack lunge; play it with the bark SFX. **No `sleep`**: use `idle_low`, or lie flat via rotation |
+| models/crate.glb | Dock crate, dark slats (Quaternius) | 11 KB | 784 | — | ready | 1.0 m cube. Instance it. Materials `Wood`, `DarkWood` |
+| models/crate_small.glb | Small crate (Quaternius) | 12 KB | 732 | — | ready | 0.5 m cube, physics prop (box collider 0.5³) |
+| models/barrel.glb | Wooden barrel with iron hoops (Quaternius) | 17 KB | 1.3k | — | ready | 0.9 m tall, Ø 0.7 m; physics prop (cylinder r 0.35) |
+| models/sacks.glb | Pile of three sacks (Quaternius) | 7 KB | 912 | — | ready | 1.4 × 0.55 × 1.2 m |
+| models/cart.glb | Flatbed wooden wagon, 4 wheels (CC-BY) | 15 KB | 3.4k | — | ready | 3.0 m long along Z, 2.1 m wide, 0.8 m tall. No shafts, so the horse is placed in front. Use for the horse cart and the barricade |
+| models/cart_market.glb | Hand cart with striped awning (Quaternius) | 30 KB | 2.7k | — | ready | 2.8 m long, 2.4 m tall; wheel end at +Z, handles at −Z. For the photographer's cart. Recolour awning via `Red` / `Beige` |
+| models/barge.glb | Open wooden boat scaled up to a lighter (Quaternius) | 6 KB | 224 | — | ready | 10 m long, 5.2 m wide, 2.2 m tall; bow at +Z. It is a scaled-up rowboat; sink it ~1 m into the water. Swap for a code hull if it looks wrong |
+| models/lorry_1920s.glb | Vintage box lorry (CC-BY, Don Carson) | 80 KB | 4.9k | — | ready | 5.0 m long, 2.3 m wide, 3.0 m tall; front at +Z. Single rigid mesh. It has a **box body**, not a flatbed (no flatbed 1920s lorry found); bright colours, so tint the `mat*` materials darker for 1926 |
+| models/gas_lamp.glb | Victorian street lamp post (CC-BY, Poly by Google) | 10 KB | 2.5k | — | ready | 3.6 m tall. Put the point light at ~y 3.3. Instance it |
+| models/bollard.glb | Mooring bollard | — | — | — | missing | Build in code (squat iron cylinder + cap), as ASSETS.md allows; only modern road bollards found |
+| models/container.glb | Red shipping container (Quaternius) | 14 KB | — | — | ready | 6.06 × 2.76 × 2.72 m; long along X. One atlas texture (WebP, `EXT_texture_webp`) |
+| models/modern_crane.glb | Yellow tower crane (CC-BY, J-Toastie) | 85 KB | 9.9k | — | ready | 35 m tall, jib 50 m along Z. Background only |
+| models/bench.glb | Wooden park bench (Quaternius) | 6 KB | 376 | — | ready | 1.6 m long; seat faces +Z |
+| models/cafe_table.glb | Round pedestal table (Quaternius) | 7 KB | 744 | — | ready | 0.75 m tall, Ø 1.2 m. Recolour `Wood` (e.g. white or green for a café) |
+| models/cafe_chair.glb | Wooden chair (Quaternius) | 4 KB | 216 | — | ready | 0.9 m tall; faces +Z. Place 2–4 around each table |
+| models/bike.glb | Orange road bicycle (CC-BY, jeremy) | 30 KB | 2.5k | — | ready | 1.75 m long; front at +Z. Lean it ~10° or put it against a wall |
+| models/tree_planter.glb | Tree in a large pot (Kenney Nature Kit, two models combined) | 7 KB | 182 | — | ready | 4.3 m tall, pot ≈ 1.2 m wide. Materials `leafsGreen`, `woodBark`, `wood` |
 | textures/cobbles_wet_1926.jpg | T1 wet granite cobbles (1926 street) | 135 KB | — | — | ready | 1024², seamless |
 | textures/brick_soot_1926.jpg | T2 soot-stained London stock brick | 176 KB | — | — | ready | 1024², seamless |
 | textures/brick_red_1926.jpg | T3 weathered red brick (pub) | 131 KB | — | — | ready | 1024², seamless |

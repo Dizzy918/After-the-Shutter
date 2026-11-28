@@ -3,6 +3,7 @@
 // Facing = direction from the body centre to the centroid of the material that
 // matches eyeMaterialRegex (default /eye/i), in the XZ plane. Game wants +Z.
 import fs from 'node:fs';
+globalThis.self ??= globalThis; // GLTFLoader touches self.URL for textures (not rendered here)
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';

@@ -182,6 +182,22 @@ Fill this in as assets are added. The Credits screen and README are generated fr
 | `models/human_female_casual.glb` ("Woman Casual") | https://poly.pizza/m/jpKRgGDxhk | Quaternius | CC0 1.0 | assets session |
 | `models/horse.glb` ("Horse") | https://poly.pizza/m/qvTrSG9pZF | Quaternius | CC0 1.0 | assets session |
 | `models/dog.glb` ("Shiba Inu") | https://poly.pizza/m/y4wdQpg767 | Quaternius | CC0 1.0 | assets session |
+| `models/crate.glb` ("Crate") | https://poly.pizza/m/3VGWnZPXmG | Quaternius | CC0 1.0 | assets session |
+| `models/crate_small.glb` ("Crate") | https://poly.pizza/m/oTD0P0yGLG | Quaternius | CC0 1.0 | assets session |
+| `models/barrel.glb` ("Barrel") | https://poly.pizza/m/zjCQP1TAci | Quaternius | CC0 1.0 | assets session |
+| `models/sacks.glb` ("Bags") | https://poly.pizza/m/gzvyAQ797z | Quaternius | CC0 1.0 | assets session |
+| `models/cart.glb` ("Wild West Cart") | https://poly.pizza/m/7Yhe7Ari-5j | Anonymous (via Poly Pizza) | CC-BY 3.0 | assets session |
+| `models/cart_market.glb` ("Cart") | https://poly.pizza/m/l7bDe7ak6j | Quaternius | CC0 1.0 | assets session |
+| `models/barge.glb` ("Boat") | https://poly.pizza/m/5UEl54KsuC | Quaternius | CC0 1.0 | assets session |
+| `models/lorry_1920s.glb` ("Old Truck") | https://poly.pizza/m/bkSACPrC0Ej | Don Carson | CC-BY 3.0 | assets session |
+| `models/gas_lamp.glb` ("Lamp post") | https://poly.pizza/m/ez9fM9NvtRB | Poly by Google | CC-BY 3.0 | assets session |
+| `models/container.glb` ("Container Red") | https://poly.pizza/m/vzzCNUB6Zn | Quaternius | CC0 1.0 | assets session |
+| `models/modern_crane.glb` ("Crane") | https://poly.pizza/m/gCcpjaxFdv | J-Toastie | CC-BY 3.0 | assets session |
+| `models/bench.glb` ("Bench") | https://poly.pizza/m/jLxjFxFRpw | Quaternius | CC0 1.0 | assets session |
+| `models/cafe_table.glb` ("Table Round Small") | https://poly.pizza/m/oEArSZykyi | Quaternius | CC0 1.0 | assets session |
+| `models/cafe_chair.glb` ("Chair") | https://poly.pizza/m/iMNqRzPwwe | Quaternius | CC0 1.0 | assets session |
+| `models/bike.glb` ("Bicycle") | https://poly.pizza/m/axc03j3xKfz | jeremy | CC-BY 3.0 | assets session |
+| `models/tree_planter.glb` (Nature Kit `pot_large` + `tree_default`) | https://kenney.nl/assets/nature-kit | Kenney | CC0 1.0 | assets session |
 
 ## 7. Higgsfield generation log
 

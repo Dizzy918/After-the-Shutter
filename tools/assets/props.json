@@ -1,0 +1,145 @@
+{
+  "crate": {
+    "src": "incoming/props/3VGWnZPXmG.glb",
+    "out": "incoming/build/crate.glb",
+    "fit": [
+      "y",
+      1.0
+    ]
+  },
+  "crate_small": {
+    "src": "incoming/props/oTD0P0yGLG.glb",
+    "out": "incoming/build/crate_small.glb",
+    "fit": [
+      "y",
+      0.5
+    ]
+  },
+  "barrel": {
+    "src": "incoming/props/zjCQP1TAci.glb",
+    "out": "incoming/build/barrel.glb",
+    "fit": [
+      "y",
+      0.9
+    ]
+  },
+  "sacks": {
+    "src": "incoming/props/gzvyAQ797z.glb",
+    "out": "incoming/build/sacks.glb",
+    "fit": [
+      "y",
+      0.55
+    ]
+  },
+  "cart": {
+    "src": "incoming/props/7Yhe7Ari-5j.glb",
+    "out": "incoming/build/cart.glb",
+    "fit": [
+      "long",
+      3.0
+    ],
+    "rotY": 90
+  },
+  "cart_market": {
+    "src": "incoming/props/l7bDe7ak6j.glb",
+    "out": "incoming/build/cart_market.glb",
+    "fit": [
+      "y",
+      2.4
+    ]
+  },
+  "barge": {
+    "src": "incoming/props/5UEl54KsuC.glb",
+    "out": "incoming/build/barge.glb",
+    "fit": [
+      "long",
+      10.0
+    ],
+    "rotY": 180
+  },
+  "lorry_1920s": {
+    "src": "incoming/props/bkSACPrC0Ej.glb",
+    "out": "incoming/build/lorry_1920s.glb",
+    "fit": [
+      "long",
+      5.0
+    ],
+    "rotY": -90
+  },
+  "gas_lamp": {
+    "src": "incoming/props/ez9fM9NvtRB.glb",
+    "out": "incoming/build/gas_lamp.glb",
+    "fit": [
+      "y",
+      3.6
+    ]
+  },
+  "container": {
+    "src": "incoming/props/vzzCNUB6Zn.glb",
+    "out": "incoming/build/container.glb",
+    "fit": [
+      "long",
+      6.06
+    ]
+  },
+  "modern_crane": {
+    "src": "incoming/props/gCcpjaxFdv.glb",
+    "out": "incoming/build/modern_crane.glb",
+    "fit": [
+      "y",
+      35.0
+    ]
+  },
+  "bench": {
+    "src": "incoming/props/jLxjFxFRpw.glb",
+    "out": "incoming/build/bench.glb",
+    "fit": [
+      "long",
+      1.6
+    ]
+  },
+  "cafe_table": {
+    "src": "incoming/props/oEArSZykyi.glb",
+    "out": "incoming/build/cafe_table.glb",
+    "fit": [
+      "y",
+      0.75
+    ]
+  },
+  "cafe_chair": {
+    "src": "incoming/props/iMNqRzPwwe.glb",
+    "out": "incoming/build/cafe_chair.glb",
+    "fit": [
+      "y",
+      0.9
+    ]
+  },
+  "bike": {
+    "src": "incoming/props/axc03j3xKfz.glb",
+    "out": "incoming/build/bike.glb",
+    "fit": [
+      "long",
+      1.75
+    ],
+    "rotY": 180
+  },
+  "tree_planter": {
+    "src": "incoming/kenney/nature-kit/Models/GLTF format/pot_large.glb",
+    "out": "incoming/build/tree_planter.glb",
+    "fit": [
+      "long",
+      1.2
+    ],
+    "add": [
+      {
+        "src": "incoming/kenney/nature-kit/Models/GLTF format/tree_default.glb",
+        "fit": [
+          "y",
+          4.0
+        ],
+        "onTop": true,
+        "sink": 0.15
+      }
+    ]
+  }
+}

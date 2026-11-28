@@ -18,3 +18,7 @@ npx @gltf-transform/cli optimize incoming/build/NAME.raw.glb public/assets/model
   --compress meshopt --texture-compress webp --texture-size 1024 \
   --palette false --simplify false --flatten false
 ```
+
+Props use `process_prop.mjs props.json <name>` (rotate to face +Z, scale to a real size, origin at the base centre; `add` stacks a second model on top, used for the tree planter), then the same `optimize` command without `--flatten false`.
+
+`views.mjs` + `views.py` render front/side/top flat-colour previews for checking facing and scale (`node tools/assets/views.mjs f.glb > t.json && python3 -I tools/assets/views.py t.json out.png`).
