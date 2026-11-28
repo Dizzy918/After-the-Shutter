@@ -11,6 +11,7 @@ import { createWater } from './water.js';
 import { createLife } from './life.js';
 import { createPresentSky } from './sky.js';
 import { buildPresentDetails } from './presentDetails.js';
+import { buildTrees } from './trees.js';
 import { addPresentSigns } from './signs.js';
 import { buildCraneStatic } from './crane.js';
 import { windowGrid, hash } from './facade.js';
@@ -31,7 +32,7 @@ const FACADES = {
 };
 const AWNINGS = ['awningRed', 'awningTeal'];
 
-const PLANTERS = [[-7, -9], [15.5, -9], [-6, 13.2], [13, 0], [-2, -9.5]];
+export const PLANTERS = [[-7, -9], [15.5, -9], [-6, 13.2], [13, 0], [-2, -9.5]];
 const BENCHES = [[-7, -7.6, 0], [15.5, -7.6, 0], [-6, 11.8, Math.PI]];
 const CAFE_TABLES = [[8.8, 8.3], [8.8, 13.2], [8.8, 15.4]];
 const KIOSK = { x: 6.5, z: 15.8, w: 2.2, d: 1.8 };
@@ -51,9 +52,10 @@ export function createPresentWorld(game) {
   b.box('gold', L.CRANE.base.maxX, L.CRANE.base.maxX + 0.03, 0.55, 0.95, -15.3, -14.7); // heritage info plate
   buildPub(b, colliders);
   for (const bl of L.BUILDINGS) buildShopBlock(b, colliders, bl);
-  buildStreetFurniture(b, colliders);
+  const streetTrees = buildStreetFurniture(b, colliders);
   buildPresentDetails(b, colliders);
   scene.add(b.build('present-static', { noShadow: ['water', 'railGlass'] }));
+  if (streetTrees?.leaves) scene.add(streetTrees.leaves);
   const strip = skylineStrip(game.assets ?? null, 'assets/images/skyline_present.png', { z: -135, width: 300, aspect: 1024 / 377, y: -4, fog: true });
   if (strip) scene.add(strip);
   addPresentSigns(scene, game.assets ?? null);
@@ -162,6 +164,7 @@ export function createPresentWorld(game) {
       booth.update(dt);
       walkers.update(dt, game.player?.position ?? null);
       life.update(dt);
+      streetTrees.update(dt);
       sky?.update(dt);
       const pp = game.player?.position ?? null;
       for (const g of active) {
@@ -275,17 +278,8 @@ function buildStreetFurniture(b, colliders) {
     b.boxAt('steel', x, 4.45, z, 0.5, 0.08, 0.22);
     colliders.addCircle({ x, z, r: 0.15, maxY: 4.4, tag: 'lamp' });
   }
-  for (const [x, z] of PLANTERS) {
-    if (b.model(fittedGeometry('tree_planter', 1.6, 4.6, 1.6, { leafsGreen: 0x46643a, woodBark: 0x4e3b2c, wood: 0x8e8a82 }), x, 0, z, x * 0.7)) {
-      colliders.addBox({ minX: x - 0.8, maxX: x + 0.8, minZ: z - 0.8, maxZ: z + 0.8, maxY: 0.6, tag: 'planter' });
-      continue;
-    }
-    b.boxAt('planter', x, 0.3, z, 1.6, 0.6, 1.6);
-    b.cylinder('trunk', x, 1.4, z, 0.1, 0.14, 1.8, 6);
-    b.add('leaf', new THREE.IcosahedronGeometry(1.1, 0), x, 2.8, z);
-    b.add('leaf', new THREE.IcosahedronGeometry(0.8, 0), x + 0.5, 2.3, z - 0.3);
-    colliders.addBox({ minX: x - 0.8, maxX: x + 0.8, minZ: z - 0.8, maxZ: z + 0.8, maxY: 0.6, tag: 'planter' });
-  }
+  for (const [x, z] of PLANTERS) colliders.addBox({ minX: x - 0.8, maxX: x + 0.8, minZ: z - 0.8, maxZ: z + 0.8, maxY: 0.6, tag: 'planter' });
+  const trees = buildTrees(b, PLANTERS);
   for (const [x, z, rot] of BENCHES) {
     if (b.model(fittedGeometry('bench', 1.8, 0.9, 0.6), x, 0, z, rot)) {
       colliders.addBox({ minX: x - 0.9, maxX: x + 0.9, minZ: z - 0.3, maxZ: z + 0.3, maxY: 0.9, tag: 'bench' });
@@ -333,6 +327,7 @@ function buildStreetFurniture(b, colliders) {
   colliders.addBox({ minX: M.minX - 3, maxX: M.minX - 0.6, minZ: -30, maxZ: 45, invisible: true, tag: 'edge' });
   colliders.addBox({ minX: M.maxX + 0.6, maxX: M.maxX + 3, minZ: -30, maxZ: 45, invisible: true, tag: 'edge' });
   colliders.addBox({ minX: -30, maxX: 30, minZ: M.maxZ + 1.2, maxZ: M.maxZ + 4, invisible: true, tag: 'edge' });
+  return trees;
 }
 
 /** Docklands-style glass towers on the skyline. */

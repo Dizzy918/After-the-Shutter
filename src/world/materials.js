@@ -92,6 +92,8 @@ export function createPresentMaterials() {
     trunk: std(0x4e3b2c, 0.9),
     timber: std(0x7a6048, 0.75),
     planter: std(0x8e8a82, 0.85),
+    corten: std(0x5e3420, 0.8),
+    soil: std(0x2e2219, 1),
     umbrella: std(0xe6e0d0, 0.8),
     // Street details (world/presentDetails.js).
     cycleLane: std(0x6a2e28, 0.9),

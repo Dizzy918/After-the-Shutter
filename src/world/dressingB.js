@@ -3,10 +3,28 @@ import * as THREE from 'three';
 import { t } from '../core/text.js';
 import { kitMats, signTexture, signPlane, box, plinth, statuePerson, people, yawTo } from './dressingKit.js';
 import * as L from './layout.js';
+import { containerTextures } from './containerTex.js';
 
 const TOURISTS = [0xe0533d, 0x3d8bd9, 0xf2c14e, 0x5bb36a, 0x9b6bd1, 0xf08a5d, 0x2a9d8f];
 const OFFICE = [0x3a4a6a, 0x5a5a62, 0x2f3e52, 0x6a5a4a];
-const CONTAINERS = [0xc0392b, 0x2471a3, 0x1e8449, 0xd68910, 0x7d3c98, 0x839192];
+// Real fleet colours, sun-faded: rust red, navy, sea blue, green, ochre, grey, off-white, brown.
+const darkGlass = new THREE.MeshStandardMaterial({ color: 0x1a222a, roughness: 0.15, metalness: 0.6 });
+const steelRope = new THREE.MeshStandardMaterial({ color: 0x30343a, roughness: 0.5, metalness: 0.7 });
+const hullRed = new THREE.MeshStandardMaterial({ color: 0x6e2a22, roughness: 0.7 });
+const funnelMat = new THREE.MeshStandardMaterial({ color: 0x2a3440, roughness: 0.6 });
+
+/** A round bar from a to b. */
+function beam(mat, a, b, r) {
+  const A = new THREE.Vector3(...a);
+  const B = new THREE.Vector3(...b);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), 8), mat);
+  m.position.copy(A).add(B).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize());
+  m.castShadow = true;
+  return m;
+}
+
+const CONTAINERS = [0x8e3a2c, 0x26406a, 0x2f5d7c, 0x3d6648, 0xa8803a, 0x6c7378, 0xb9b5aa, 0x7a4630];
 
 function solid(ctx, name, minX, maxX, minZ, maxZ, maxY = 2.5) {
   ctx.colliders.addBox({ minX, maxX, minZ, maxZ, maxY, blocksCamera: maxY > 2, tag: `dress:${name}` });
@@ -58,7 +76,8 @@ export const DRESSING_B = {
     const g = group('working_port');
     const W = L.WAREHOUSE;
     const geo = new THREE.BoxGeometry(2.4, 2.6, 6);
-    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, metalness: 0.3 });
+    const skin = containerTextures();
+    const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.72, metalness: 0.25, map: skin?.map ?? null, normalMap: skin?.normalMap ?? null });
     const stacks = new THREE.InstancedMesh(geo, mat, 48);
     const m = new THREE.Matrix4();
     let n = 0;
@@ -76,15 +95,32 @@ export const DRESSING_B = {
     stacks.castShadow = true;
     g.add(stacks);
     // Ship-to-shore crane straddling the walkway, boom out over the river.
-    const yellow = new THREE.MeshStandardMaterial({ color: 0xf2b705, roughness: 0.5, metalness: 0.4 });
+    const yellow = new THREE.MeshStandardMaterial({ color: 0xc9971e, roughness: 0.62, metalness: 0.3 });
     for (const [x, z] of [[-1, -17.2], [9, -17.2], [-1, -13.6], [9, -13.6]]) {
       g.add(box(yellow, 0.7, 20, 0.7, x, 10, z));
       ctx.colliders.addCircle({ x, z, r: 0.45, maxY: 20, tag: 'dress:working_port' });
     }
     g.add(box(yellow, 11, 1.2, 4.5, 4, 20.6, -15.4), box(yellow, 2.4, 1.6, 34, 4, 22, -30));
+    // Portal beams and cross-bracing between the legs, as on a real ship-to-shore crane.
+    for (const z of [-17.2, -13.6]) {
+      g.add(box(yellow, 10.7, 0.6, 0.5, 4, 8, z));
+      for (const [ax, bx] of [[-1, 4], [9, 4]]) g.add(beam(yellow, [ax, 8.3, z], [bx, 19.9, z], 0.28));
+    }
+    for (const x of [-1, 9]) g.add(beam(yellow, [x, 1.2, -17.2], [x, 7.7, -13.6], 0.25), beam(yellow, [x, 1.2, -13.6], [x, 7.7, -17.2], 0.25));
+    // Operator's cab under the trolley and the hoist ropes.
+    g.add(box(kitMats.white, 1.6, 1.4, 1.8, 4, 19.3, -21), box(darkGlass, 1.64, 0.6, 1.2, 4, 19.4, -21.3));
+    for (const dx of [-0.3, 0.3]) g.add(beam(steelRope, [4 + dx, 18.6, -22], [4 + dx, 9, -22], 0.025));
     // A cargo ship at the quay, stacked with containers.
     const hull = new THREE.MeshStandardMaterial({ color: 0x23364d, roughness: 0.6 });
     g.add(box(hull, 40, 6, 11, 4, -1, -30), box(kitMats.white, 6, 8, 9, 20, 6, -30));
+    // The bridge: rows of dark windows, a wider wheelhouse deck on top, a funnel.
+    for (let k = 0; k < 3; k++) g.add(box(darkGlass, 6.06, 0.7, 9.06, 20, 3.6 + k * 2.2, -30));
+    g.add(box(kitMats.white, 7.5, 1.6, 10.6, 20, 10.8, -30), box(darkGlass, 7.56, 0.8, 10.66, 20, 10.9, -30));
+    g.add(box(hullRed, 40.1, 1.6, 11.1, 4, -3.2, -30)); // red boot-topping at the waterline
+    const funnel = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.3, 4, 16), funnelMat);
+    funnel.position.set(21.5, 13.5, -30);
+    funnel.castShadow = true;
+    g.add(funnel);
     const deck = new THREE.InstancedMesh(geo, mat, 24);
     for (let i = 0; i < 24; i++) {
       m.makeTranslation(-12 + (i % 8) * 3.4, 3.3 + Math.floor(i / 16) * 2.6, -32 + (Math.floor(i / 8) % 2) * 6.5);

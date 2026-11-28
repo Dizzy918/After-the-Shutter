@@ -13,7 +13,8 @@ import { OutlinePass } from 'three/addons/postprocessing/OutlinePass.js';
 /**
  * Ambient occlusion (contact shadows in corners, under benches and feet).
  * The normal/depth pass skips see-through things — fog sprites, lamp haze,
- * labels, the sky — so they don't cast AO halos.
+ * labels, the sky, alpha-tested leaf cards (drawn as solid quads there) — so
+ * they don't cast AO halos.
  */
 class AOPass extends GTAOPass {
   _overrideVisibility() {
@@ -22,7 +23,7 @@ class AOPass extends GTAOPass {
     this.scene.traverse((o) => {
       const m = o.material;
       if (!o.visible || !(o.isMesh || o.isSprite)) return;
-      if (o.isSprite || (m && (m.transparent || m.depthWrite === false || m.blending === THREE.AdditiveBlending))) {
+      if (o.isSprite || (m && (m.transparent || m.alphaTest > 0 || m.depthWrite === false || m.blending === THREE.AdditiveBlending))) {
         o.visible = false;
         cache.push(o);
       }
