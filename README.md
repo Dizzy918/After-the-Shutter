@@ -34,8 +34,10 @@ Asset licences (from the licence log in `docs/ASSETS.md` §6):
 - “Crane” by J-Toastie (poly.pizza), CC-BY 3.0
 - “Bicycle” by jeremy (poly.pizza), CC-BY 3.0
 - team (AI-generated) — team-generated, Higgsfield trial: textures, images, voice
+- Kenney — CC0 1.0: sfx, Nature Kit pot_large + tree_default
+- The Playfair Display Project Authors — SIL OFL 1.1 (`fonts/OFL-PlayfairDisplay.txt`): fonts/PlayfairDisplay-latin.woff2
+- The Inter Project Authors — SIL OFL 1.1 (`fonts/OFL-Inter.txt`): fonts/Inter-latin.woff2
 - Quaternius — CC0 1.0: Man in Long Sleeves, Man in Suit, Woman in Dress, Woman Casual, Horse, Shiba Inu, Crate, Barrel, Bags, Cart, Boat, Container Red, Bench, Table Round Small, Chair
-- Kenney — CC0 1.0: Nature Kit pot_large + tree_default
 
 The Credits screen in the game (title → Credits) lists the same.
 

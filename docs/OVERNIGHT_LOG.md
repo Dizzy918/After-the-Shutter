@@ -48,6 +48,8 @@ _(written at the end of the night)_
   - README: live link, controls, credits (generated from the licence log).
   - No GitHub issues filed yet.
 
+- **Fonts + Kenney SFX (batch from 03:13) wired in:** Playfair Display for titles/captions/menus and Inter for the HUD (registered only if the files exist); the 25 sound effects play (footsteps per surface, UI, pickups, doors, clock tick, shutter, travel, ending sting). Verified headless that audio starts on the first real key press and all 40 sound files are found.
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.

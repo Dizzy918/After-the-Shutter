@@ -34,6 +34,7 @@ import { createArrival } from './ui/arrival.js';
 import { createPlaqueCard } from './ui/plaqueCard.js';
 import { createGallery } from './ui/gallery.js';
 import { createLoading } from './ui/loading.js';
+import { registerFonts } from './ui/fonts.js';
 import { createSettings } from './ui/settings.js';
 import { createCredits } from './ui/credits.js';
 // Licence log for the Credits screen (docs/ASSETS.md §6, owned by the assets teammate).
@@ -59,6 +60,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
+
+registerFonts();
 
 // Models first (one-off download, ~1.5 MB); the worlds pick them up synchronously.
 const loading = createLoading(uiRoot);
