@@ -6,7 +6,7 @@ A time machine drops you onto a foggy Limehouse wharf on 7 May 1926, in the midd
 
 Made in 33 hours for a hackathon on the theme **the butterfly effect**.
 
-**Play:** *(Render link goes here)*
+**Play:** https://after-the-shutter.onrender.com (Chrome, Edge or Firefox on a laptop/desktop; keyboard and mouse)
 
 ## Controls
 
@@ -23,6 +23,21 @@ Made in 33 hours for a hackathon on the theme **the butterfly effect**.
 ## Built with
 
 Three.js, Vite, cannon-es. 2D art and voices generated with Higgsfield. 3D models and sounds from free libraries — see `docs/ASSETS.md` for full credits and licences.
+
+## Credits
+
+Asset licences (from the licence log in `docs/ASSETS.md` §6):
+
+- “Wild West Cart” by Anonymous (via Poly Pizza) (poly.pizza), CC-BY 3.0
+- “Old Truck” by Don Carson (poly.pizza), CC-BY 3.0
+- “Lamp post” by Poly by Google (poly.pizza), CC-BY 3.0
+- “Crane” by J-Toastie (poly.pizza), CC-BY 3.0
+- “Bicycle” by jeremy (poly.pizza), CC-BY 3.0
+- team (AI-generated) — team-generated, Higgsfield trial: textures, images, voice
+- Quaternius — CC0 1.0: Man in Long Sleeves, Man in Suit, Woman in Dress, Woman Casual, Horse, Shiba Inu, Crate, Barrel, Bags, Cart, Boat, Container Red, Bench, Table Round Small, Chair
+- Kenney — CC0 1.0: Nature Kit pot_large + tree_default
+
+The Credits screen in the game (title → Credits) lists the same.
 
 ## Team
 

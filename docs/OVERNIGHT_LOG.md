@@ -41,6 +41,13 @@ _(written at the end of the night)_
 
 - **Batch 03/04 assets wired in (after Phase 8):** all 14 voice lines play now (the first real sound in the game). The 1926 photo sits in the newspaper-clipping art (photo under the frame's window), the arrest shows the WANTED poster with a silhouette in its mugshot box, and every sign/poster image is used: the hanging "Drowned Anchor" sign and the painted "Marlowe & Sons" wall sign in 1926, "THE ANCHOR" fascia and the "MARLOWE WHARF" sign today, and the ending art (Hartigan, Dockers' Gin, Horse Wharf, Pemberton banners, Open 24/7, no-weekend billboard, carved speech, police tea, mural and posters). Images that are a whole shopfront/scene are cropped to their sign (crops from MANIFEST.md + measured by eye).
 
+- **Phase 9 — bug bash, performance, submission prep: first pass done** (freeze is Sunday 07:00; more passes as issues come in).
+  - **All 12 endings verified by actually playing them** (headless, real interactions, no flag cheats): nothing → Nothing Changed; whistle theft in view → Mystery Man; pickpocket + key to Hartigan → Empire; lever → The Crate; key + doors + camera → Gin Scandal; ball + untie → Bolting Horse; notes + driver → Prime Minister; handbrake → Docks Never Closed; bribe Alfie → STRIKE OVER; notes → The Speech; gin ×2 → Dancing Sergeant; pose on the X → Famous Face.
+  - Automatic quality: if play runs under ~35 fps for a few seconds, it steps down (pixel ratio 1 → no post-processing → 1024 shadows). Logged in the console as `[quality] …`.
+  - Download size: 9.8 MB (budget 40 MB).
+  - README: live link, controls, credits (generated from the licence log).
+  - No GitHub issues filed yet.
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.
@@ -84,6 +91,9 @@ Notes on existing assets:
 - `container.glb` is textured, so it can't be merged into one draw call like the rest; fine for now (not used).
 
 ## Problems / skipped
+
+- **Firefox / Edge not tested here** (headless Firefox won't screenshot in this sandbox; no Edge on this machine). Chrome headless is fine. Playtester: please try Firefox and Edge.
+- **Real-GPU frame rate unknown** — headless Chrome renders in software (~5 fps), so the auto-quality step-down was tested but true laptop fps needs the playtester (`?debug` shows FPS and draw calls).
 
 - **Phase 5 deploy had a small bug:** `?ending=<id>` didn't work (the line ended up in the pause menu's Quit handler). Fixed in the Phase 6 deploy.
 - **Fixed:** speech bubbles from 1926 could follow you into the present (world-change check compared after assigning).

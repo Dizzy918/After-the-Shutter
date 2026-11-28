@@ -42,6 +42,7 @@ import { preloadModels } from './core/models.js';
 import { setTextSource, parseTextFile } from './core/text.js';
 import { hasAsset, assetUrl, listAssets } from './core/assets.js';
 import { createAudio } from './core/audio.js';
+import { createQuality } from './core/quality.js';
 
 // The writer's interface/ambient text (optional file; malformed or missing → fallbacks).
 const textFiles = import.meta.glob('../data/text.json', { eager: true, query: '?raw', import: 'default' });
@@ -220,13 +221,17 @@ function onResize() {
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', onResize);
+const quality = createQuality(game, onResize);
+game.quality = quality;
 
 const timer = new THREE.Timer();
 timer.connect(document); // no giant delta after the tab was hidden
 function frame(timestamp) {
   requestAnimationFrame(frame);
   timer.update(timestamp);
-  const dt = Math.min(timer.getDelta(), 0.05);
+  const raw = timer.getDelta();
+  const dt = Math.min(raw, 0.05);
+  quality.update(raw);
   game.machine.update(dt);
   game.speech.update(dt);
   renderer.info.reset();

@@ -16,7 +16,11 @@ export function licenceLines(md) {
   const byOthers = new Map();
   const attributed = [];
   for (const [file, source, author, licence] of rows) {
-    const title = (file.match(/\("([^"]+)"\)/)?.[1] ?? file.match(/\(([^)]+)\)/)?.[1] ?? file).replace(/`/g, '');
+    // A quoted model name ("Old Truck"), else the asset's folder (textures, images, voice…).
+    const quoted = file.match(/\("([^"]+)"\)/)?.[1];
+    const path = file.match(/`([^`]+)`/)?.[1] ?? file;
+    const folder = path.split('/').filter((p) => p && !p.includes('*') && !p.includes('.') && p !== 'audio')[0];
+    const title = (quoted ?? (/[*]/.test(path) ? folder : null) ?? file.match(/\(([^)]+)\)/)?.[1] ?? path).replace(/`/g, '');
     const site = source.match(/https?:\/\/([^/\s]+)/)?.[1] ?? source;
     if (/CC-BY/i.test(licence)) {
       attributed.push(`“${title}” by ${author} (${site}), ${licence}`);
