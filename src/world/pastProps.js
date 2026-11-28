@@ -172,8 +172,8 @@ function buildSmallTargets(b, colliders) {
   colliders.addCircle({ x: px, z: pz, r: 0.15, maxY: 1.3, tag: 'horse_post' });
   // Chalk X on the cobbles: the pose mark.
   const [mx, mz] = L.POSE_MARK;
-  b.boxAt('chalk', mx, 0.006, mz, 1.1, 0.012, 0.12, Math.PI / 4);
-  b.boxAt('chalk', mx, 0.007, mz, 1.1, 0.012, 0.12, -Math.PI / 4);
+  b.boxAt('chalk', mx, 0.006, mz, 0.95, 0.012, 0.08, Math.PI / 4);
+  b.boxAt('chalk', mx, 0.007, mz, 0.95, 0.012, 0.08, -Math.PI / 4);
 }
 
 function buildLorry(mats, colliders) {

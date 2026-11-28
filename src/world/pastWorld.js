@@ -8,6 +8,7 @@ import { applyTextures } from './materials.js';
 import { skylineStrip } from './skyline.js';
 import { addPastSigns } from './signs.js';
 import { createPastLighting } from './lighting.js';
+import { buildLampHaze } from './lampHaze.js';
 import { buildCharacterPlaceholders } from '../npc/placeholders.js';
 
 /** @param {{ data: any }} game */
@@ -21,6 +22,7 @@ export function createPastWorld(game) {
   const strip = skylineStrip(game.assets, 'assets/images/skyline_1926.png', { z: -92, width: 180, aspect: 1024 / 409, y: -3, tint: 0x6a7480, opacity: 0.7 });
   if (strip) past.root.add(strip);
   addPastSigns(past.root, game.assets);
+  past.root.add(buildLampHaze()); // gaslight hanging in the fog under each lamp
   scene.add(past.root);
   const lighting = createPastLighting(scene);
   const npcs = buildCharacterPlaceholders({ data: game.data, colliders });

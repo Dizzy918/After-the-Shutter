@@ -30,10 +30,14 @@ export function createPastMaterials() {
     paintSign: std(0x8a8270, 0.9),
     brass: std(0x9a7a3a, 0.35, 0.8),
     sacks: std(0x9a8f78, 1),
-    chalk: std(0xd8d4c8, 1),
+    chalk: std(0x8f8b82, 1), // dull chalk, so the pose mark reads as a scrawl, not a UI marker
     water: tex(std(0x1b2729, 0.18, 0.2), 'water_thames.jpg', 8, 0x9aa8a8, 0.012),
-    windowLit: new THREE.MeshStandardMaterial({ color: 0x2a1a08, emissive: 0xffa040, emissiveIntensity: 1.6, roughness: 0.4 }),
+    // Gaslit windows: warm and glowing but not blown out to white; a dimmer
+    // variant (a lamp at the back of the room) for variety. Frames are dark wood.
+    windowLit: new THREE.MeshStandardMaterial({ color: 0x2a1a08, emissive: 0xff9338, emissiveIntensity: 0.95, roughness: 0.4 }),
+    windowLitDim: new THREE.MeshStandardMaterial({ color: 0x1e1308, emissive: 0xd8742a, emissiveIntensity: 0.55, roughness: 0.4 }),
     windowDark: std(0x161b22, 0.25, 0.3),
+    windowFrame: std(0x231a13, 0.8),
     models: vertexColourMaterial,
   };
 }
@@ -41,7 +45,7 @@ export function createPastMaterials() {
 /** Bright, clean, saturated present-day palette (sky blue, white, sandstone, leaf green, glass teal). */
 export function createPresentMaterials() {
   return {
-    paving: tex(std(0xcdbf9f, 0.8), 'paving_modern.jpg', 4, 0xf4ece0),
+    paving: tex(std(0xcdbf9f, 0.8), 'paving_modern.jpg', 2, 0xf4ece0), // ~0.5 m slabs
     deck: tex(std(0xa3794c, 0.75), 'timber_dock.jpg', 2.5, 0xffe0c0),
     stone: std(0xb9b4a8, 0.8),
     water: tex(std(0x2c6a80, 0.12, 0.25), 'water_thames.jpg', 10, 0x8ad0e0, 0.015),

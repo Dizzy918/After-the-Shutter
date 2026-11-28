@@ -24,7 +24,7 @@ export function buildPast(colliders) {
   buildMapEdges(b, colliders);
   const dynamic = buildPastProps(b, mats, colliders, root);
 
-  root.add(b.build('past-static', { noShadow: ['water', 'windowLit', 'windowDark', 'chalk'] }));
+  root.add(b.build('past-static', { noShadow: ['water', 'windowLit', 'windowLitDim', 'windowDark', 'windowFrame', 'chalk'] }));
   root.add(buildSkyline());
   return { root, dynamic, materials: mats };
 }
