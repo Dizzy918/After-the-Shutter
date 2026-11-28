@@ -49,6 +49,7 @@ import { setTextSource, parseTextFile } from './core/text.js';
 import { hasAsset, assetUrl, listAssets } from './core/assets.js';
 import { createAudio } from './core/audio.js';
 import { createQuality } from './core/quality.js';
+import { createReplayHint } from './ui/replayHint.js';
 
 // The writer's interface/ambient text (optional file; malformed or missing → fallbacks).
 const textFiles = import.meta.glob('../data/text.json', { eager: true, query: '?raw', import: 'default' });
@@ -64,7 +65,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap; // soft-edged shadows
+renderer.shadowMap.type = THREE.PCFShadowMap; // soft edges come from each light's shadow.radius (PCFSoft is gone in r187)
 
 registerFonts();
 
@@ -188,6 +189,7 @@ Object.assign(game.ui, {
   prompt: createPrompt(uiRoot),
   toasts: createToasts(uiRoot),
   arrival: createArrival(uiRoot),
+  replayHint: createReplayHint(uiRoot),
   plaqueCard: createPlaqueCard(uiRoot),
   gallery: createGallery(uiRoot, { endings: endings.endings, save }),
   settings: createSettings(uiRoot, {

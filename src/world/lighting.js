@@ -69,6 +69,7 @@ export function createPresentLighting(scene) {
   s.near = 5; s.far = 100;
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.03;
+  sun.shadow.radius = 3; // soft penumbra (PCF)
   group.add(sun, sun.target);
 
   scene.add(group);

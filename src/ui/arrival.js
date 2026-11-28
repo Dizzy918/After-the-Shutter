@@ -109,6 +109,10 @@ export function createArrival(ui) {
         el('div', 'ending-name', ending.name),
       );
       if (isNew) card.append(el('div', 'ending-new', t('endingCard.new')));
+      // Quick replay (round-2 item 27): R, or Back/Select on a gamepad.
+      const replay = el('div', 'ending-replay');
+      replay.append(el('kbd', '', 'R'), el('span', '', ` — ${t('endingCard.replay')}`));
+      card.append(replay);
       later(captionTime, () => {
         card.classList.remove('hidden');
         void card.offsetWidth;

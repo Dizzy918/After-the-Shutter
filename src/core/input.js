@@ -4,7 +4,7 @@
 // so the rest of the game doesn't know the difference.
 
 /** Standard-mapping button index → key code. */
-const PAD_BUTTONS = { 0: 'KeyE', 2: 'KeyF', 1: 'KeyQ', 3: 'KeyG', 4: 'ShiftLeft', 5: 'ShiftLeft', 10: 'ShiftLeft', 9: 'Escape', 8: 'Escape' };
+const PAD_BUTTONS = { 0: 'KeyE', 2: 'KeyF', 1: 'KeyQ', 3: 'KeyG', 4: 'ShiftLeft', 5: 'ShiftLeft', 10: 'ShiftLeft', 9: 'Escape', 8: 'KeyR' };
 const DEAD = 0.3;
 const LOOK_SPEED = 900; // "pixels" per second at full stick
 

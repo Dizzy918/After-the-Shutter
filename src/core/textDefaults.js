@@ -48,6 +48,7 @@ export const TEXT_DEFAULTS = {
     photographer: ['Hold still, everyone…', 'Three…', 'Two…', 'One…'],
   },
   endingCard: {
+    replay: 'Go back again',
     label: 'ENDING',
     of: 'of',
     new: 'NEW',

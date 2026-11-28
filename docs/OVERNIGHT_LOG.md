@@ -30,8 +30,11 @@ Tonight the director lets me cover for the sleeping assets teammate and Dizzy918
 - **24 — Feedback when you change something: done.** Every change you cause in 1926 (any flag: an interaction or a chain reaction like the dog chasing the ball) releases a small glowing golden butterfly that flutters up from where it happened, over a golden ripple spreading on the cobbles, with a soft two-note bell chime (synthesised in Web Audio, no file). The butterfly effect, made visible. Purely cosmetic — endings still come only from flags.
 - **26 — Outline on what you can use: done.** Whatever the E prompt refers to now has a soft, warm, slowly pulsing outline (people, the lorry, the warehouse doors, the camera, pickups; invisible look-alike shapes stand in for the parts of the static wharf: the crane lever, the horse post, the notes crate, the chalk X). Only shown when you can actually do it (greyed "Needs: …" targets aren't outlined). Off with the rest of post-processing on the slowest quality step. All 12 endings re-checked after items 21, 22, 24 and 26.
 - **25 — Pocket-watch timer: done.** The countdown is now a brass pocket stopwatch at the top of the screen (ivory face, 60 ticks, a blued-steel sweep hand, a faint red wedge showing the time left, a glass glint), with the digits beneath it. In the last 10 seconds the wedge turns red, the watch trembles and the digits go red (the ticking sound was already there).
+- **27 — Quick replay: done.** After any ending, press **R** (gamepad: Back/Select) to go straight back to 1926 without walking to the booth; the ending card shows "R — Go back again" and a small corner hint stays after the card leaves. The booth still works as before.
+- Fix: three r187 dropped `PCFSoftShadowMap` (it silently fell back to hard PCF), so shadows now use PCF with a soft radius on the sun.
 
 ### New text keys for the writer (round 2)
+- `endingCard.replay` — quick-replay hint on the ending card and in the corner after it (placeholder: "Go back again"; shown as "R — …").
 - `hud.viewfinder` — label under the photographer's viewfinder inset (placeholder: "Through the lens").
 
 ### Assets added tonight (please review, assets teammate)

@@ -374,8 +374,12 @@ export function createStateMachine(game) {
           game.ui.toasts.show(t('hints.boothWaiting'));
         }
         if (presentInteract(t('travel.again'))) go('TRAVEL_OUT');
+        // Quick replay: straight back to 1926 without walking to the booth.
+        else if (this.t > 0.8 && game.input.wasPressed('KeyR')) go('TRAVEL_OUT');
+        game.ui.replayHint?.(this.t > 2);
       },
       exit() {
+        game.ui.replayHint?.(false);
         game.ui.prompt.hide();
         game.ui.plaqueCard.hide();
         game.ui.arrival.clear();
