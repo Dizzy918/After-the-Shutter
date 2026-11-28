@@ -204,6 +204,14 @@ Fill this in as assets are added. The Credits screen and README are generated fr
 | `models/cafe_chair.glb` ("Chair") | https://poly.pizza/m/iMNqRzPwwe | Quaternius | CC0 1.0 | assets session |
 | `models/bike.glb` ("Bicycle") | https://poly.pizza/m/axc03j3xKfz | jeremy | CC-BY 3.0 | assets session |
 | `models/tree_planter.glb` (Nature Kit `pot_large` + `tree_default`) | https://kenney.nl/assets/nature-kit | Kenney | CC0 1.0 | assets session |
+| `textures/paving_slabs_modern*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=PavingStones126A | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
+| `textures/brick_stock_modern*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Bricks105 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
+| `textures/render_concrete*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Concrete034 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
+| `textures/glass_curtain*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Facade001 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
+| `textures/facade_office_brick*.jpg` (colour + normal, resized to 1024) | https://ambientcg.com/view?id=Facade018A | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
+| `textures/facade_office_concrete*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Facade020A | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
+| `textures/brick_warehouse_modern*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Bricks097 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
+| `textures/brick_red_modern*.jpg` (colour + normal + roughness, resized to 1024) | https://ambientcg.com/view?id=Bricks085 | ambientCG (Lennart Demes) | CC0 1.0 | builder (round 2, director-approved) |
 
 ## 7. Higgsfield generation log
 

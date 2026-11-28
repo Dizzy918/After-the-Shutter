@@ -42,7 +42,7 @@ export function createFlash(ui) {
 /** Per-world grade. */
 export const GRADES = {
   past: { bloom: [0.85, 0.55, 0.62], exposure: 1.45, sat: 0.66, tint: [1.05, 0.98, 0.88], lift: 0.025, vignette: 0.5, grain: 0.07 },
-  present: { bloom: [0.22, 0.4, 0.92], exposure: 1.0, sat: 1.08, tint: [1.0, 1.0, 1.0], lift: 0.0, vignette: 0.2, grain: 0.018 },
+  present: { bloom: [0.22, 0.4, 0.92], exposure: 1.0, sat: 0.94, tint: [1.02, 1.0, 0.97], lift: 0.01, vignette: 0.26, grain: 0.02 },
 };
 
 const GradeShader = {

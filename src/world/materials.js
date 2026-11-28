@@ -47,35 +47,48 @@ export function createPastMaterials() {
   };
 }
 
-/** Bright, clean, saturated present-day palette (sky blue, white, sandstone, leaf green, glass teal). */
+/**
+ * Today's riverside, as it really looks: grey granite slab paving, London stock
+ * and clean red brick, pale concrete render, glass curtain walls reflecting the
+ * sky, muted paint. Textures with a normal (and sometimes roughness) map are
+ * CC0 from ambientCG (docs/ASSETS.md §6). Tiles are real sizes in metres.
+ */
 export function createPresentMaterials() {
+  const pbr = (name, extra = {}) => ({ normal: `${name}_normal.jpg`, ...extra });
   return {
-    paving: tex(std(0xcdbf9f, 0.8), 'paving_modern.jpg', 2, 0xf4ece0, 0, { bump: 1 }), // ~0.5 m slabs
-    deck: tex(std(0xa3794c, 0.75), 'timber_dock.jpg', 2.5, 0xffe0c0),
-    stone: std(0xb9b4a8, 0.8),
-    water: tex(std(0x2c6a80, 0.12, 0.25), 'water_thames.jpg', 10, 0x8ad0e0, 0.015),
-    steel: std(0x9aa4ac, 0.35, 0.8),
-    railGlass: std(0xcfeaf2, 0.05, 0.1, { transparent: true, opacity: 0.32, depthWrite: false }),
-    craneRed: std(0xb43a2c, 0.5, 0.3),
-    gold: std(0xd4af37, 0.3, 0.9),
-    brickClean: tex(std(0xcaa572, 0.85), 'brick_clean_modern.jpg', 3),
-    brickPub: tex(std(0x9c4a38, 0.8), 'brick_red_1926.jpg', 3, 0xffd8c8),
-    navy: std(0x1f2d4a, 0.55),
-    cream: std(0xefe6d2, 0.85),
-    mint: std(0xa8d5c2, 0.85),
-    pink: std(0xe8b4b0, 0.85),
-    butter: std(0xf0d890, 0.85),
-    slate: std(0x3a4048, 0.6),
-    glass: std(0x5f9fb8, 0.12, 0.6),
-    towerGlass: tex(std(0x78b4d4, 0.1, 0.75), 'glass_facade.jpg', 3),
-    awningRed: std(0xd2493c, 0.8),
-    awningTeal: std(0x2a9d8f, 0.8),
-    white: std(0xf4f4f0, 0.5),
-    leaf: std(0x5d9e48, 0.9),
-    trunk: std(0x6b4a30, 0.9),
-    timber: std(0xa77d50, 0.7),
-    planter: std(0xbdb5a4, 0.85),
-    umbrella: std(0xf3efe2, 0.8),
+    paving: tex(std(0xb4b0a8, 0.9), 'paving_slabs_modern.jpg', 3.5, 0xccc8c0, 0, pbr('paving_slabs_modern', { rough: 'paving_slabs_modern_rough.jpg', normalScale: 0.8 })),
+    deck: tex(std(0x7d6650, 0.8), 'timber_dock.jpg', 2.5, 0xb8a48c),
+    stone: tex(std(0xa8a49c, 0.85), 'render_concrete.jpg', 2.2, 0xb8b4aa, 0, pbr('render_concrete')),
+    water: tex(std(0x2c4f5c, 0.12, 0.25), 'water_thames.jpg', 10, 0x7a9ea8, 0.015),
+    steel: std(0x6e757b, 0.4, 0.8),
+    railGlass: std(0xcfe2e6, 0.05, 0.1, { transparent: true, opacity: 0.28, depthWrite: false }),
+    craneRed: std(0x7e2a22, 0.55, 0.3), // heritage crane in old oxide red
+    gold: std(0xb8963a, 0.3, 0.9),
+    brickClean: tex(std(0x7a4a3a, 0.85), 'brick_warehouse_modern.jpg', 1.3, 0xd8ccc4, 0, pbr('brick_warehouse_modern', { rough: 'brick_warehouse_modern_rough.jpg' })),
+    stock: tex(std(0xc0a070, 0.85), 'brick_stock_modern.jpg', 2.4, 0xaca79e, 0, pbr('brick_stock_modern', { rough: 'brick_stock_modern_rough.jpg' })),
+    stockGrey: tex(std(0x8c8478, 0.85), 'brick_stock_modern.jpg', 2.4, 0x8a867e, 0, pbr('brick_stock_modern', { rough: 'brick_stock_modern_rough.jpg' })),
+    brickPub: tex(std(0x7c3e30, 0.8), 'brick_red_modern.jpg', 1.5, 0xe0d4cc, 0, pbr('brick_red_modern', { rough: 'brick_red_modern_rough.jpg' })),
+    render: tex(std(0xddd8cc, 0.9), 'render_concrete.jpg', 2.2, 0xf0ebe0, 0, pbr('render_concrete', { rough: 'render_concrete_rough.jpg' })),
+    renderGrey: tex(std(0x9c9a94, 0.9), 'render_concrete.jpg', 2.2, 0xa8a69e, 0, pbr('render_concrete', { rough: 'render_concrete_rough.jpg' })),
+    navy: std(0x1f2731, 0.55),
+    slate: std(0x34383d, 0.6),
+    glass: std(0x2c3c46, 0.06, 0.85),
+    towerGlass: tex(std(0x7c8c98, 0.1, 0.85), 'glass_curtain.jpg', 26, 0xe8eef2, 0, pbr('glass_curtain', { rough: 'glass_curtain_rough.jpg', normalScale: 0.4 })),
+    facadeBrick: tex(std(0x8a6a58, 0.8), 'facade_office_brick.jpg', 13, 0xd8d0c8, 0, pbr('facade_office_brick', { normalScale: 0.6 })),
+    facadeConcrete: tex(std(0x8a8a88, 0.8), 'facade_office_concrete.jpg', 13, 0xd8d4cc, 0, pbr('facade_office_concrete', { normalScale: 0.6 })),
+    awningRed: std(0x6e2a26, 0.85),
+    awningTeal: std(0x2c3f3c, 0.85),
+    white: std(0xe4e2dc, 0.5),
+    leaf: std(0x3f5a30, 0.9),
+    trunk: std(0x4e3b2c, 0.9),
+    timber: std(0x7a6048, 0.75),
+    planter: std(0x8e8a82, 0.85),
+    umbrella: std(0xe6e0d0, 0.8),
+    // Old names some dressing builders still use: calm versions of the old pastels.
+    cream: tex(std(0xddd8cc, 0.9), 'render_concrete.jpg', 2.2, 0xf0ebe0, 0, pbr('render_concrete')),
+    mint: std(0x8f9c94, 0.85),
+    pink: std(0xb89a90, 0.85),
+    butter: std(0xc8b48c, 0.85),
     models: vertexColourMaterial,
   };
 }
@@ -104,6 +117,22 @@ export function applyTextures(mats, assets) {
       mat.bumpScale = info.bump;
     }
     if (info.wet) mat.roughnessMap = map;
+    // Extra PBR maps (normal, roughness) next to the colour texture.
+    const extra = (file, colour = false) => {
+      const t = loader.load(assets.url(`assets/textures/${file}`));
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.anisotropy = 4;
+      return t;
+    };
+    if (info.normal && assets.has(`assets/textures/${info.normal}`)) {
+      mat.normalMap = extra(info.normal);
+      mat.normalScale.setScalar(info.normalScale ?? 1);
+    }
+    if (info.rough && assets.has(`assets/textures/${info.rough}`)) {
+      mat.roughnessMap = extra(info.rough);
+      mat.roughness = 1;
+    }
     mat.needsUpdate = true;
     if (info.scroll) scrolling.push(mat);
   }

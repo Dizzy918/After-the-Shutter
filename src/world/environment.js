@@ -35,7 +35,7 @@ export function buildEnvironment(renderer, which) {
       scene.add(m);
     }
   } else {
-    scene.add(gradientSphere(0x4f8fc8, 0xdbe9f2, 0x8a7d68));
+    scene.add(gradientSphere(0x6f98bc, 0xd6e0e6, 0x6e675c));
     const sun = new THREE.Mesh(new THREE.SphereGeometry(4, 12, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xfff0d8).multiplyScalar(30) }));
     sun.position.set(18, 38, 26).setLength(45);
     scene.add(sun);

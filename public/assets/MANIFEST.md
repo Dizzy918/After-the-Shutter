@@ -137,3 +137,25 @@ Not in the repo yet (the game skips missing sounds silently): `amb_1926_loop`, `
 | textures/brick_clean_modern.jpg | T9 cleaned yellow stock brick | 134 KB | — | — | ready | 1024², seamless |
 | textures/water_thames.jpg | T10 murky river water | 44 KB | — | — | ready | 1024², seamless; scroll UVs for motion |
 | textures/plaque_brass_blank.jpg | T11 blank brass plaque | 96 KB | — | — | ready | 1024²; has a bevelled border with screw heads at the corners, so use it once per plaque (don't repeat) |
+| textures/paving_slabs_modern.jpg | present plaza: grey granite slabs, staggered (3.5 m per tile) | 234 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/paving_slabs_modern_normal.jpg | present plaza: grey granite slabs, staggered (3.5 m per tile) — normal map (OpenGL) | 268 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/paving_slabs_modern_rough.jpg | present plaza: grey granite slabs, staggered (3.5 m per tile) — roughness | 136 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/brick_stock_modern.jpg | present: yellow London stock brick (2.4 m per tile) | 93 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/brick_stock_modern_normal.jpg | present: yellow London stock brick (2.4 m per tile) — normal map (OpenGL) | 97 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/brick_stock_modern_rough.jpg | present: yellow London stock brick (2.4 m per tile) — roughness | 88 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/render_concrete.jpg | present: pale concrete render (2.2 m per tile) | 59 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/render_concrete_normal.jpg | present: pale concrete render (2.2 m per tile) — normal map (OpenGL) | 104 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/render_concrete_rough.jpg | present: pale concrete render (2.2 m per tile) — roughness | 40 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/glass_curtain.jpg | present: glass curtain wall for towers (≈26 m per tile) | 79 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/glass_curtain_normal.jpg | present: glass curtain wall for towers (≈26 m per tile) — normal map (OpenGL) | 82 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/glass_curtain_rough.jpg | present: glass curtain wall for towers (≈26 m per tile) — roughness | 54 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/facade_office_brick.jpg | present: brick-framed office/flat facade with windows (13 m per tile) | 197 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/facade_office_brick_normal.jpg | present: brick-framed office/flat facade with windows (13 m per tile) — normal map (OpenGL) | 318 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/facade_office_concrete.jpg | present: concrete-framed office facade with windows (13 m per tile) | 224 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/facade_office_concrete_normal.jpg | present: concrete-framed office facade with windows (13 m per tile) — normal map (OpenGL) | 336 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/brick_warehouse_modern.jpg | present: converted-warehouse red-brown brick (1.3 m per tile) | 142 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/brick_warehouse_modern_normal.jpg | present: converted-warehouse red-brown brick (1.3 m per tile) — normal map (OpenGL) | 136 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/brick_warehouse_modern_rough.jpg | present: converted-warehouse red-brown brick (1.3 m per tile) — roughness | 122 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/brick_red_modern.jpg | present: pub red brick, pale mortar (1.5 m per tile) | 124 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/brick_red_modern_normal.jpg | present: pub red brick, pale mortar (1.5 m per tile) — normal map (OpenGL) | 114 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |
+| textures/brick_red_modern_rough.jpg | present: pub red brick, pale mortar (1.5 m per tile) — roughness | 61 KB | — | — | ready | CC0 from ambientCG, added by the builder on round 2 (please review) |

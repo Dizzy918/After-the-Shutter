@@ -23,8 +23,8 @@ import * as L from './layout.js';
 
 /** Colours for the converted terraces (keyed by layout building id). */
 const FACADES = {
-  terrace_sw: 'cream', terrace_s: 'mint', terrace_se: 'pink', alley_shed: 'butter',
-  alley_end: 'cream', east_shed: 'towerGlass', street_w: 'pink', street_e: 'cream',
+  terrace_sw: 'render', terrace_s: 'stock', terrace_se: 'brickClean', alley_shed: 'renderGrey',
+  alley_end: 'stockGrey', east_shed: 'towerGlass', street_w: 'stock', street_e: 'render',
 };
 const AWNINGS = ['awningRed', 'awningTeal'];
 
@@ -235,15 +235,12 @@ function buildPub(b, colliders) {
 
 /** Terraces → small shops and offices, with shopfronts and awnings on plaza-facing sides. */
 function buildShopBlock(b, colliders, bl) {
-  const mat = FACADES[bl.id] ?? 'cream';
+  const mat = FACADES[bl.id] ?? 'render';
   const h = bl.id === 'east_shed' ? 14 : bl.h;
   b.box(mat, bl.minX, bl.maxX, 0, h, bl.minZ, bl.maxZ);
   b.box('slate', bl.minX - 0.2, bl.maxX + 0.2, h, h + 0.3, bl.minZ - 0.2, bl.maxZ + 0.2);
   colliders.addBox({ minX: bl.minX, maxX: bl.maxX, minZ: bl.minZ, maxZ: bl.maxZ, maxY: h, blocksCamera: true, tag: bl.id });
-  if (mat === 'towerGlass') {
-    for (let y = 3.5; y < h; y += 3.5) b.box('slate', bl.minX - 0.04, bl.maxX + 0.04, y, y + 0.25, bl.minZ - 0.04, bl.maxZ + 0.04);
-    return;
-  }
+  if (mat === 'towerGlass') return; // the curtain wall has its own mullions and floor lines
   bl.windows.forEach((face, i) => {
     windowGrid(b, face, bl, h, () => true, { lit: 'glass', dark: 'glass', firstY: 4.4 });
     windowGrid(b, face, bl, 3.4, () => true, { lit: 'glass', dark: 'glass', firstY: 0.4, width: 2.0, height: 2.2, spacing: 3.2 });
@@ -264,7 +261,7 @@ function buildStreetFurniture(b, colliders) {
     colliders.addCircle({ x, z, r: 0.15, maxY: 4.4, tag: 'lamp' });
   }
   for (const [x, z] of PLANTERS) {
-    if (b.model(fittedGeometry('tree_planter', 1.6, 4.6, 1.6, { leafsGreen: 0x5d9e48, woodBark: 0x6b4a30, wood: 0xbdb5a4 }), x, 0, z, x * 0.7)) {
+    if (b.model(fittedGeometry('tree_planter', 1.6, 4.6, 1.6, { leafsGreen: 0x46643a, woodBark: 0x4e3b2c, wood: 0x8e8a82 }), x, 0, z, x * 0.7)) {
       colliders.addBox({ minX: x - 0.8, maxX: x + 0.8, minZ: z - 0.8, maxZ: z + 0.8, maxY: 0.6, tag: 'planter' });
       continue;
     }
@@ -288,7 +285,7 @@ function buildStreetFurniture(b, colliders) {
   }
   for (const [x, z] of CAFE_TABLES) {
     if (b.model(fittedGeometry('cafe_table', 0.9, 0.75, 0.9, { Wood: 0xf2f0ea }), x, 0, z)) {
-      for (const s of [-1, 1]) b.model(fittedGeometry('cafe_chair', 0.45, 0.9, 0.45, { Wood: 0x2a6a5a }), x + s * 0.75, 0, z, -s * Math.PI / 2);
+      for (const s of [-1, 1]) b.model(fittedGeometry('cafe_chair', 0.45, 0.9, 0.45, { Wood: 0x2e3634 }), x + s * 0.75, 0, z, -s * Math.PI / 2);
       b.cylinder('steel', x, 1.6, z, 0.03, 0.03, 1.9, 6);
       b.add('umbrella', new THREE.ConeGeometry(1.3, 0.5, 8), x, 2.55, z);
       colliders.addCircle({ x, z, r: 0.9, maxY: 1, tag: 'cafe_table' });
@@ -332,8 +329,8 @@ function buildTowers(mats) {
   ];
   for (const [x, z, w, h] of towers) {
     b.boxAt('towerGlass', x, h / 2, z, w, h, w);
-    for (let y = 6; y < h; y += 6) b.boxAt('slate', x, y, z, w + 0.2, 0.4, w + 0.2);
-    b.boxAt('slate', x, h + 1.5, z, w * 0.6, 3, w * 0.6);
+    b.boxAt('slate', x, h + 0.4, z, w + 0.3, 0.8, w + 0.3); // parapet
+    b.boxAt('slate', x, h + 2.2, z, w * 0.5, 2.8, w * 0.5); // plant room
   }
   const g = b.build('baseline_towers');
   g.traverse((o) => { if (o.isMesh) o.castShadow = false; });
@@ -343,7 +340,7 @@ function buildTowers(mats) {
 /** Ordinary mid-rise neighbours around the edges (always present). */
 function buildMidRise(mats) {
   const b = new StaticBuilder(mats);
-  const keys = ['cream', 'brickClean', 'pink', 'mint', 'glass'];
+  const keys = ['facadeBrick', 'facadeConcrete', 'stock', 'facadeBrick', 'facadeConcrete', 'stockGrey'];
   let i = 0;
   const strip = (x0, z0, x1, z1, depth) => {
     const len = Math.hypot(x1 - x0, z1 - z0);

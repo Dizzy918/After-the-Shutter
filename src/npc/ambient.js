@@ -7,13 +7,13 @@ import { riggedModel } from '../core/models.js';
 
 /** Present-day outfits on the shared human rig (used when the model files exist). */
 const OUTFITS = [
-  { model: 'human_female_casual', colours: { Shirt: 0xe0533d, Pants: 0x2b3a55, Hair: 0x3a2418 } },
-  { model: 'human', colours: { Shirt: 0x3d8bd9, Pants: 0x222831, Hair: 0x1a1410 } },
-  { model: 'human_female_casual', colours: { Shirt: 0xf2c14e, Pants: 0x6a8caf, Hair: 0x8a5a2a } },
-  { model: 'human', colours: { Shirt: 0xf08a5d, Pants: 0xd8cfc0, Hair: 0x4a3020 } },
-  { model: 'human', colours: { Shirt: 0xe8e8e8, Pants: 0x1e2a44, Hair: 0x2a2018 } },
-  { model: 'human_female_casual', colours: { Shirt: 0x9b6bd1, Pants: 0x2a2a2a, Hair: 0xb08040 } },
-  { model: 'human_female_casual', colours: { Shirt: 0x2a9d8f, Pants: 0xe8e0d0, Hair: 0x1a1410 } },
+  { model: 'human_female_casual', colours: { Shirt: 0x7a2f2c, Pants: 0x2b3240, Hair: 0x3a2418 } },
+  { model: 'human', colours: { Shirt: 0x3c4a5c, Pants: 0x222831, Hair: 0x1a1410 } },
+  { model: 'human_female_casual', colours: { Shirt: 0xb8a27a, Pants: 0x4a5a72, Hair: 0x8a5a2a } },
+  { model: 'human', colours: { Shirt: 0x5a5f48, Pants: 0xb8ae9c, Hair: 0x4a3020 } },
+  { model: 'human', colours: { Shirt: 0xd8d6d0, Pants: 0x1e2a44, Hair: 0x2a2018 } },
+  { model: 'human_female_casual', colours: { Shirt: 0x6a5a6e, Pants: 0x2a2a2a, Hair: 0xb08040 } },
+  { model: 'human_female_casual', colours: { Shirt: 0x2f4f4a, Pants: 0xc8beac, Hair: 0x1a1410 } },
 ];
 
 /** Loops on the present plaza, chosen to clear planters, tables and the kiosk. */

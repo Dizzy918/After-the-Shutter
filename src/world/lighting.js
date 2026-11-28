@@ -43,7 +43,7 @@ export function createPastLighting(scene) {
   return { group, lamps, moon };
 }
 
-export const PRESENT_SKY_COLOR = 0x8fc8ee;
+export const PRESENT_SKY_COLOR = 0xa6c0d4; // a soft, slightly hazy London blue
 
 /**
  * Present: clear blue sky, strong warm sun with soft shadows, light far fog.
@@ -54,9 +54,9 @@ export function createPresentLighting(scene) {
   group.name = 'present-lighting';
 
   scene.background = new THREE.Color(PRESENT_SKY_COLOR);
-  scene.fog = new THREE.Fog(0xc4e2f5, 80, 280);
+  scene.fog = new THREE.Fog(0xc2ccd4, 70, 260);
 
-  group.add(new THREE.HemisphereLight(0xcfe8ff, 0xc9b38f, 1.5));
+  group.add(new THREE.HemisphereLight(0xd4e0ea, 0x8a8278, 1.4));
 
   // The sun from the south (+Z), high and warm: the only shadow caster.
   const sun = new THREE.DirectionalLight(0xfff0d8, 3.2);
