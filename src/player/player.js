@@ -5,8 +5,13 @@ import * as THREE from 'three';
 import { PLAYER } from '../world/layout.js';
 import { riggedModel } from '../core/models.js';
 import { createGestures } from '../npc/gestures.js';
+import { createHeadLook } from '../npc/headLook.js';
 
-const ACCEL = 14; // how fast velocity reaches the target (1/s)
+const ACCEL = 11; // how fast velocity reaches the target (1/s)
+const BRAKE = 9; // a little slower to stop than to start: there's weight behind it
+const LEAN_TURN = 0.05; // roll into turns per (rad/s × m/s)
+const LEAN_ACCEL = 0.018; // pitch forward per m/s² of acceleration
+const MAX_LEAN = 0.16;
 const TURN = 12; // how fast the body turns to face movement (1/s)
 const MAX_STEP = 0.15; // collision sub-step length (m)
 
@@ -60,10 +65,16 @@ export function createPlayer(game) {
       }
     }
     const sprint = input.isDown('ShiftLeft') || input.isDown('ShiftRight');
-    const speed = sprint ? PLAYER.sprintSpeed : PLAYER.walkSpeed;
-    const k = 1 - Math.exp(-ACCEL * dt);
+    let speed = sprint ? PLAYER.sprintSpeed : PLAYER.walkSpeed;
+    // Turning round: slow down while the body comes about instead of sliding sideways.
+    if (mx !== 0 || mz !== 0) speed *= turnSlowdown(wrapAngle(Math.atan2(mx, mz) - facing));
+    const k = 1 - Math.exp(-(mx !== 0 || mz !== 0 ? ACCEL : BRAKE) * dt);
+    const vx0 = velocity.x;
+    const vz0 = velocity.z;
     velocity.x += (mx * speed - velocity.x) * k;
     velocity.z += (mz * speed - velocity.z) * k;
+    // Forward acceleration (m/s²) along the facing, for the body lean.
+    const accel = dt > 0 ? ((velocity.x - vx0) * Math.sin(facing) + (velocity.z - vz0) * Math.cos(facing)) / dt : 0;
 
     // Move in small sub-steps so fast movement never tunnels through thin colliders.
     const dist = Math.hypot(velocity.x, velocity.z) * dt;
@@ -76,6 +87,7 @@ export function createPlayer(game) {
       position.z = tmp.z;
     }
 
+    const facing0 = facing;
     if (mx !== 0 || mz !== 0) {
       wantFacing = null;
       const target = Math.atan2(mx, mz);
@@ -88,8 +100,25 @@ export function createPlayer(game) {
       object.rotation.y = facing;
       if (Math.abs(d) < 0.01) wantFacing = null;
     }
+    lean(dt, dt > 0 ? wrapAngle(facing - facing0) / dt : 0, accel);
     animateBody(dt);
     footsteps(dt);
+  }
+
+  /** Roll into turns and pitch with acceleration (on the model, not the root). */
+  const tilt = { x: 0, z: 0 };
+  function lean(dt, turnRate, accel) {
+    const body = object.userData.rig?.object;
+    if (!body) return;
+    const v = Math.hypot(velocity.x, velocity.z);
+    const clamp = (a) => Math.max(-MAX_LEAN, Math.min(MAX_LEAN, a));
+    const wantZ = clamp(-turnRate * v * LEAN_TURN);
+    const wantX = clamp(accel * LEAN_ACCEL + (v > PLAYER.walkSpeed + 0.8 ? 0.06 : 0));
+    const k = 1 - Math.exp(-8 * dt);
+    tilt.z += (wantZ - tilt.z) * k;
+    tilt.x += (wantX - tilt.x) * k;
+    body.rotation.x = tilt.x;
+    body.rotation.z = tilt.z;
   }
 
   /** Footsteps: one per stride, on cobbles in 1926 and paving today. */
@@ -129,12 +158,17 @@ export function createPlayer(game) {
     }
     // Match the stride to the speed.
     if (clipNow === 'walk') rig.mixer.clipAction(rig.clips.find((c) => c.name === 'walk')).timeScale = Math.max(0.6, v / 3.2);
+    if (clipNow === 'run') rig.mixer.clipAction(rig.clips.find((c) => c.name === 'run')).timeScale = Math.max(0.7, v / 5.6);
     rig.mixer.update(dt);
     for (const a of actQueue) a.at -= dt;
     for (const a of actQueue.filter((x) => x.at <= 0)) gestures.start(a.name, a.seconds);
     actQueue = actQueue.filter((x) => x.at > 0);
     gestures.update(dt, object);
+    head?.update(dt, lookTarget, object);
   }
+  const head = rig ? createHeadLook(rig.object) : null;
+  /** What the traveller looks at (the thing they could use), or null. */
+  let lookTarget = null;
 
   return {
     object,
@@ -180,6 +214,10 @@ export function createPlayer(game) {
       }
       gestures.start(name, seconds);
     },
+    /** Look at a world point ({x, y, z}) with the head, or null for straight ahead. */
+    lookAt(p) {
+      lookTarget = p;
+    },
     /** Turn smoothly to face a point (when using something). */
     turnTowards(x, z) {
       if (Math.hypot(x - position.x, z - position.z) > 0.2) wantFacing = Math.atan2(x - position.x, z - position.z);
@@ -193,6 +231,17 @@ export function createPlayer(game) {
     reset,
     update,
   };
+}
+
+/**
+ * Speed factor while the body turns towards the move direction: full speed
+ * within ~45°, down to 40% when reversing. Pure, for tests.
+ * @param {number} diff angle between facing and move direction (radians)
+ */
+export function turnSlowdown(diff) {
+  const a = Math.abs(diff);
+  if (a < Math.PI / 4) return 1;
+  return 1 - 0.6 * Math.min(1, (a - Math.PI / 4) / (Math.PI * 0.75));
 }
 
 function wrapAngle(a) {
@@ -240,6 +289,18 @@ function buildBody() {
     if (o.isMesh) o.castShadow = true;
   });
   g.add(rig.object, skirt, goggles, satchel);
+  // Goggles ride on the head; coat skirt and satchel on the hips, so they
+  // follow head turns, bows and leans (attached in the idle pose).
+  const idle = rig.clips.find((c) => c.name === 'idle');
+  if (idle) {
+    rig.mixer.clipAction(idle).play();
+    rig.mixer.update(0);
+  }
+  g.updateMatrixWorld(true);
+  rig.object.getObjectByName('Head')?.attach(goggles);
+  const hips = rig.object.getObjectByName('Hips');
+  if (hips) hips.attach(skirt), hips.attach(satchel);
+  rig.mixer.stopAllAction();
   g.userData.rig = rig;
   return g;
 }

@@ -21,3 +21,10 @@ test('beats oscillate around the pose', () => {
 test('every anim-linked gesture exists', () => {
   for (const g of Object.values(GESTURE_FOR_ANIM)) assert.ok(GESTURES[g], g);
 });
+
+test('turning round slows the traveller, small corrections do not', async () => {
+  const { turnSlowdown } = await import('../src/player/player.js');
+  assert.equal(turnSlowdown(0.3), 1);
+  assert.ok(Math.abs(turnSlowdown(Math.PI) - 0.4) < 1e-9);
+  assert.ok(turnSlowdown(Math.PI / 2) < 1 && turnSlowdown(Math.PI / 2) > 0.4);
+});

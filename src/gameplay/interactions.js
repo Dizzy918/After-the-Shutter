@@ -170,6 +170,7 @@ export function createInteractions(game) {
     update(dt) {
       game.worldItems.update(dt);
       if (game.player.locked) {
+        game.player.lookAt?.(null);
         current = null;
         game.worldItems.highlight(null);
         game.ui.prompt.hide();
@@ -179,6 +180,9 @@ export function createInteractions(game) {
       const gossip = nearLandlady();
       current = pickCandidate(candidates());
       showPrompt(current, gossip);
+      // The traveller looks at what they could use.
+      const look = current?.kind === 'pickup' ? current.e.mesh.position : current ? targetPos(current.i) : null;
+      game.player.lookAt?.(look ? { x: look.x, y: current.kind === 'pickup' ? 0.3 : 1.3, z: look.z } : null);
       game.worldItems.highlight(current?.kind === 'pickup' ? current.e : null);
       const input = game.input;
       if (input.wasPressed('KeyE') && current?.enabled) {
