@@ -63,7 +63,8 @@ Not in the repo yet (the game skips missing sounds silently): `amb_1926_loop`, `
 | images/icon_key.png | I25 iron warehouse key | 34 KB | — | — | ready | 256², transparent |
 | images/icon_gin.png | I25 gin bottle, blank label | 47 KB | — | — | ready | 256², transparent |
 | images/icon_coin.png | I25 old penny (Britannia) | 99 KB | — | — | ready | 256², transparent |
-| images/logo.png | I2 game logo | — | — | — | missing | **Not shipped: misspelt "SHOUTTER"** (the iris was added as an extra O). Being regenerated |
+| images/logo.png | I2 game logo, option 2: small "AFTER THE" with art-deco rules over large "SHUTTER", iris emblem on the left | 110 KB | — | 2048×584 | ready | Transparent, margins cropped. Spelling checked. Designed for dark backgrounds (cream with amber outline); place it in the empty sky of title_art.jpg. At small sizes the iris next to the S can read like an "o"; use logo_alt.png if that bothers anyone |
+| images/logo_alt.png | I2 game logo, option 1: one line "AFTER THE SHUTTER" with the iris emblem above | 66 KB | — | 2048×576 | ready | Transparent, margins cropped. Spelling checked. Backup / small-size version |
 | images/photo_frame.png | I3 newspaper clipping frame, masthead "THE EVENING LANTERN — 7 MAY 1926" | 202 KB | — | 1024×755 | ready | Transparent outside the paper **and in the photo window**: x 185–838, y 136–595 px (fractions 0.181, 0.180 to 0.818, 0.788). Draw the 1926 photo under it. The filler column text has small typos (procced, Meanwhle, Arragnements, breese), barely legible at game size |
 | images/wanted_card.png | I4 1926 WANTED poster | 164 KB | — | 763×1024 | ready | Transparent outside the paper. Empty mugshot box in the middle |
 | images/sign_drowned_anchor.png | I7 hanging pub sign "THE DROWNED ANCHOR" | 324 KB | — | 999×1024 | ready | Transparent; includes the iron bracket and chains at the top |
