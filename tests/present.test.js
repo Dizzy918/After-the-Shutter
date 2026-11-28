@@ -33,6 +33,31 @@ test('player cannot leave the present map', () => {
   assert.equal(walk.escapes(), null);
 });
 
+test('every ending dressing builds, and shows only its own groups and plaque', () => {
+  for (const e of data.endings.endings) {
+    present.showEnding(e);
+    for (const name of e.dressing) assert.equal(present.groups[name]?.visible, true, `${e.id}: ${name}`);
+    for (const [name, g] of Object.entries(present.groups)) {
+      if (!name.startsWith('baseline_') && !e.dressing.includes(name)) assert.equal(g.visible, false, `${e.id} shows ${name}`);
+    }
+    assert.ok(present.plaque, `${e.id} has a plaque`);
+  }
+  present.showEnding(null);
+  assert.equal(present.plaque, null);
+});
+
+test('dressing never blocks the booth or the plaque of its own ending', () => {
+  for (const e of data.endings.endings) {
+    present.showEnding(e);
+    present.colliders.setEnabled('ambient', false);
+    const w = floodFill(present.colliders, [exit.x, exit.z]);
+    assert.ok(w.near(present.booth.position.x, present.booth.position.z, 2.4), `${e.id}: booth`);
+    const [x, , z] = e.plaque.position;
+    assert.ok(w.near(x, z, 2.2), `${e.id}: plaque at ${x}, ${z}`);
+  }
+  present.showEnding(null);
+});
+
 test('showEnding hides the baseline only for replacesBaseline endings', () => {
   const port = data.endings.endings.find((e) => e.replacesBaseline);
   present.showEnding(port);

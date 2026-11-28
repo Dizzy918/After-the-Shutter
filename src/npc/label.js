@@ -40,6 +40,7 @@ export function makeLabel(text, opts = {}) {
   const scale = 0.0085;
   sprite.scale.set(canvas.width * scale, canvas.height * scale, 1);
   sprite.renderOrder = 10;
+  sprite.userData.isLabel = true; // hidden in the 1926 photograph
   return sprite;
 }
 

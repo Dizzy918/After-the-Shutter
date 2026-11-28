@@ -10,6 +10,11 @@ import { windowGrid, hash } from './facade.js';
 import { buildBooth } from './booth.js';
 import { createPresentLighting } from './lighting.js';
 import { createAmbientWalkers, PRESENT_ROUTES } from '../npc/ambient.js';
+import { DRESSING_A } from './dressingA.js';
+import { DRESSING_B } from './dressingB.js';
+import { buildPlaque } from './plaque.js';
+
+const BUILDERS = { ...DRESSING_A, ...DRESSING_B };
 import * as L from './layout.js';
 
 /** Colours for the converted terraces (keyed by layout building id). */
@@ -60,6 +65,12 @@ export function createPresentWorld(game) {
   const walkers = createAmbientWalkers(scene, colliders, PRESENT_ROUTES, game.speech ?? null);
 
   const warned = new Set();
+  /** The photo for this arrival (the crate billboard uses it). */
+  let photoTex = null;
+  const dressCtx = { assets: game.assets ?? null, colliders, photoTexture: () => photoTex };
+  /** @type {THREE.Group[]} */
+  let active = [];
+  let plaque = null;
   return {
     name: 'present',
     scene,
@@ -67,30 +78,65 @@ export function createPresentWorld(game) {
     booth,
     groups,
     lighting,
+    /** The plaque of the current ending ({ position, reach }) or null. */
+    get plaque() {
+      return plaque;
+    },
     /**
-     * Show the baseline plus one ending's dressing (null = plain baseline).
-     * @param {{ id: string, dressing?: string[], replacesBaseline?: boolean } | null} ending
+     * Show the baseline plus one ending's dressing and plaque (null = plain baseline).
+     * Dressing groups are built the first time they are needed.
+     * @param {{ id: string, dressing?: string[], replacesBaseline?: boolean, plaque?: any } | null} ending
+     * @param {{ photo?: string | null }} [opts] photo: data URL of this run's photograph
      */
-    showEnding(ending) {
+    showEnding(ending, opts = {}) {
       const replace = !!ending?.replacesBaseline;
       groups.baseline_flats.visible = !replace;
       groups.baseline_towers.visible = !replace;
-      colliders.setEnabled('flats', !replace);
+      // The flats' footprint stays solid either way (the port fills it with containers).
+      if (photoTex) photoTex.dispose();
+      photoTex = null;
+      if (opts.photo && typeof document !== 'undefined') {
+        photoTex = new THREE.TextureLoader().load(opts.photo);
+        photoTex.colorSpace = THREE.SRGBColorSpace;
+      }
       const wanted = new Set(ending?.dressing ?? []);
+      for (const name of wanted) {
+        if (groups[name]) continue;
+        if (BUILDERS[name]) {
+          groups[name] = BUILDERS[name](dressCtx);
+          scene.add(groups[name]);
+        } else if (!warned.has(name)) {
+          warned.add(name);
+          console.warn(`[present] no builder for dressing "${name}"`);
+        }
+      }
+      active = [];
       for (const [name, g] of Object.entries(groups)) {
         if (name.startsWith('baseline_')) continue;
-        g.visible = wanted.has(name);
-      }
-      for (const name of wanted) {
-        if (!groups[name] && !warned.has(name)) {
-          warned.add(name);
-          console.info(`[present] dressing "${name}" not built yet`);
+        const on = wanted.has(name);
+        g.visible = on;
+        colliders.setEnabled(`dress:${name}`, on);
+        if (on) {
+          g.userData.onShow?.();
+          active.push(g);
         }
+      }
+      if (plaque) scene.remove(plaque.group);
+      colliders.removeTag('plaque');
+      plaque = null;
+      if (ending?.plaque) {
+        const tiny = ending.id === 'nothing_changed';
+        const [px, , pz] = ending.plaque.position;
+        plaque = buildPlaque(ending.plaque, game.assets ?? null, { tiny, faceTowards: tiny ? [px + 5, pz] : undefined });
+        scene.add(plaque.group);
+        colliders.addCircle({ x: px, z: pz, r: 0.12, maxY: 1.5, tag: 'plaque' });
       }
     },
     update(dt) {
       booth.update(dt);
       walkers.update(dt);
+      for (const g of active) g.userData.update?.(dt);
+      plaque?.update(dt);
     },
   };
 }

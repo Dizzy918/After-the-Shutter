@@ -5,6 +5,8 @@
 //       → TRAVEL_BACK → PRESENT_CHANGED → booth → TRAVEL_OUT → …
 // PAUSED sits on top of a playable state without exiting it.
 import { createRunClock } from './clock.js';
+import { resolveEnding, posedInFrame } from '../gameplay/endings.js';
+import { POSE_MARK } from '../world/layout.js';
 import { t } from './text.js';
 
 /** Travel flash timing (seconds): fade to white, hold, fade back. */
@@ -57,16 +59,51 @@ export function createStateMachine(game) {
     game.world.update(dt);
   }
 
-  /** Show the booth prompt when close; returns true when E is pressed. */
-  function boothInteract(label) {
-    const booth = game.worlds.present.booth.position;
+  /**
+   * Present-day interactions: the booth ("Travel") and the ending's plaque ("Read").
+   * @returns {boolean} true when the player chose to travel
+   */
+  function presentInteract(label) {
     const p = game.player.position;
-    if (Math.hypot(p.x - booth.x, p.z - booth.z) <= BOOTH_REACH) {
+    const card = game.ui.plaqueCard;
+    const plaque = game.worlds.present.plaque;
+    const near = (pos, reach) => Math.hypot(p.x - pos.x, p.z - pos.z) <= reach;
+    if (card.open) {
+      game.ui.prompt.hide();
+      if (game.input.wasPressed('KeyE') || !plaque || !near(plaque.position, plaque.reach + 0.6)) card.hide();
+      return false;
+    }
+    if (near(game.worlds.present.booth.position, BOOTH_REACH)) {
       game.ui.prompt.show('E', label);
       return game.input.wasPressed('KeyE');
     }
+    if (plaque && near(plaque.position, plaque.reach)) {
+      game.ui.prompt.show('E', t('hud.read'));
+      if (game.input.wasPressed('KeyE')) card.show(currentEnding()?.plaque ?? {});
+      return false;
+    }
     game.ui.prompt.hide();
     return false;
+  }
+
+  let shownEnding = null;
+  const currentEnding = () => shownEnding;
+  const endingById = (id) => game.data.endings.endings.find((e) => e.id === id) ?? null;
+
+  /** Mark an ending as found (and keep its newest photo). @returns {boolean} true if new */
+  function recordEnding(id, photo) {
+    const found = { ...game.save.get('endings') };
+    const isNew = !found[id];
+    found[id] = { foundAt: new Date().toISOString() };
+    game.save.set('endings', found);
+    if (photo) game.save.set('photos', { ...game.save.get('photos'), [id]: photo });
+    return isNew;
+  }
+
+  /** Put the present into an ending's state (dressing, plaque) and remember it. */
+  function showEnding(params) {
+    shownEnding = endingById(params.endingId);
+    game.worlds.present.showEnding(shownEnding, { photo: params.photo ?? null });
   }
 
   function updateInventoryHud() {
@@ -124,15 +161,18 @@ export function createStateMachine(game) {
       playable: true,
       enter() {
         useWorld('present');
+        shownEnding = null;
         game.worlds.present.showEnding(null);
         placePlayerAtBoothExit();
+        if (!game.save.get('firstRunDone')) game.ui.arrival.beats(t.list('baselineIntro'));
       },
       update(dt) {
         playStep(dt);
-        if (boothInteract(t('travel.travel'))) go('TRAVEL_OUT');
+        if (presentInteract(t('travel.travel'))) go('TRAVEL_OUT');
       },
       exit() {
         game.ui.prompt.hide();
+        game.ui.arrival.clear();
       },
     },
 
@@ -182,7 +222,7 @@ export function createStateMachine(game) {
           game.world.update(dt);
           game.cameraRig.follow(dt, game.player.position);
           game.ui.flash.set((this.arrest.t - ARREST.shout) / ARREST.fade, '#000');
-          if (this.arrest.t >= ARREST.shout + ARREST.fade) go('TRAVEL_BACK', { endingId: 'arrested', fromBlack: true });
+          if (this.arrest.t >= ARREST.shout + ARREST.fade) go('TRAVEL_BACK', { endingId: 'arrested', fromBlack: true, photo: null, isNew: this.arrestNew });
           return;
         }
         clock.update(dt);
@@ -204,15 +244,22 @@ export function createStateMachine(game) {
 
     SHUTTER: {
       t: 0,
+      result: null,
       enter() {
         this.t = 0;
-        // Phase 5: capture the photograph here, before the flash covers the screen.
-        game.onShutter?.();
+        // posed_in_frame is decided at t = 60 from where the player stands.
+        if (posedInFrame(game.flags.all(), game.player.position, POSE_MARK)) game.flags.set('posed_in_frame');
+        // The photograph, taken before the flash covers the screen.
+        const photo = game.photo?.capture() ?? null;
+        const endingId = resolveEnding(game.flags.all(), game.data.endings);
+        const isNew = recordEnding(endingId, photo);
+        this.result = { endingId, photo, isNew };
+        game.onShutter?.(this.result);
       },
       update(dt) {
         this.t += dt;
         game.ui.flash.set(this.t / SHUTTER.flashIn);
-        if (this.t >= SHUTTER.flashIn + SHUTTER.hold) go('TRAVEL_BACK', { endingId: null });
+        if (this.t >= SHUTTER.flashIn + SHUTTER.hold) go('TRAVEL_BACK', this.result);
       },
       exit() {},
     },
@@ -233,8 +280,7 @@ export function createStateMachine(game) {
         if (!this.swapped && this.t >= TRAVEL.fadeIn + TRAVEL.hold / 2) {
           this.swapped = true;
           useWorld('present');
-          const ending = game.data.endings.endings.find((e) => e.id === this.params.endingId) ?? null;
-          game.worlds.present.showEnding(ending);
+          showEnding(this.params);
           placePlayerAtBoothExit();
         }
         if (this.swapped) game.world.update(dt);
@@ -249,9 +295,30 @@ export function createStateMachine(game) {
       playable: true,
       t: 0,
       hinted: false,
-      enter() {
+      /**
+       * @param {{ endingId: string, photo?: string|null, isNew?: boolean, direct?: boolean }} params
+       *   direct: jump here without travelling (debug keys, ?ending=)
+       */
+      enter(params = {}) {
         this.t = 0;
         this.hinted = false;
+        if (params.direct) {
+          useWorld('present');
+          showEnding(params);
+          placePlayerAtBoothExit();
+        }
+        const ending = currentEnding();
+        if (ending) {
+          const ordered = [...game.data.endings.endings].sort((a, b) => a.priority - b.priority);
+          game.ui.arrival.play({
+            ending,
+            index: ordered.indexOf(ending) + 1,
+            total: ordered.length,
+            isNew: !!params.isNew,
+            photo: params.photo ?? null,
+            arrested: ending.id === 'arrested',
+          });
+        }
       },
       update(dt) {
         this.t += dt;
@@ -260,10 +327,12 @@ export function createStateMachine(game) {
           this.hinted = true;
           game.ui.toasts.show(t('hints.boothWaiting'));
         }
-        if (boothInteract(t('travel.again'))) go('TRAVEL_OUT');
+        if (presentInteract(t('travel.again'))) go('TRAVEL_OUT');
       },
       exit() {
         game.ui.prompt.hide();
+        game.ui.plaqueCard.hide();
+        game.ui.arrival.clear();
       },
     },
 
@@ -300,6 +369,7 @@ export function createStateMachine(game) {
     if (current !== states.PAST || states.PAST.arrest) return;
     states.PAST.arrest = { t: 0, officer };
     game.flags.set('arrested');
+    states.PAST.arrestNew = recordEnding('arrested', null);
     clock.stop();
     game.player.lock(10);
     game.interactions.hide();
@@ -343,9 +413,27 @@ export function createStateMachine(game) {
   game.debugActions = game.debugActions ?? {};
   game.debugActions.KeyT = { label: 'T +10 s', run: () => current === states.PAST && clock.add(10) };
   game.debugActions.KeyY = { label: 'Y end run', run: () => current === states.PAST && clock.end() };
+  // 1–9, 0, -, = : jump straight to ending 1…12 in the present.
+  const keys = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus', 'Equal'];
+  const ordered = [...game.data.endings.endings].sort((a, b) => a.priority - b.priority);
+  keys.forEach((code, i) => {
+    if (!ordered[i]) return;
+    game.debugActions[code] = {
+      label: i === 0 ? '1–9 0 - = endings' : null,
+      run: () => jumpToEnding(ordered[i].id),
+    };
+  });
+
+  /** Debug / ?ending=: show an ending's present without playing (uses its saved photo, if any). */
+  function jumpToEnding(id) {
+    if (!endingById(id)) return false;
+    go('PRESENT_CHANGED', { endingId: id, direct: true, photo: game.save.get('photos')[id] ?? null, isNew: false });
+    return true;
+  }
 
   return {
     go,
+    jumpToEnding,
     arrest,
     pause,
     resume,

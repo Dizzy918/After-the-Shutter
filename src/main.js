@@ -28,7 +28,12 @@ import { createPhysics } from './gameplay/physics.js';
 import { createArrest } from './gameplay/arrest.js';
 import { createPastCast } from './npc/cast.js';
 import { createSpeech } from './ui/speech.js';
+import { createPhotographer } from './gameplay/photo.js';
+import { createArrival } from './ui/arrival.js';
+import { createPlaqueCard } from './ui/plaqueCard.js';
+import { createGallery } from './ui/gallery.js';
 import { setTextSource, parseTextFile } from './core/text.js';
+import { hasAsset, assetUrl } from './core/assets.js';
 
 // The writer's interface/ambient text (optional file; malformed or missing → fallbacks).
 const textFiles = import.meta.glob('../data/text.json', { eager: true, query: '?raw', import: 'default' });
@@ -56,6 +61,8 @@ const game = {
   /** UI handles (flash, hud, prompt, toasts, title, pause) plus the overlay root element. */
   ui: { root: uiRoot },
   data: { characters, interactions, endings },
+  /** Which asset files exist (placeholders until the assets teammate adds them). */
+  assets: { has: hasAsset, url: assetUrl },
   save,
   input: createInput(canvas),
   settings: save.get('settings'),
@@ -84,6 +91,7 @@ game.worldItems = createWorldItems(game);
 game.interactions = createInteractions(game);
 game.cast = createPastCast(game);
 game.arrest = createArrest(game);
+game.photo = createPhotographer(game);
 game.onTheft = () => {
   const officer = game.arrest.witness();
   if (officer) game.machine.arrest(officer);
@@ -118,10 +126,16 @@ Object.assign(game.ui, {
   hud: createHud(uiRoot),
   prompt: createPrompt(uiRoot),
   toasts: createToasts(uiRoot),
+  arrival: createArrival(uiRoot),
+  plaqueCard: createPlaqueCard(uiRoot),
+  gallery: createGallery(uiRoot, { endings: endings.endings, save }),
   title: createTitle(uiRoot, {
     onStart() {
       game.requestLock();
       game.machine.go(save.get('firstRunDone') ? 'TRAVEL_OUT' : 'PRESENT_BASELINE');
+    },
+    onGallery() {
+      game.ui.gallery.show();
     },
   }),
   pause: createPause(uiRoot, {
@@ -130,7 +144,12 @@ Object.assign(game.ui, {
       game.machine.resume();
     },
     onQuit() {
-      game.machine.go('TITLE');
+      // ?ending=<id> opens the present with that ending's dressing (for checking endings quickly).
+const endingParam = new URLSearchParams(window.location.search).get('ending');
+if (!(endingParam && game.machine.jumpToEnding(endingParam))) game.machine.go('TITLE');
+    },
+    onGallery() {
+      game.ui.gallery.show();
     },
   }),
 });

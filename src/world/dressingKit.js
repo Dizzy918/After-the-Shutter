@@ -1,0 +1,175 @@
+// Building blocks for the present-day ending dressing (grey-box): signs,
+// bronze statues on plinths, simple people, towers. Signs use the assets
+// teammate's image when it exists (ASSETS.md §3), otherwise text drawn on a canvas.
+import * as THREE from 'three';
+import { HUMAN_HEIGHT, HUMAN_RADIUS } from '../npc/placeholders.js';
+
+export const kitMats = {
+  bronze: new THREE.MeshStandardMaterial({ color: 0x8c6a3f, metalness: 0.8, roughness: 0.35 }),
+  copper: new THREE.MeshStandardMaterial({ color: 0xb8653a, metalness: 0.8, roughness: 0.35 }),
+  stone: new THREE.MeshStandardMaterial({ color: 0xcfc8b8, roughness: 0.85 }),
+  slate: new THREE.MeshStandardMaterial({ color: 0x2e333a, roughness: 0.6 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x15171b, metalness: 0.6, roughness: 0.25 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x9aa4ac, metalness: 0.8, roughness: 0.35 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xf2f0ea, roughness: 0.6 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0xa77d50, roughness: 0.7 }),
+  glass: new THREE.MeshStandardMaterial({ color: 0x9fd4e6, metalness: 0.2, roughness: 0.05, transparent: true, opacity: 0.35, depthWrite: false }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xc8963c, metalness: 0.85, roughness: 0.3 }),
+  skin: new THREE.MeshStandardMaterial({ color: 0xd8c0a0, roughness: 0.8 }),
+};
+
+const personGeo = new THREE.CapsuleGeometry(HUMAN_RADIUS, HUMAN_HEIGHT - HUMAN_RADIUS * 2, 4, 10);
+personGeo.translate(0, HUMAN_HEIGHT / 2, 0);
+const headGeo = new THREE.SphereGeometry(0.17, 12, 8);
+const colourMats = new Map();
+const matFor = (c) => {
+  if (!colourMats.has(c)) colourMats.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: 0.75 }));
+  return colourMats.get(c);
+};
+
+/** A canvas, or null outside the browser (unit tests). */
+function canvas2d(w, h) {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  return c;
+}
+
+/**
+ * Texture for a sign: the image file if the assets teammate has made it, else drawn text.
+ * @param {{ has: (p: string) => boolean, url: (p: string) => string } | null} assets
+ * @param {string | null} imagePath e.g. 'assets/images/sign_hartigan.png'
+ * @param {string | string[]} text one line or several
+ * @param {{ w?: number, h?: number, bg?: string, fg?: string, font?: string, vertical?: boolean, border?: string }} [o]
+ */
+export function signTexture(assets, imagePath, text, o = {}) {
+  if (imagePath && assets?.has(imagePath)) {
+    const tex = new THREE.TextureLoader().load(assets.url(imagePath));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  const w = o.w ?? 1024;
+  const h = o.h ?? 256;
+  const c = canvas2d(w, h);
+  if (!c) return null;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = o.bg ?? '#1d2b4a';
+  ctx.fillRect(0, 0, w, h);
+  if (o.border) {
+    ctx.strokeStyle = o.border;
+    ctx.lineWidth = Math.max(4, h * 0.03);
+    ctx.strokeRect(ctx.lineWidth, ctx.lineWidth, w - ctx.lineWidth * 2, h - ctx.lineWidth * 2);
+  }
+  ctx.fillStyle = o.fg ?? '#f2d08a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const lines = Array.isArray(text) ? text : [text];
+  if (o.vertical) {
+    const chars = lines.join(' ').split('');
+    const step = h / (chars.length + 1);
+    ctx.font = `700 ${Math.floor(Math.min(step * 0.9, w * 0.8))}px ${o.font ?? 'Georgia, serif'}`;
+    chars.forEach((ch, i) => ctx.fillText(ch, w / 2, step * (i + 1)));
+  } else {
+    const size = Math.floor(Math.min(h / (lines.length + 0.4), (w * 1.6) / Math.max(...lines.map((l) => l.length), 1)));
+    ctx.font = `700 ${size}px ${o.font ?? 'Georgia, serif'}`;
+    lines.forEach((l, i) => ctx.fillText(l, w / 2, (h / (lines.length + 1)) * (i + 1)));
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+/** Flat sign facing +Z (rotate the result to face elsewhere). */
+export function signPlane(texture, w, h, glow = 0.25) {
+  const mat = new THREE.MeshStandardMaterial({
+    color: texture ? 0xffffff : 0x444444, map: texture, roughness: 0.6,
+    emissive: 0xffffff, emissiveMap: texture, emissiveIntensity: texture ? glow : 0, side: THREE.DoubleSide,
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+}
+
+export function box(mat, w, h, d, x = 0, y = h / 2, z = 0) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+export function plinth(w, h, d) {
+  return box(kitMats.stone, w, h, d);
+}
+
+/**
+ * A bronze person (Con tipping his cap, Pemberton with a hand raised, Kearney speaking…).
+ * @param {{ armUp?: boolean, cap?: boolean, mat?: THREE.Material, scale?: number }} [o]
+ */
+export function statuePerson(o = {}) {
+  const mat = o.mat ?? kitMats.bronze;
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(personGeo, mat);
+  const head = new THREE.Mesh(headGeo, mat);
+  head.position.y = HUMAN_HEIGHT + 0.05;
+  g.add(body, head);
+  if (o.armUp) {
+    const arm = box(mat, 0.12, 0.75, 0.12, 0.36, HUMAN_HEIGHT + 0.15, 0.05);
+    arm.rotation.z = -0.35;
+    g.add(arm);
+  }
+  if (o.cap) g.add(box(mat, 0.42, 0.07, 0.46, 0, HUMAN_HEIGHT + 0.2, 0.06));
+  if (o.goggles) g.add(box(kitMats.brass, 0.36, 0.08, 0.1, 0, HUMAN_HEIGHT - 0.12, HUMAN_RADIUS - 0.02));
+  g.scale.setScalar(o.scale ?? 1.6);
+  g.traverse((m) => { if (m.isMesh) m.castShadow = true; });
+  return g;
+}
+
+/** A rearing bronze horse on its plinth (forward = +Z). */
+export function statueHorse(scale = 2.2) {
+  const g = new THREE.Group();
+  const m = kitMats.bronze;
+  const body = box(m, 0.8, 1.0, 2.2, 0, 1.6, 0);
+  body.rotation.x = -0.55;
+  const neck = box(m, 0.4, 1.1, 0.5, 0, 2.6, 0.95);
+  neck.rotation.x = -0.25;
+  const head = box(m, 0.35, 0.45, 0.8, 0, 3.15, 1.25);
+  const legs = [[-0.25, -0.7], [0.25, -0.7]].map(([x, z]) => box(m, 0.18, 1.2, 0.18, x, 0.6, z));
+  const front = [[-0.25, 0.9], [0.25, 0.9]].map(([x, z]) => {
+    const l = box(m, 0.16, 0.9, 0.16, x, 2.0, z);
+    l.rotation.x = -1.0;
+    return l;
+  });
+  g.add(body, neck, head, ...legs, ...front);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+/**
+ * Simple people standing at points (tourists, office workers, a school group).
+ * @param {number[][]} spots [[x, z, facingYaw?], …]
+ * @param {number[]} colours cycled
+ * @param {{ scale?: number, goggles?: boolean, cameras?: boolean, hiVis?: boolean }} [o]
+ */
+export function people(spots, colours, o = {}) {
+  const g = new THREE.Group();
+  spots.forEach(([x, z, yaw = 0], i) => {
+    const p = new THREE.Group();
+    const body = new THREE.Mesh(personGeo, matFor(colours[i % colours.length]));
+    body.castShadow = true;
+    const head = new THREE.Mesh(headGeo, kitMats.skin);
+    head.position.y = HUMAN_HEIGHT - 0.12;
+    p.add(body, head);
+    if (o.goggles) p.add(box(kitMats.brass, 0.34, 0.08, 0.1, 0, HUMAN_HEIGHT - 0.05, 0.22));
+    if (o.cameras) p.add(box(kitMats.black, 0.16, 0.11, 0.08, 0.08, 1.45, 0.34));
+    if (o.hiVis) p.add(box(matFor(0xff8a1e), 0.64, 0.5, 0.64, 0, 1.1, 0));
+    p.position.set(x, 0, z);
+    p.rotation.y = yaw;
+    p.scale.setScalar(o.scale ?? 1);
+    p.userData.phase = i * 0.7;
+    g.add(p);
+  });
+  return g;
+}
+
+/** Yaw that makes +Z face from (x, z) towards (tx, tz). */
+export const yawTo = (x, z, tx, tz) => Math.atan2(tx - x, tz - z);

@@ -171,7 +171,7 @@ export function createPastCast(game) {
       kearneyT -= dt;
       if (kearneyT <= 0 && npcs.leader) {
         kearneyT = notesTaken ? 4.5 : 7;
-        const lines = t.list('ambient.kearney');
+        const lines = t.list(notesTaken ? 'ambient.kearneyImprovised' : 'ambient.kearney');
         if (lines.length) ctx.speech.say(npcs.leader.object, lines[Math.floor(Math.random() * lines.length)], { loud: notesTaken, height: 2.6 });
       }
       for (const b of behaviours) b.update(dt);

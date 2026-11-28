@@ -101,7 +101,7 @@ export function createDebug(game) {
     const p = game.player?.position ?? new THREE.Vector3();
     posEl.textContent = `player x ${p.x.toFixed(2)}  z ${p.z.toFixed(2)}`;
     const all = { ...builtIn, ...game.debugActions };
-    keysEl.textContent = Object.values(all).map((a) => a.label).join('  ·  ');
+    keysEl.textContent = Object.values(all).map((a) => a.label).filter(Boolean).join('  ·  ');
     renderFlags();
   }
 

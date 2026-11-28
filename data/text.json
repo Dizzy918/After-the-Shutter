@@ -64,7 +64,8 @@
   "gallery": {
     "title": "Endings",
     "locked": "Not yet discovered",
-    "progress": "{found} of {total} discovered"
+    "progress": "{found} of {total} discovered",
+    "close": "Close"
   },
   "pause": {
     "title": "Paused",
@@ -185,5 +186,28 @@
     "team": ["Name — Role", "Name — Role", "Name — Role", "Name — Role"],
     "assetsHeading": "Assets",
     "assetsNote": "3D models, sounds and music from free libraries. 2D art and voices generated with Higgsfield."
+  },
+  "photo": {
+    "masthead": "THE EVENING LANTERN — 7 MAY 1926"
+  },
+  "plaque": {
+    "close": "Close"
+  },
+  "signs": {
+    "museum": "THE LIMEHOUSE MYSTERY MAN — Exhibition Now Open",
+    "hartigan": "HARTIGAN",
+    "hartiganShops": ["Hartigan's Coffee", "Hartigan's Books", "Hartigan's Bank", "Hartigan's Florist"],
+    "dockersGin": "DOCKERS' GIN — Est. 1926 — Owned by its Workers",
+    "horseWharf": "HORSE WHARF",
+    "horseWharfPostcode": "E14",
+    "pembertonBanner": "THE DOCKERS' PRIME MINISTER — 100 YEARS",
+    "pembertonArms": "The Pemberton Arms",
+    "open247": "OPEN 24/7",
+    "noWeekendDays": "MON  TUE  WED  THU  FRI  MON",
+    "noWeekendSlogan": "The week that never ends — Limehouse Business Council",
+    "speechWords": "WE ARE THE TIDE, AND THE TIDE COMES BACK",
+    "policeTea": "POLICE TEA — FREE — The Hobbs Jig, Daily at 3pm",
+    "stranger": "WHO IS THE STRANGER?",
+    "crateBillboard": "THE CRATE OF '26"
   }
 }
