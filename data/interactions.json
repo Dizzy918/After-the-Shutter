@@ -8,21 +8,21 @@
     { "id": "gin", "name": "Bottle of gin" }
   ],
   "interactions": [
-    { "id": "pose_for_photo", "target": "pose_mark", "position": [-3, 0, 2], "prompt": "Pose for the photo", "requires": null, "setsFlag": "posed", "theft": false, "bark": "Walter: \"Oi, you! Hold still, then!\"" },
-    { "id": "turn_camera", "target": "photographer_camera", "position": [-6, 0, 6], "prompt": "Turn the camera", "requires": null, "setsFlag": "camera_turned", "theft": false, "bark": "Walter (muttering, not looking): \"…where's my blasted plate…\"" },
-    { "id": "take_notes", "target": "speech_notes", "position": [-2.8, 0, -4.2], "prompt": "Take the speech notes", "requires": null, "gives": "notes", "setsFlag": "notes_taken", "theft": false, "bark": "Kearney: \"Forget the paper. We are the tide, and the tide comes back!\"" },
-    { "id": "steal_whistle", "target": "sergeant", "prompt": "Steal the whistle", "requires": null, "gives": "whistle", "setsFlag": "has_whistle", "theft": true, "bark": null },
-    { "id": "give_gin_sergeant", "target": "sergeant", "prompt": "Offer the gin", "requires": "gin", "consumes": "gin", "setsFlag": "sergeant_drunk", "theft": false, "blocked": "Needs: a drink to offer", "bark": "Hobbs: \"Well… just the one. For the nerves.\"" },
-    { "id": "release_handbrake", "target": "lorry_cab", "position": [9.5, 0, -12], "prompt": "Release the handbrake", "requires": null, "setsFlag": "lorry_released", "theft": false, "bark": "Pemberton: \"I say — no — NO!\"" },
-    { "id": "persuade_driver", "target": "driver", "prompt": "Give him the speech", "requires": "notes", "consumes": "notes", "setsFlag": "driver_joined", "theft": false, "blocked": "Needs: something to convince him", "bark": "Pemberton: \"Good Lord. They're… right, aren't they?\"" },
-    { "id": "pick_pocket_owner", "target": "owner", "prompt": "Pick his pocket", "requires": null, "gives": "key", "setsFlag": "has_key", "theft": true, "bark": null },
-    { "id": "unlock_doors", "target": "warehouse_doors", "position": [-11, 0, 1], "prompt": "Unlock the doors", "requires": "key", "setsFlag": "doors_unlocked", "theft": false, "blocked": "Needs: the key", "bark": "Marlowe: \"No! Those are — those are TEA!\"" },
-    { "id": "pull_lever", "target": "crane_lever", "position": [-11, 0, -13], "prompt": "Pull the lever", "requires": null, "setsFlag": "crate_dropped", "theft": false, "bark": "Big Tom: \"OI! Who touched my lever? I'm on me lunch!\"" },
-    { "id": "buy_gin", "target": "landlady", "prompt": "Buy gin (1 coin)", "requires": "coin", "consumesCoin": true, "gives": "gin", "setsFlag": "bought_gin", "theft": false, "blocked": "You've no money", "bark": "Mrs Doyle: \"What'll it be, love? …Gin it is.\"" },
-    { "id": "give_key_gang", "target": "gang", "prompt": "Give him the key", "requires": "key", "consumes": "key", "setsFlag": "gang_has_key", "theft": false, "blocked": "Needs: something he'd want", "bark": "Hartigan: \"Now that's a kind gesture. I won't forget it.\"" },
-    { "id": "bribe_paperboy", "target": "paperboy", "prompt": "Bribe him (1 coin)", "requires": "coin", "consumesCoin": true, "setsFlag": "headline_shouted", "theft": false, "blocked": "You've no money", "bark": "Alfie: \"STRIKE OVER! STRIKE OVER! Read all about it!\"" },
+    { "id": "pose_for_photo", "target": "pose_mark", "position": [-3, 0, 2], "prompt": "Pose for the photo", "requires": null, "setsFlag": "posed", "theft": false, "bark": "Oi, you! Hold still, then!" },
+    { "id": "turn_camera", "target": "photographer_camera", "position": [-6, 0, 6], "prompt": "Turn the camera", "requires": null, "setsFlag": "camera_turned", "theft": false, "bark": "…where's my blasted plate…" },
+    { "id": "take_notes", "target": "speech_notes", "position": [-2.8, 0, -4.2], "prompt": "Take the speech notes", "requires": null, "gives": "notes", "setsFlag": "notes_taken", "theft": false, "bark": "Forget the paper. We are the tide, and the tide comes back!" },
+    { "id": "steal_whistle", "target": "sergeant", "prompt": "Steal the whistle", "requires": null, "gives": "whistle", "setsFlag": "has_whistle", "theft": true, "bark": "Lovely and quiet. Just how I like it." },
+    { "id": "give_gin_sergeant", "target": "sergeant", "prompt": "Offer the gin", "requires": "gin", "consumes": "gin", "setsFlag": "sergeant_drunk", "theft": false, "blocked": "Needs: a drink to offer", "bark": "Well… just the one. For the nerves." },
+    { "id": "release_handbrake", "target": "lorry_cab", "position": [9.5, 0, -12], "prompt": "Release the handbrake", "requires": null, "setsFlag": "lorry_released", "theft": false, "bark": "I say — no — NO!" },
+    { "id": "persuade_driver", "target": "driver", "prompt": "Give him the speech", "requires": "notes", "consumes": "notes", "setsFlag": "driver_joined", "theft": false, "blocked": "Needs: something to convince him", "bark": "Good Lord. They're… right, aren't they?" },
+    { "id": "pick_pocket_owner", "target": "owner", "prompt": "Pick his pocket", "requires": null, "gives": "key", "setsFlag": "has_key", "theft": true, "bark": "Did someone just… no. Nerves, Silas. Nerves." },
+    { "id": "unlock_doors", "target": "warehouse_doors", "position": [-11, 0, 1], "prompt": "Unlock the doors", "requires": "key", "setsFlag": "doors_unlocked", "theft": false, "blocked": "Needs: the key", "bark": "No! Those are — those are TEA!" },
+    { "id": "pull_lever", "target": "crane_lever", "position": [-11, 0, -13], "prompt": "Pull the lever", "requires": null, "setsFlag": "crate_dropped", "theft": false, "bark": "OI! Who touched my lever? I'm on me lunch!" },
+    { "id": "buy_gin", "target": "landlady", "prompt": "Buy gin (1 coin)", "requires": "coin", "consumesCoin": true, "gives": "gin", "setsFlag": "bought_gin", "theft": false, "blocked": "You've no money", "bark": "What'll it be, love? …Gin it is." },
+    { "id": "give_key_gang", "target": "gang", "prompt": "Give him the key", "requires": "key", "consumes": "key", "setsFlag": "gang_has_key", "theft": false, "blocked": "Needs: something he'd want", "bark": "Now that's a kind gesture. I won't forget it." },
+    { "id": "bribe_paperboy", "target": "paperboy", "prompt": "Bribe him (1 coin)", "requires": "coin", "consumesCoin": true, "setsFlag": "headline_shouted", "theft": false, "blocked": "You've no money", "bark": "STRIKE OVER! STRIKE OVER! Read all about it!" },
     { "id": "throw_ball", "target": "use_item", "item": "ball", "prompt": "F — Throw", "requires": "ball", "launches": "ball", "setsFlag": "ball_thrown", "theft": false, "note": "dog_chased_ball is set by the dog logic if the ball lands within 15 m of the dog", "bark": null },
-    { "id": "untie_horse", "target": "horse_post", "position": [-8.5, 0, 12], "prompt": "Untie the horse", "requires": null, "setsFlag": "horse_untied", "theft": false, "bark": null }
+    { "id": "untie_horse", "target": "horse_post", "position": [-8.5, 0, 12], "prompt": "Untie the horse", "requires": null, "setsFlag": "horse_untied", "theft": false, "bark": "Duchess snorts, but doesn't budge." }
   ],
   "itemUses": [
     { "id": "blow_whistle", "item": "whistle", "prompt": "F — Blow the whistle", "setsFlag": "whistle_blown", "note": "Police line runs to the sound; after ~4 s strikers push the lorry into the river. Not an arrest." }
@@ -31,6 +31,6 @@
     "viewDistance": 10,
     "viewHalfAngleDeg": 35,
     "needsLineOfSight": true,
-    "bark": "\"Oi! You there! Stop, thief!\""
+    "bark": "Oi! You there! Stop, thief!"
   }
 }

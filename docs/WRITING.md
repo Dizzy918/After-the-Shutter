@@ -45,6 +45,10 @@ prompt ≤ 28 chars · blocked ≤ 32 chars · bark ≤ 12 words · caption beat
 - 28 Nov: Voice lines locked (ASSETS.md §4.3). Kearney's opener is "Brothers! They say we're holding London to ransom. London's holding us!". Big Tom says "OI! Who touched my lever? I'm on me lunch!" (bark updated too). Alfie's headline names the *Evening Lantern*. Walter's pose line stays.
 - Voice ↔ text links to keep in sync later: `vo_alfie_headline` = first `ambient.alfieCalls` line, `vo_kearney_speech_1` = first `ambient.kearneySpeech` line, `vo_whitlock_countdown` = `countdown.photographer` (all in `data/text.json`, task 5). `vo_hobbs_oi` = `arrest.bark` (any constable can arrest, but the voice is Hobbs).
 
+- 28 Nov: **Barks are spoken words only.** No "Name:" prefix, no quote marks, no stage directions. The game shows each bark in a speech bubble above the speaker's head (`src/ui/speech.js`), so a prefix would show up literally. Delivery notes live in ASSETS.md §4.3 only.
+- 28 Nov: New barks: `steal_whistle` (Hobbs) "Lovely and quiet. Just how I like it."; `pick_pocket_owner` (Marlowe) "Did someone just… no. Nerves, Silas. Nerves."; `untie_horse` (narration) "Duchess snorts, but doesn't budge." `throw_ball` stays silent.
+- 28 Nov: Prompts, blocked messages and item names reviewed and kept. All are within the limits.
+
 ## Renames
 
 - 28 Nov: **Evening Courier → Evening Lantern** (a real *Halifax Evening Courier* exists). Changed in characters.json and ASSETS.md I3. Still to do: Alfie's call in `data/text.json` (task 5). GAME_DESIGN.md §4 and §6 still say "Courier"; that's the director's doc, and the data files are what count.
@@ -71,6 +75,9 @@ Other ending edits (28 Nov, writer may veto):
 - **I2 logo prompt bug (for assets):** it says the shutter iris replaces "the letter O in SHUTTER", but there's no O in AFTER THE SHUTTER. Suggestion: "a small camera-shutter iris symbol replacing the letter U in SHUTTER" (or set the iris between THE and SHUTTER).
 - **Missing sign: "The Pemberton Arms"** (`pemberton_pub_sign` dressing in the `prime_minister` ending). No image is listed in ASSETS.md §3. Either the builder draws the text in code, or assets adds an image (e.g. I26 `sign_pemberton_arms.png`, modern pub fascia, text "THE PEMBERTON ARMS").
 - **"Hartigan's …" shop signs** (`hartigan_signs`): only I14 exists. Suggested shop names, if they're drawn in code: "HARTIGAN'S COFFEE", "HARTIGAN'S BANK", "HARTIGAN'S GYM".
+- **Bark speakers (for the builder, `src/npc/cast.js` → `BARK_SPEAKERS`):** please add `steal_whistle: 'sergeant'` and `pick_pocket_owner: 'owner'`, so those lines appear above Hobbs's and Marlowe's heads. Today they'd fall back to a toast. `untie_horse` should stay a toast (it's narration).
+- **`untie_horse` bark:** "Duchess snorts, but doesn't budge." is only true when she *doesn't* bolt. Please skip that line when untying makes her bolt (the dog is already barking).
+- **Optional:** `itemUses.blow_whistle` has no `bark` key (adding one is structural). The code already supports `use.bark`. If wanted: Hobbs, "That's not my whistle! …Is it?"
 - GAME_DESIGN.md still says "Evening Courier" (§4, §6). Update it if you want the doc to stay in sync.
 
 ## Open questions
