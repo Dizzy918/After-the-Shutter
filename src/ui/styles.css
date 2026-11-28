@@ -825,3 +825,8 @@ body {
   scrollbar-color: #c8963c rgba(20, 18, 14, 0.6);
   scrollbar-width: thin;
 }
+.prompt-extra {
+  margin-left: 14px;
+  padding-left: 14px;
+  border-left: 1px solid rgba(242, 234, 216, 0.3);
+}

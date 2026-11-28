@@ -17,6 +17,7 @@ import { t } from '../core/text.js';
 
 /** Who says each interaction's bark (ids from data/interactions.json → character ids). */
 const BARK_SPEAKERS = {
+  gossip: 'landlady', // §14.2: Mrs Doyle's gossip (hints)
   pose_for_photo: 'photographer', turn_camera: 'photographer', take_notes: 'leader',
   give_gin_sergeant: 'sergeant', release_handbrake: 'driver', persuade_driver: 'driver',
   unlock_doors: 'owner', pull_lever: 'crane_op', buy_gin: 'landlady', give_key_gang: 'gang',

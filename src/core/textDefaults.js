@@ -33,6 +33,7 @@ export const TEXT_DEFAULTS = {
     needs: 'Needs: {item}',
     noMoney: "You've no money",
     read: 'Read',
+    gossip: 'Ask for gossip',
   },
   travel: {
     travel: 'Travel',

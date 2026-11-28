@@ -6,6 +6,8 @@ import { effects } from './effects.js';
 import { t } from '../core/text.js';
 
 const ACTION_TIME = 0.8; // seconds the player is frozen while acting (§7.3: ~1 s)
+const GOSSIP_REACH = 2.6;
+const GOSSIP_GAP = 3; // seconds between gossip lines
 const PICKUP_TIME = 0.3;
 
 /**
@@ -22,6 +24,31 @@ export function createInteractions(game) {
 
   const done = new Set();
   let current = null;
+  let gossipT = 0;
+  let gossipIndex = 0;
+
+  /** Mrs Doyle is close and in front of the player (GAME_DESIGN §14.2). */
+  function nearLandlady() {
+    const npc = game.worlds.past.npcs.byId.landlady;
+    if (!npc) return false;
+    const p = game.player.position;
+    const dx = npc.position.x - p.x;
+    const dz = npc.position.z - p.z;
+    const d = Math.hypot(dx, dz);
+    if (d > GOSSIP_REACH) return false;
+    const f = game.player.facing;
+    return (dx * Math.sin(f) + dz * Math.cos(f)) / Math.max(d, 1e-3) > 0.3;
+  }
+
+  /** A hint for an ending not found yet (the writer's endings.json hints), cycling. */
+  function gossipLine() {
+    const found = game.save?.get('endings') ?? {};
+    const all = [...game.data.endings.endings].sort((a, b) => a.priority - b.priority).filter((e) => e.hint && e.condition !== 'true');
+    const open = all.filter((e) => !found[e.id]);
+    const pool = open.length ? open : all;
+    if (!pool.length) return null;
+    return pool[gossipIndex++ % pool.length].hint;
+  }
 
   /** Where an interaction's target is right now ({x, z}), or null. */
   function targetPos(i) {
@@ -48,12 +75,13 @@ export function createInteractions(game) {
     return list;
   }
 
-  function showPrompt(c) {
+  function showPrompt(c, gossip) {
     const prompt = game.ui.prompt;
-    if (!c) return prompt.hide();
-    if (c.kind === 'pickup') return prompt.show('E', t('hud.pickUp', { item: (itemsById[c.e.itemId]?.name ?? c.e.itemId).toLowerCase() }));
-    if (c.enabled) return prompt.show('E', c.i.prompt);
-    return prompt.show('', blockedText(c.i, itemsById), { disabled: true });
+    const extra = gossip ? { key: 'G', label: t('hud.gossip') } : undefined;
+    if (!c) return gossip ? prompt.show('G', t('hud.gossip')) : prompt.hide();
+    if (c.kind === 'pickup') return prompt.show('E', t('hud.pickUp', { item: (itemsById[c.e.itemId]?.name ?? c.e.itemId).toLowerCase() }), { extra });
+    if (c.enabled) return prompt.show('E', c.i.prompt, { extra });
+    return prompt.show('', blockedText(c.i, itemsById), { disabled: true, extra });
   }
 
   /** Bark above the speaker's head (cast knows who says what), else a toast. */
@@ -122,8 +150,10 @@ export function createInteractions(game) {
         game.ui.prompt.hide();
         return;
       }
+      gossipT -= dt;
+      const gossip = nearLandlady();
       current = pickCandidate(candidates());
-      showPrompt(current);
+      showPrompt(current, gossip);
       game.worldItems.highlight(current?.kind === 'pickup' ? current.e : null);
       const input = game.input;
       if (input.wasPressed('KeyE') && current?.enabled) {
@@ -133,6 +163,13 @@ export function createInteractions(game) {
         useHeld();
       } else if (input.wasPressed('KeyQ')) {
         dropHeld();
+      } else if (gossip && input.wasPressed('KeyG') && gossipT <= 0) {
+        const line = gossipLine();
+        if (line) {
+          gossipT = GOSSIP_GAP;
+          game.cast?.npcs.landlady?.play('gesture', 1.5);
+          say('gossip', line);
+        }
       }
     },
     /** "F — Throw" etc. for the HUD, or null if the held item has no use. */
@@ -149,6 +186,7 @@ export function createInteractions(game) {
     },
     reset() {
       done.clear();
+      gossipT = 0;
       this.hide();
     },
     /** For tests/debug: which interactions have run this run. */

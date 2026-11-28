@@ -53,6 +53,9 @@ _(written at the end of the night)_
 - **Stretch 1 — combined endings: done** (branch `stretch-combined-endings`, merged). The main ending decides the caption, plaque and big changes as before; up to two *other* endings that also came true leave a small "echo" in the present (e.g. The Empire + gin for the sergeant + Pemberton joining → Hartigan's statue **and** bunting **and** Pemberton banners). Echoes never share a wall/the sky and never appear when the port replaces the flats. Debug jumps (`1–=`, `?ending=`) show endings alone.
   - **Playtester, please check:** do two or three things in one run (e.g. lever + bribe Alfie + give the sergeant gin) and see that the present shows the main ending plus small extras, nothing overlapping.
 
+- **Stretch 2 — landlady gossip (hints): done** (branch `stretch-gossip`, merged). Stand in front of Mrs Doyle and the prompt adds **"G — Ask for gossip"**; she tells you the writer's hint (`hint` in endings.json) for an ending you haven't found yet, cycling through them (all of them once you've found everything). It doesn't use up your coin or her gin sale (E still buys gin).
+  - **Playtester, please check:** the G prompt appears next to "E — Buy gin", hints change each time, and they're for endings you haven't found.
+
 ## Decisions I made
 
 1. **Text keys follow the writer's `data/text.json`** (it arrived at 02:2x). I renamed my Phase 5 keys to match: `title.endingsMenu`, `hud.read`, `endingCard.label/of/new`, `gallery.title/locked/progress`, `arrest.title/subtitle`, and `ambient.kearneyImprovised` for Kearney after he loses his notes.
@@ -86,6 +89,7 @@ Keys the code reads that were **not** in `data/text.json`. I added each one to `
 - `gallery.close` — "Close" (gallery close button)
 - `photo.masthead` — "THE EVENING LANTERN — 7 MAY 1926" (top of the newspaper clipping with the photo)
 - `plaque.close` — "Close" (shown as "E — Close" on the plaque card)
+- `hud.gossip` — "Ask for gossip" (the G prompt in front of Mrs Doyle; stretch goal 2)
 - `signs.*` — wording painted on present-day signs in each ending (kept short, ≤ ~8 words each): `museum`, `hartigan`, `hartiganShops` (list of 4 shop names), `dockersGin`, `horseWharf`, `horseWharfPostcode`, `pembertonBanner`, `pembertonArms`, `open247`, `noWeekendDays`, `noWeekendSlogan`, `speechWords`, `policeTea`, `stranger`, `crateBillboard`.
 
 Key-name mismatches with WRITER_HANDOFF.md §5: none outstanding — I switched my code to the writer's names (see Decisions #1). The writer's extra handoff-style duplicates (`ambient.kearneySpeech`, `ambient.alfieCalls`, …) are not read yet; the code reads `ambient.kearney`, `ambient.alfie`, `ambient.crowd`, `ambient.police`, `ambient.present`, `ambient.kearneyImprovised`.

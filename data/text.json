@@ -27,7 +27,8 @@
     "read": "Read",
     "travel": "Travel",
     "travelAgain": "Travel again",
-    "boothReminder": "The booth is waiting in the alley."
+    "boothReminder": "The booth is waiting in the alley.",
+    "gossip": "Ask for gossip"
   },
   "hints": {
     "clickToLook": "Click to look around",
