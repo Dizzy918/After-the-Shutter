@@ -3,6 +3,17 @@
 Live: https://after-the-shutter.onrender.com (add `?debug` for the debug panel).
 Render does not auto-deploy on push yet; every deploy below was triggered by hand.
 
+## Morning summary — round 2 (Sat 05:40, kept up to date)
+
+**The whole upgrade list is done and live** (items 1–29, with 7 done as a safe proportion refinement), plus free realism passes since. All 12 endings still reach by real play (last checked 05:40), the 86 unit tests pass, and there are no GitHub issues.
+
+- **Look at first:** walk through the 1926 crowd: animated strikers in proper flat caps raising fists, glances, wet cobbles, fog, breath and smoke. Then the time-travel transition, the viewfinder (top right near the tripod), and today's plaza: real trees, framed reflective windows, sky, river, bikes and bins. Try `?ending=docks_never_closed` for the corrugated containers and braced crane.
+- **Listen:** ambience is synthesised in code: 1926 wind, water lapping, crowd murmur, gulls, a distant ship's horn; today a city hum, traffic, birds. If the gulls or horn sound too synthetic, swap in CC0 recordings (R2-5).
+- **Reversible decisions:** R2-1 to R2-7 below (slow-mo beats, CC0 present materials, 2.5 s travel, butterfly feedback, synthesised ambience, proportion-only character upgrade, one name label at a time).
+- **Writer:** two new keys, `hud.viewfinder` and `endingCard.replay`.
+- **Assets teammate:** please review the CC0 ambientCG textures and the code-made normal maps listed under "Assets added tonight". `tree_planter.glb` is no longer used.
+- **Open questions:** none new tonight; the round-1 questions further down still stand.
+
 ## Round 2 (director's "make it realistic" night, from 03:45 Sat)
 
 Tonight the director lets me cover for the sleeping assets teammate and Dizzy918: I may add CC0/CC-BY or code-made files to `public/assets/` (each logged in ASSETS.md §6 and MANIFEST.md) and edit Dizzy918's code. This overrides the asset rule in CLAUDE.md for tonight only; CLAUDE.md itself is unchanged. Priority is looks over weak-laptop performance (the auto quality step-down stays).
