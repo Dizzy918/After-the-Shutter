@@ -4,7 +4,7 @@
 
 A time machine drops you onto a foggy Limehouse wharf on 7 May 1926, in the middle of the General Strike, for exactly sixty seconds. Steal a sergeant's whistle, untie a cart horse, bribe a paperboy, buy a bottle of gin. Then the press photographer's flash goes off, and you're pulled back to the same wharf today, changed by what you did. A thrown ball can win a strike. A stolen key can build an empire. Fifteen small actions, twelve endings: can you find them all?
 
-Made in 33 hours for **Amusnet Hackathon 2.0** on the theme **the butterfly effect**, where it took **1st place**. A desktop version in Unity 6, with 19 endings, followed.
+Made in 36 hours for **Amusnet Hackathon 2.0** on the theme **the butterfly effect**, where it took **1st place**. A desktop version in Unity 6, with 19 endings, followed.
 
 **Play:** https://after-the-shutter.onrender.com (Chrome, Edge or Firefox on a laptop/desktop; keyboard and mouse)
 
